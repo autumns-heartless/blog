@@ -1,5 +1,5 @@
 ---
-title: elpis-core
+title: dsl
 date: 2026/08/26
 author: '张开朗呀~'
 words: 3589

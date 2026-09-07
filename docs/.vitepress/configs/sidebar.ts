@@ -604,6 +604,10 @@ export const sidebar: DefaultTheme.Config['sidebar'] = {
           text: '4. dsl',
           link: '/elpis/dsl/index'
         },
+        {
+          text: '5. dynamic-components',
+          link: '/elpis/dynamic-components/index1'
+        },
       ]
     }
   ],
