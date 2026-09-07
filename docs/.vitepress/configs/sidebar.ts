@@ -606,7 +606,7 @@ export const sidebar: DefaultTheme.Config['sidebar'] = {
         },
         {
           text: '5. dynamic-components',
-          link: '/elpis/dynamic-components/index1'
+          link: '/elpis/dynamic-components/index'
         },
       ]
     }
