@@ -22,7 +22,7 @@ hero:
     - text: 烟花许愿
       link: /firework/
     - text: 工作述职
-      link: /me/money-index
+      link: /me/money
     - text: 测试一下
       link: /test-index
     - text: 装机必备

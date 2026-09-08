@@ -13,6 +13,12 @@
     background-color: transparent !important;
     mix-blend-mode: difference;
   }
+
+  .pdf-preview {
+    width: 100%;
+    height: 800px;
+    border: 0;
+  }
 </style>
 
 # 工作述职 <small>(建议在 PC 端观看)</small>
@@ -88,35 +94,10 @@
   </p>
 </div>
 
-<VueOfficePdf src="/待办事项.pdf" />
+<iframe class="pdf-preview" src="/待办事项.pdf" title="待办事项" />
 
 <script setup>
 import Swiper from './Swiper.vue';
 import Font from './Font.vue';
-import VueOfficePdf from "@vue-office/pdf";
 
-document.addEventListener("DOMContentLoaded", function() {
-  var lazyVideos = [].slice.call(document.querySelectorAll("video.lazy-load"));
-  if ("IntersectionObserver" in window) {
-    let lazyVideoObserver = new IntersectionObserver(function(entries, observer) {
-      entries.forEach(function(entry) {
-        if (entry.isIntersecting) {
-          let lazyVideo = entry.target;
-          for (var source in lazyVideo.children) {
-            var videoSource = lazyVideo.children[source];
-            if (typeof videoSource.tagName === "string" && videoSource.tagName === "SOURCE") {
-              videoSource.src = videoSource.dataset.src;
-            }
-          }
-          lazyVideo.load();
-          lazyVideo.classList.remove("lazy-load");
-          lazyVideoObserver.unobserve(lazyVideo);
-        }
-      });
-    });
-    lazyVideos.forEach(function(lazyVideo) {
-      lazyVideoObserver.observe(lazyVideo);
-    });
-  }
-});
 </script>
