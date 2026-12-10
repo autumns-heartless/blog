@@ -35,7 +35,25 @@ python -m venv .venv
 
 `GET /healthz` 仅检测服务存活，不向 Steam 请求。`/docs` 是 FastAPI 调试页面。
 
-## Render 部署参数
+## FastAPI Cloud 部署（当前使用）
+
+在控制台点击 **Create App**，连接 GitHub 仓库 `autumns-heartless/blog`。
+分支选择 `main`，App Directory 填 `services/steam-api`，套餐保留 Hobby。
+`main.py` 导出 `server.py` 的同一个 app，平台会自动识别；依赖从该目录的
+`requirements.txt` 安装，包含官方要求的 FastAPI 标准部署依赖。
+
+不用填写 Render 的 Build Command、Start Command 或 `$PORT`。若控制台提供
+Python 版本选项，选择 3.12；仓库也提供 `.python-version`，实际构建版本以日志为准。
+平台会向仓库安装 GitHub App，请只授权本博客仓库。
+
+部署成功后，在 Netlify 的 Functions 环境变量中将 `STEAM_API_BASE_URL` 设置为
+FastAPI Cloud 给出的真实 HTTPS 服务根地址，然后重新部署 Netlify。
+不要把 `/docs` 或接口路径拼进这个变量。Hobby 会按空闲情况缩容到零，
+实际可用额度以控制台为准，不能承诺一直在线。
+
+部署依据：FastAPI Cloud 官方的 GitHub Integration 和 Builds 文档。
+
+## Render 部署参数（备用）
 
 仓库：`autumns-heartless/blog`，分支：`main`。
 
