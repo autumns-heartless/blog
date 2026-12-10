@@ -143,6 +143,7 @@ export const sidebar: DefaultTheme.Config['sidebar'] = {
       items: [
         { text: 'VSCode插件之SFTP', link: '/other/deploy/vscode-sftp' },
         { text: 'ssh2-sftp-client', link: '/other/deploy/ssh2-sftp-client' },
+        { text: 'Docker 部署', link: '/other/deploy/docker' },
       ],
     },
   ],
@@ -222,12 +223,10 @@ export const sidebar: DefaultTheme.Config['sidebar'] = {
     {
       text: 'DeepSeek',
       collapsed: false,
-      items: [
-        { text: 'DeepSeek R1 本地部署', link: '/other/deepseek/index' },
-      ],
+      items: [{ text: 'DeepSeek R1 本地部署', link: '/other/deepseek/index' }],
     },
   ],
-  'relationgraph': [
+  relationgraph: [
     {
       text: '概览',
       link: '/relationgraph/overview',
@@ -583,32 +582,32 @@ export const sidebar: DefaultTheme.Config['sidebar'] = {
       ],
     },
   ],
-  'elpis': [
+  elpis: [
     {
       text: 'Elpis',
       collapsed: false,
       items: [
         {
           text: '1. 简介',
-          link: '/elpis/index'
+          link: '/elpis/index',
         },
         {
           text: '2. elpis-core',
-          link: '/elpis/elpis-core/index'
+          link: '/elpis/elpis-core/index',
         },
         {
           text: '3. front-build',
-          link: '/elpis/front-build/index'
+          link: '/elpis/front-build/index',
         },
         {
           text: '4. dsl',
-          link: '/elpis/dsl/index'
+          link: '/elpis/dsl/index',
         },
         {
           text: '5. dynamic-components',
-          link: '/elpis/dynamic-components/index'
+          link: '/elpis/dynamic-components/index',
         },
-      ]
-    }
+      ],
+    },
   ],
 }

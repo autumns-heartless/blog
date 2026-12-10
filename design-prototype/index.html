@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>秋天没有心 · 博客设计草版</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./playground.css" />
+    <script defer src="./playground.js"></script>
+    <script defer src="./prototype.js"></script>
+  </head>
+  <body>
+    <div class="site">
+      <header class="top">
+        <a class="brand" href="#home">
+          <img src="./avatar.webp" alt="" />
+          <span>秋天没有心</span>
+        </a>
+        <details class="mobile"><summary>栏目</summary></details>
+        <nav id="nav" aria-label="主导航"></nav>
+        <button class="search" type="button">
+          搜索
+          <kbd>Ctrl K</kbd>
+        </button>
+      </header>
+      <main id="screen"></main>
+      <footer class="foot">
+        <span>秋天没有心 · 设计草版</span>
+        <a href="https://github.com/autumns-heartless">GitHub ↗</a>
+      </footer>
+    </div>
+    <aside class="switch" aria-label="切换首页方案">
+      <button class="variant-menu" type="button" aria-expanded="false">切换方案</button>
+      <a href="?variant=F#home" data-variant="F">
+        F
+        <span>好奇心游乐场</span>
+      </a>
+      <a href="?variant=E#home" data-variant="E">
+        E
+        <span>AI 开发空间</span>
+      </a>
+      <a href="?variant=D#home" data-variant="D">
+        D
+        <span>开发地形图</span>
+      </a>
+      <a href="?variant=A#home" data-variant="A">
+        A
+        <span>作品展台</span>
+      </a>
+      <a href="?variant=B#home" data-variant="B">
+        B
+        <span>开发者手记</span>
+      </a>
+      <a href="?variant=C#home" data-variant="C">
+        C
+        <span>角色档案</span>
+      </a>
+    </aside>
+    <dialog id="search-dialog">
+      <form method="dialog"><button aria-label="关闭搜索">×</button></form>
+      <label for="query">搜索草版内容</label>
+      <input id="query" type="search" placeholder="试试 Vue、部署或 AI" />
+      <ul id="results"></ul>
+    </dialog>
+  </body>
+</html>

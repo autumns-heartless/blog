@@ -2,6 +2,7 @@ import { basename } from 'node:path'
 import { defineConfig } from 'vitepress'
 import type { ThemeConfig } from './theme/types'
 import { head, nav, sidebar } from './configs'
+import { steamApiPlugin } from './plugins/steam-api'
 
 /* RSS */
 import { genFeed, RSSSVG } from './genFeed.js'
@@ -135,6 +136,7 @@ export default defineConfig<ThemeConfig>({
       drop: ['debugger'], // 删除 debugger
     },
     plugins: [
+      steamApiPlugin(),
       MarkdownPreview(),
       // codeInspectorPlugin({ bundler: 'vite' }),
       pagefindPlugin({

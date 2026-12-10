@@ -1,0 +1,13 @@
+# Free is for trial deployment and sleeps on idle; choose a paid instance for always-on use.
+services:
+  - type: web
+    name: steam-mostplayed-api
+    runtime: python
+    plan: free
+    rootDir: services/steam-api
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn server:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.16
