@@ -4,6 +4,7 @@ export const nav: DefaultTheme.Config['nav'] = [
   // { text: '白酒找我', link: 'https://www.baidu.com' },
   { text: '导航网站', link: '/nav/', activeMatch: '^/nav/' },
   { text: 'Steam 榜单', link: '/steam/', activeMatch: '^/steam/' },
+  { text: '近期规划', link: '/todoList/recent', activeMatch: '^/todoList/recent' },
   // { text: '待办清单', link: '/todoList/', activeMatch: '^/todoList/' },
   {
     text: '前端物语',

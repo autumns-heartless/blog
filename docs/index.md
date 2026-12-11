@@ -10,6 +10,9 @@ hero:
     src: /logo.png
     alt: 秋天没有心
   actions:
+    - text: 近期规划
+      link: /todoList/recent
+      theme: alt
     - text: 待办清单
       link: /todoList/
       theme: alt
