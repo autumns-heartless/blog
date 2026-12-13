@@ -111,6 +111,7 @@ export const sidebar: DefaultTheme.Config['sidebar'] = {
       ],
     },
     { text: '在线工具', link: '/efficiency/online-tools' },
+    { text: 'OpenSpec 与 Codex 短链接实战', link: '/efficiency/openspec' },
     { text: '网页采集工具怎么选', link: '/efficiency/web-scraping-tools' },
     { text: 'rae 网站接口抓取实战', link: '/efficiency/rae-api' },
     { text: 'prompts.chat 使用指南', link: '/efficiency/prompts-chat' },
