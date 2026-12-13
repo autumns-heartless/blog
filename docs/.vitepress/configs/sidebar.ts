@@ -111,6 +111,7 @@ export const sidebar: DefaultTheme.Config['sidebar'] = {
       ],
     },
     { text: '在线工具', link: '/efficiency/online-tools' },
+    { text: 'rae 网站接口抓取实战', link: '/efficiency/rae-api' },
     { text: 'prompts.chat 使用指南', link: '/efficiency/prompts-chat' },
     { text: '搭建内部 AI 提示词管理系统', link: '/efficiency/team-prompts' },
     { text: '书签脚本', link: '/efficiency/bookmark-scripts' },
