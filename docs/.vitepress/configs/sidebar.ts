@@ -111,6 +111,7 @@ export const sidebar: DefaultTheme.Config['sidebar'] = {
       ],
     },
     { text: '在线工具', link: '/efficiency/online-tools' },
+    { text: 'prompts.chat 使用指南', link: '/efficiency/prompts-chat' },
     { text: '书签脚本', link: '/efficiency/bookmark-scripts' },
   ],
   '/pit/': [
