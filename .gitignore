@@ -31,3 +31,4 @@ package-lock.json
 
 # user-specific files
 /.private/favorites/
+/.private/install/

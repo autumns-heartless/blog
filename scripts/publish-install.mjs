@@ -4,29 +4,45 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { buildCatalog } from '../docs/install/catalog.js'
+import { makeSources } from '../netlify/lib/install-sources.mjs'
 
-const [, , mode, path] = process.argv
+// Add --sources to prepare/publish just the optional private vendor map.
+const [, , mode, path, option] = process.argv
+assert.ok(!option || option === '--sources')
 assert.ok(path && ['--prepare', '--publish'].includes(mode))
 const catalog = buildCatalog(JSON.parse(readFileSync(path, 'utf8').replace(/^\uFEFF/, '')))
-const body = JSON.stringify(catalog)
+const sources = option === '--sources'
+const payload = sources
+  ? makeSources(
+      catalog.entries,
+      JSON.parse(
+        readFileSync(new URL('../.private/install/sources.json', import.meta.url), 'utf8'),
+      ),
+    )
+  : catalog
+const body = JSON.stringify(payload)
 const hash = createHash('sha256').update(body).digest('hex')
 const handler = new URL('../netlify/functions/install.mjs', import.meta.url)
 const source = readFileSync(handler, 'utf8')
-const pin = "const digest = '" + hash + "'"
+const name = sources ? 'sourcesDigest' : 'digest'
+const pin = 'const ' + name + " = '" + hash + "'"
 if (mode === '--prepare') {
-  const next = source.replace(/const digest = '[^']+'/, pin)
+  const next = source.replace(new RegExp('const ' + name + " = '[^']+'"), pin)
   assert.ok(next.includes(pin))
   if (source !== next) writeFileSync(handler, next)
 } else {
   assert.ok(source.includes(pin), 'Prepare and deploy the same manifest first')
-  const response = await fetch('https://qtmyx.netlify.app/.netlify/functions/install', {
-    method: 'PUT',
-    body,
-    redirect: 'error',
-    signal: AbortSignal.timeout(30000),
-    headers: { 'Content-Type': 'application/json' },
-  })
+  const response = await fetch(
+    'https://qtmyx.netlify.app/.netlify/functions/install' + (sources ? '?sources' : ''),
+    {
+      method: 'PUT',
+      body,
+      redirect: 'error',
+      signal: AbortSignal.timeout(30000),
+      headers: { 'Content-Type': 'application/json' },
+    },
+  )
   assert.ok([201, 204].includes(response.status), 'Publish failed, HTTP ' + response.status)
   console.log('Published and read back on server, HTTP', response.status)
 }
-console.log(mode, catalog.entries.length, 'entries', hash)
+console.log(mode, sources ? Object.keys(payload).length : catalog.entries.length, 'entries', hash)

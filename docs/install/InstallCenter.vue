@@ -13,6 +13,7 @@ interface Entry {
   fileCount: number
   encrypted: boolean
   url: string
+  official?: { url?: string; page?: string }
   sha256: string
 }
 
@@ -52,7 +53,7 @@ function reset() {
             <p>
               登录博客查看 Windows 安装包和开发资源。
               <br />
-              下载时，请使用有仓库权限的 GitHub 账号。
+              下载私人备份时，需使用有仓库权限的 GitHub 账号。
             </p>
             <button class="primary" @click="signIn">登录后查看</button>
           </template>
@@ -101,7 +102,7 @@ function reset() {
             aria-label="搜索资源"
           />
         </label>
-        <p>下载出现 404？请先在浏览器登录有仓库权限的 GitHub 账号。</p>
+        <p>官方版由软件厂商提供。下载备份需登录有仓库权限的 GitHub 账号。</p>
       </div>
       <div class="library">
         <nav aria-label="装机资源分类">
@@ -134,38 +135,51 @@ function reset() {
                 <span v-if="item.encrypted">加密</span>
               </h3>
               <p>
-                {{ item.category }} · {{ fileSize(item.bytes) }}
+                {{ item.category }} · 备份 {{ fileSize(item.bytes) }}
                 <template v-if="item.fileCount > 1">· {{ item.fileCount }} 个文件</template>
               </p>
               <details>
-                <summary>文件详情</summary>
+                <summary>备份详情</summary>
                 <p>{{ item.original }}</p>
                 <p v-if="item.encrypted">使用 7-Zip 和单独保存的密码解压。</p>
-                <p>SHA-256</p>
+                <p>备份 SHA-256</p>
                 <code>{{ item.sha256 }}</code>
               </details>
             </div>
-            <a
-              class="download"
-              :href="item.url"
-              target="_blank"
-              rel="noopener noreferrer"
-              :aria-label="'下载 ' + item.name"
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                aria-hidden="true"
+            <div class="actions">
+              <a
+                v-if="item.official"
+                class="official"
+                :class="{ primary: item.official.url, link: !item.official.url }"
+                :href="item.official.url || item.official.page"
+                target="_blank"
+                rel="noopener noreferrer"
+                :aria-label="(item.official.url ? '下载官方最新版 ' : '前往官网 ') + item.name"
               >
-                <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
-              </svg>
-              下载
-            </a>
+                {{ item.official.url ? '下载官方最新版' : '前往官网 ↗' }}
+              </a>
+              <a
+                class="download"
+                :href="item.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                :aria-label="'下载备份 ' + item.name"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
+                </svg>
+                下载备份
+              </a>
+            </div>
           </article>
         </section>
       </div>
@@ -401,6 +415,18 @@ code {
   user-select: all;
   line-height: 1.5;
 }
+.actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.actions a {
+  justify-content: center;
+  padding: 10px 14px;
+  font-size: 14px;
+  min-height: 42px;
+  white-space: nowrap;
+}
 .download:hover {
   background: #345bd7;
   color: #fff;
@@ -450,6 +476,28 @@ code {
   }
   .cover p {
     font-size: 14px;
+  }
+}
+@media (max-width: 660px) {
+  article {
+    flex-wrap: wrap;
+  }
+  .actions {
+    width: 100%;
+    padding-left: 45px;
+    gap: 8px;
+  }
+  .actions a {
+    padding: 9px 10px;
+    font-size: 14px;
+  }
+  .actions .official {
+    flex: 1;
+  }
+}
+@media (max-width: 380px) {
+  .actions {
+    padding-left: 0;
   }
 }
 @media (max-width: 580px) {
