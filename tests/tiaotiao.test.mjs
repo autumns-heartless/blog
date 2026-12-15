@@ -61,3 +61,18 @@ test('missing or changed article is never rendered', async () => {
     assert.equal(await result.text(), '')
   }
 })
+
+test('only missing editions may fall back, and unverified prior content stays private', async () => {
+  for (const first of [null, 'changed']) {
+    const keys = []
+    const result = await journal(request(), () => ({
+      get(key) {
+        keys.push(key)
+        return keys.length === 1 ? first : 'unverified previous version'
+      },
+    }), signedIn, isArticle)
+    assert.equal(result.status, 503)
+    assert.equal(await result.text(), '')
+    assert.equal(new Set(keys).size, first === null ? 2 : 1)
+  }
+})

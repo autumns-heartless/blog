@@ -2,7 +2,8 @@ import { createHash } from 'node:crypto'
 import { getStore } from '@netlify/blobs'
 import { authConfig } from '../../docs/.vitepress/theme/utils/auth/auth_config.js'
 
-const digest = 'cc2a163a284b85eadca8637eb55c729f19184e69b9b03506026135648aa574e2'
+const previous = 'cc2a163a284b85eadca8637eb55c729f19184e69b9b03506026135648aa574e2'
+const digest = 'd2f91af7d8c8b64eab9d1baeea48c607b74e1460f4a4181843ff4b302ed882a3'
 const key = '2026-12-15/' + digest
 const matches = (html) => createHash('sha256').update(html).digest('hex') === digest
 
@@ -43,7 +44,13 @@ export async function journal(request, openStore, userInfo, isArticle = matches)
     if (!identity.ok) return reply(503)
     const { sub } = await identity.json()
     if (typeof sub !== 'string' || !sub.trim()) return reply(401)
-    const html = await openStore().get(key)
+    const store = openStore()
+    const html = await store.get(key)
+    // Keep the existing article readable between deploying and seeding a new edition.
+    if (html === null) {
+      const prior = await store.get('2026-12-15/' + previous)
+      if (prior && createHash('sha256').update(prior).digest('hex') === previous) return reply(200, prior)
+    }
     if (!html || !isArticle(html)) return reply(503)
     return reply(200, html)
   } catch {

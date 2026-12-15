@@ -4,7 +4,7 @@ import { initAuth0, login } from '../utils/auth/auth'
 
 const state = ref<'loading' | 'login' | 'reading' | 'error'>('loading')
 const body = ref('')
-const chapters = ['关于成长', '取名跳跳', '一起往前走', '对话的去留', '记下约定']
+const chapters = ref<string[]>([])
 const productionUrl = 'https://qtmyx.netlify.app/archiving/2026/12/15/tiaotiao'
 const staticMirror = ref(false)
 let attempt = 0
@@ -12,6 +12,7 @@ let attempt = 0
 function clear() {
   attempt++
   body.value = ''
+  chapters.value = []
   state.value = 'loading'
 }
 
@@ -40,6 +41,11 @@ async function load() {
     const html = await response.text()
     if (current !== attempt) return
     if (!html.startsWith('<h2 id="part-1">')) throw new Error()
+    // Derive the directory only after login, including when reading the previous edition.
+    chapters.value = Array.from(
+      html.matchAll(/<h2 id="part-\d+">\d+　([^<]+)<\/h2>/g),
+      ([, title]) => title,
+    )
     body.value = html
     state.value = 'reading'
   } catch (error: any) {
