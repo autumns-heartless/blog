@@ -64,7 +64,7 @@ function download() {
         环境根目录
         <input type="text" v-model="root" spellcheck="false" />
       </label>
-      <div class="tools">
+      <div class="backend-tools">
         <label v-for="item in backendTools" :key="item.key" class="tool">
           <input type="checkbox" :aria-label="item.name" v-model="selected" :value="item.key" />
           <span>
