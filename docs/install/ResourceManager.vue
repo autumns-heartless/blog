@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, reactive, watch } from 'vue'
-import { releaseFields } from './resource.js'
+import { attachmentPlatform, macChip, releaseFields } from './resource.js'
 import type { SetupRules } from './types'
 interface Row {
   asset: string
@@ -45,8 +45,29 @@ const form = reactive({
   folder: '',
   home: '',
   note: '',
+  platform: 'win',
+  chip: 'auto',
+  macHome: '',
+  brew: '',
+  kind: 'cask',
 })
 const file = ref<File>()
+const filename = computed(() => (edit.value?.single ? edit.value.filename : file.value?.name || ''))
+const fixedPlatform = computed(() => attachmentPlatform(filename.value, 'both') !== 'both')
+const files = computed(() =>
+  edit.value
+    ? props.entries.filter((r) => r.extra?.releaseId === id.value).map((r) => r.extra!.filename)
+    : [filename.value],
+)
+const windowsFiles = computed(() =>
+  files.value.filter((name) => attachmentPlatform(name, form.platform) !== 'mac'),
+)
+const windows = computed(() => windowsFiles.value.length > 0)
+const canBrew = computed(
+  () =>
+    files.value.length === 1 ||
+    files.value.filter((name) => attachmentPlatform(name, form.platform) !== 'win').length === 1,
+)
 const code = ref('')
 const busy = ref(false)
 const status = ref('')
@@ -59,11 +80,14 @@ const webUrl = computed(
 function reset() {
   const e = edit.value
   const f = e?.fields || {}
+  const platform = attachmentPlatform(e?.single ? e.filename : '', f['平台'])
+  const winCount = files.value.filter((name) => attachmentPlatform(name, platform) !== 'mac').length
+  const onlyMac = winCount === 0
   Object.assign(form, {
     title: e?.title || '',
     category: current.value?.category || '开发工具',
     method:
-      !e || e.single
+      !e || winCount === 1
         ? f['安装方式'] === '解压'
           ? '解压'
           : f.winget && f['安装方式'] !== '手动'
@@ -72,7 +96,12 @@ function reset() {
         : '手动',
     winget: f.winget || '',
     folder: f['安装目录'] || '',
-    home: f['官网'] || f['官方网站'] || '',
+    home: onlyMac ? '' : f['官网'] || f['官方网站'] || '',
+    platform,
+    chip: macChip(f['芯片']),
+    macHome: f['mac官网'] || (onlyMac ? f['官网'] || f['官方网站'] : '') || '',
+    brew: f.homebrew || '',
+    kind: f['包类型']?.toLowerCase() === 'formula' ? 'formula' : 'cask',
     note: f['说明'] || '',
   })
   file.value = undefined
@@ -86,19 +115,27 @@ function another() {
 }
 const fields = computed(() => {
   try {
-    const value = releaseFields(form)
+    const value = releaseFields({
+      ...form,
+      method: windowsFiles.value.length === 1 ? form.method : '手动',
+      home: windows.value ? form.home : '',
+      brew: canBrew.value ? form.brew : '',
+    })
     if (
+      windowsFiles.value.length === 1 &&
       form.method === 'WinGet' &&
       Object.entries(props.rules?.packages || {}).some(
         ([key, p]) =>
-          key !== current.value?.asset && p.id?.toLowerCase() === form.winget.trim().toLowerCase(),
+          !props.entries.some((r) => r.asset === key && r.extra?.releaseId === id.value) &&
+          p.id?.toLowerCase() === form.winget.trim().toLowerCase(),
       )
     )
       throw Error('此包已存在于一键装机中，可选手动保留其他版本。')
     if (
+      windowsFiles.value.length === 1 &&
       form.method === '解压' &&
       (edit.value || file.value) &&
-      !/\.zip$/i.test(edit.value?.filename || file.value?.name || '')
+      !/\.zip$/i.test(windowsFiles.value[0] || '')
     )
       throw Error('解压只支持 ZIP 文件。')
     return { value }
@@ -108,6 +145,7 @@ const fields = computed(() => {
 })
 function choose(event: Event) {
   file.value = (event.target as HTMLInputElement).files?.[0]
+  if (file.value) form.platform = attachmentPlatform(file.value.name, form.platform)
   if (file.value && !form.title) form.title = file.value.name.replace(/\.[^.]+$/, '').slice(0, 120)
   status.value = ''
 }
@@ -177,7 +215,7 @@ async function publish() {
   <section class="manager">
     <div>
       <h2>维护装机资源</h2>
-      <p>每条发布可以带多个附件，共用一组信息。原始备份单独保留。</p>
+      <p>这里维护私人资源，新增或编辑不会自动公开到共享页。每条发布可以同时填写两个系统的信息。</p>
       <form @submit.prevent="publish">
         <fieldset :disabled="busy || !!success">
           <label class="wide">
@@ -204,41 +242,88 @@ async function publish() {
           </label>
           <datalist id="setup-groups"><option v-for="g in groups" :key="g" :value="g" /></datalist>
           <label>
-            安装方式
-            <select v-model="form.method" :disabled="edit && !edit.single">
-              <option value="手动">手动下载</option>
-              <option value="WinGet">WinGet 自动安装</option>
-              <option value="解压">ZIP 解压到指定目录</option>
+            附件平台
+            <select v-model="form.platform" :disabled="fixedPlatform">
+              <option value="win">Windows</option>
+              <option value="mac">macOS</option>
+              <option value="both">通用</option>
             </select>
           </label>
           <label>
-            官网（可选）
-            <input v-model="form.home" maxlength="400" placeholder="https://" />
+            Mac 芯片
+            <select v-model="form.chip">
+              <option value="auto">通用 / 未指定</option>
+              <option value="arm">Apple Silicon</option>
+              <option value="intel">Intel</option>
+            </select>
           </label>
-          <p class="wide" v-if="edit && !edit.single">
-            修改会影响这条发布的所有附件。多附件请手动下载。
+          <p class="wide">
+            EXE、MSI 和 DMG、PKG 按扩展名自动识别。ZIP 等文件默认按 Windows
+            处理，请按实际用途选择平台。仅两端都能使用的附件才选「通用」。
           </p>
-          <template v-if="form.method === 'WinGet'">
+          <p v-if="edit && !edit.single" class="wide">
+            本次修改应用到整条发布。每个平台只有一个匹配附件时，才可配置自动安装。
+          </p>
+          <template v-if="windows">
             <label>
-              WinGet 包 ID
-              <input v-model="form.winget" maxlength="100" placeholder="发布者.包名" />
+              Windows 安装方式
+              <select v-model="form.method" :disabled="windowsFiles.length !== 1">
+                <option value="手动">手动下载</option>
+                <option value="WinGet">WinGet 自动安装</option>
+                <option value="解压">ZIP 解压到指定目录</option>
+              </select>
             </label>
-            <p>
-              在终端用 winget search 软件名 查询。同步后可在「一键装机」搜索并勾选，安装来源为
-              WinGet。
+            <label>
+              Windows 官网（可选）
+              <input v-model="form.home" maxlength="400" placeholder="https://" />
+            </label>
+            <template v-if="form.method === 'WinGet'">
+              <label>
+                WinGet 包 ID
+                <input v-model="form.winget" maxlength="100" placeholder="发布者.包名" />
+              </label>
+              <p>
+                在终端用 winget search 软件名 查询。同步后可在「一键装机」搜索并勾选，安装来源为
+                WinGet。
+              </p>
+            </template>
+            <label v-if="form.method !== '手动'" class="wide">
+              安装目录
+              <input v-model="form.folder" maxlength="180" placeholder="D:\Tools\Example" />
+              <small>
+                {{
+                  form.method === '解压'
+                    ? '请使用未加密 ZIP，填写尚不存在的目录。同步后可在资源下载中获取解压脚本。'
+                    : '仅对支持指定目录的软件填写，留空使用软件默认位置。'
+                }}
+              </small>
+            </label>
+          </template>
+          <label class="wide">
+            Mac 官网（可选）
+            <input v-model="form.macHome" maxlength="400" placeholder="https://" />
+          </label>
+          <template v-if="canBrew">
+            <label>
+              Homebrew 包类型
+              <select v-model="form.kind">
+                <option value="cask">图形应用 · cask</option>
+                <option value="formula">命令行工具 · formula</option>
+              </select>
+            </label>
+            <label>
+              Homebrew 包名（可选）
+              <input
+                v-model="form.brew"
+                maxlength="100"
+                :placeholder="form.kind === 'cask' ? 'visual-studio-code' : 'python@3.12'"
+              />
+            </label>
+            <p class="wide">
+              在 Mac 终端用 brew search 软件名 查询。留空时只提供下载。Windows 附件可以同时填写 Mac
+              官网和包名，Mac 端不会下载 Windows 安装包。
             </p>
           </template>
-          <label v-if="form.method !== '手动'" class="wide">
-            安装目录
-            <input v-model="form.folder" maxlength="180" placeholder="D:\Tools\Example" />
-            <small>
-              {{
-                form.method === '解压'
-                  ? '请使用未加密 ZIP，填写尚不存在的目录。同步后可在资源下载中获取解压脚本。'
-                  : '仅对支持指定目录的软件填写，留空使用软件默认位置。'
-              }}
-            </small>
-          </label>
           <label class="wide">
             说明（可选）
             <input v-model="form.note" maxlength="400" placeholder="用途、版本或恢复提示" />
@@ -290,7 +375,7 @@ async function publish() {
         {{ edit ? '在 GitHub 编辑' : '去 GitHub 新建发布' }} ↗
       </a>
       <h3>从这里上传</h3>
-      <p>Windows 电脑需有 Node.js 20 或更高版本，且 Git 已登录可写入仓库的账号。</p>
+      <p>Windows 和 Mac 均需 Node.js 20 或更高版本，且 Git 已登录可写入仓库的账号。</p>
       <a
         :href="repo.replace(/\/releases$/, '') + '/archive/refs/heads/main.zip'"
         target="_blank"
@@ -298,7 +383,17 @@ async function publish() {
       >
         下载含助手的仓库 ZIP ↗
       </a>
-      <p>解压并双击「启动资源管理.cmd」，保留窗口，填入配对码。如果浏览器询问，允许访问本机。</p>
+      <p>
+        解压后，Windows 双击「启动资源管理.cmd」，Mac 双击「启动资源管理.command」。若 Mac
+        提示无执行权限，请在解压目录打开终端，运行
+        <code>chmod +x ./启动资源管理.command</code>
+        后再试。
+      </p>
+      <p>
+        保留窗口，填入配对码。如浏览器询问，允许访问本机。也可直接在助手目录运行
+        <code>node manager.mjs</code>
+        。
+      </p>
       <h3>何时能看见更新？</h3>
       <p>
         发布或编辑后由 GitHub 自动同步。只改附件时，可手动运行同步，也可等每 6

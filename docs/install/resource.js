@@ -1,9 +1,35 @@
 import { checkPath } from './plan.js'
+import { validBrew } from './mac-plan.js'
+
+export function attachmentPlatform(name, requested = '') {
+  if (/\.(exe|msi|msix|appx)$/i.test(name)) return 'win'
+  if (/\.(dmg|pkg|mpkg)$/i.test(name)) return 'mac'
+  if (/^(mac|macOS)$/i.test(requested)) return 'mac'
+  if (/^(both|通用|跨平台)$/i.test(requested)) return 'both'
+  return 'win'
+}
+
+export function macChip(value) {
+  if (/^(arm|arm64|aarch64|apple silicon)$/i.test(value)) return 'arm'
+  if (/^(intel|x86_64|x64)$/i.test(value)) return 'intel'
+  return 'auto'
+}
 
 export function releaseFields(form) {
-  const { title, category, method, home, note, folder, winget } = Object.fromEntries(
-    Object.entries(form).map(([k, v]) => [k, v.trim()]),
-  )
+  const {
+    title,
+    category,
+    method,
+    home,
+    note,
+    folder,
+    winget,
+    platform = 'win',
+    chip = 'auto',
+    macHome = '',
+    brew = '',
+    kind = 'cask',
+  } = Object.fromEntries(Object.entries(form).map(([k, v]) => [k, v.trim()]))
   if (
     !title ||
     !category ||
@@ -14,14 +40,19 @@ export function releaseFields(form) {
     throw Error('请填写名称和分类，分类中请勿使用方括号。')
   if (Object.values(form).some((s) => s.length > 400 || /[\x00-\x1f\x7f]/.test(s)))
     throw Error('每项请使用单行文字，最长 400 字。')
-  if (home) {
+  for (const link of [home, macHome]) {
+    if (!link) continue
     let url
     try {
-      url = new URL(home)
+      url = new URL(link)
     } catch {}
     if (url?.protocol !== 'https:' || url.username || url.password)
       throw Error('请填写以 https:// 开头的官网地址。')
   }
+  if (!['win', 'mac', 'both'].includes(platform) || !['auto', 'arm', 'intel'].includes(chip))
+    throw Error('请选择附件所属平台和 Mac 芯片。')
+  if (brew && (!validBrew(brew) || !['formula', 'cask'].includes(kind)))
+    throw Error('仅填写 Homebrew 包名，例如 visual-studio-code 或 python@3.12。')
   if (
     method === 'WinGet' &&
     (winget.length > 100 || !/^[a-zA-Z0-9][\w.-]{0,79}\.[a-zA-Z0-9][\w-]{0,79}$/.test(winget))
@@ -30,10 +61,15 @@ export function releaseFields(form) {
   if (method === '解压' || (method === 'WinGet' && folder)) checkPath(folder)
   const lines = {
     分类: category,
+    平台: { win: 'Windows', mac: 'macOS', both: '通用' }[platform],
+    芯片: { auto: '通用', arm: 'Apple Silicon', intel: 'Intel' }[chip],
     安装方式: method,
     WinGet: method === 'WinGet' ? winget : '',
     安装目录: method === '手动' ? '' : folder,
     官网: home,
+    Mac官网: macHome,
+    Homebrew: brew,
+    包类型: brew ? kind : '',
     说明: note,
   }
   return {

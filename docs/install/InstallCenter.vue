@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
+import PlatformBar from './PlatformBar.vue'
+import MacWorkspace from './MacWorkspace.vue'
+import { withBase } from 'vitepress'
 import BackendSetup from './BackendSetup.vue'
 import ResourceManager from './ResourceManager.vue'
 import { unpackScript } from './resource.js'
@@ -17,6 +20,7 @@ interface Entry {
   bytes: number
   fileCount: number
   encrypted: boolean
+  platform?: 'win' | 'mac' | 'both'
   url: string
   official?: { url?: string; page?: string }
   sha256: string
@@ -47,12 +51,23 @@ const { data, state, signIn, load } = usePrivateCollection<{
   return result
 })
 
-const modes = { library: '资源下载', plan: '一键装机', backend: '后端环境', manage: '资源管理' }
+const os = ref('win')
+const chip = ref<'auto' | 'arm' | 'intel'>('auto')
+function selectSystem(platform: string, arch: string) {
+  os.value = platform
+  chip.value = arch === 'arm' || arch === 'intel' ? arch : 'auto'
+}
+const modes = computed(() => ({
+  library: '资源下载',
+  plan: '一键装机',
+  backend: os.value === 'mac' ? '开发环境' : '后端环境',
+  manage: '资源管理',
+}))
 const mode = ref('library')
 const publishing = ref(false)
 function readHash() {
   const name = location.hash.slice(1)
-  mode.value = Object.hasOwn(modes, name) ? name : 'library'
+  mode.value = Object.hasOwn(modes.value, name) ? name : 'library'
 }
 function switchMode(name: string) {
   mode.value = name
@@ -91,7 +106,8 @@ function saveZipScript(item: Entry) {
 }
 const category = ref('')
 const query = ref('')
-const entries = computed(() => data.value?.entries ?? [])
+const allEntries = computed(() => data.value?.entries ?? [])
+const entries = computed(() => allEntries.value.filter((item) => item.platform !== 'mac'))
 const groups = computed(() => {
   const counts = new Map([['', entries.value.length]])
   for (const { category } of entries.value) counts.set(category, (counts.get(category) ?? 0) + 1)
@@ -113,7 +129,7 @@ function reset() {
         <div role="status">
           <template v-if="state === 'guest'">
             <p>
-              登录博客查看 Windows 安装包和开发资源。
+              登录查看私人备份和开发资源，支持 Windows 和 macOS。
               <br />
               下载私人备份时，需使用有仓库权限的 GitHub 账号。
             </p>
@@ -129,6 +145,7 @@ function reset() {
             <button class="link" @click="signIn">重新登录</button>
           </template>
           <p v-else>正在确认登录状态…</p>
+          <a class="link" :href="withBase('/install/share/')">免登录打开共享版 →</a>
         </div>
       </div>
     </section>
@@ -138,10 +155,10 @@ function reset() {
         <div>
           <h1>装机中心</h1>
           <p v-if="data.sync?.date">
-            共 {{ entries.length }} 项 · 最近同步
+            共 {{ allEntries.length }} 项 · 最近同步
             {{ new Date(data.sync.date).toLocaleString('zh-CN', { hour12: false }) }}
           </p>
-          <p v-else>Windows 备份 · {{ data.date }}</p>
+          <p v-else>私人备份 · {{ data.date }}</p>
         </div>
         <div class="repo">
           <button class="link" :disabled="publishing" @click="load">刷新清单</button>
@@ -156,6 +173,7 @@ function reset() {
         </div>
       </header>
       <p v-if="data.sync?.error" role="status">暂时无法读取增量清单，当前显示原始备份。</p>
+      <PlatformBar :os="os" :chip="chip" @select="selectSystem" />
       <div class="switcher" aria-label="装机模式">
         <button
           v-for="(name, id) in modes"
@@ -166,145 +184,159 @@ function reset() {
           {{ name }}
         </button>
       </div>
-      <BackendSetup v-show="mode === 'backend'" />
+      <MacWorkspace
+        v-if="os === 'mac'"
+        v-show="mode !== 'manage'"
+        :entries="allEntries"
+        :mode="mode"
+        :chip="chip"
+      />
       <ResourceManager
         v-show="mode === 'manage'"
-        :entries="entries"
+        :entries="allEntries"
         :rules="data.plan"
         :repo="data.sync?.repo || data.release.split('/tag/')[0]"
         @busy="publishing = $event"
       />
-      <p v-if="mode === 'plan' && !data.plan">安装规则暂时不可用，请刷新清单。</p>
-      <InstallPlan
-        v-if="data.plan"
-        v-show="mode === 'plan'"
-        :entries="entries"
-        :rules="data.plan"
-      />
-      <div v-show="mode === 'library'" class="toolbar">
-        <label class="search">
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            aria-hidden="true"
-          >
-            <circle cx="10" cy="10" r="7" />
-            <path d="m15 15 6 6" />
-          </svg>
-          <input
-            v-model="query"
-            type="search"
-            placeholder="搜索软件、文件名或用途"
-            aria-label="搜索资源"
-          />
-        </label>
-        <p>官方版由软件厂商提供。下载备份需登录有仓库权限的 GitHub 账号。</p>
-      </div>
-      <div v-show="mode === 'library'" class="library">
-        <nav aria-label="装机资源分类">
-          <button
-            v-for="[group, count] in groups"
-            :key="group"
-            :aria-pressed="category === group"
-            @click="category = group"
-          >
-            {{ group || '全部资源' }}
-            <span>{{ count }}</span>
-          </button>
-        </nav>
-        <section class="listing">
-          <h2 aria-live="polite">
-            {{ category || '全部资源' }}
-            <span>{{ results.length }} 项</span>
-          </h2>
-          <div v-if="!results.length" class="empty">
-            <p>没有找到匹配的资源</p>
-            <button class="link" @click="reset">清除搜索和分类</button>
-          </div>
-          <article v-for="item in results" :key="item.asset">
-            <div class="file" :class="{ archive: item.category === '开发资源' }" aria-hidden="true">
-              {{ item.asset.split('.').pop()?.toUpperCase() }}
+      <template v-if="os === 'win'">
+        <BackendSetup v-show="mode === 'backend'" />
+        <p v-if="mode === 'plan' && !data.plan">安装规则暂时不可用，请刷新清单。</p>
+        <InstallPlan
+          v-if="data.plan"
+          v-show="mode === 'plan'"
+          :entries="entries"
+          :rules="data.plan"
+        />
+        <div v-show="mode === 'library'" class="toolbar">
+          <label class="search">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <circle cx="10" cy="10" r="7" />
+              <path d="m15 15 6 6" />
+            </svg>
+            <input
+              v-model="query"
+              type="search"
+              placeholder="搜索软件、文件名或用途"
+              aria-label="搜索资源"
+            />
+          </label>
+          <p>官方版由软件厂商提供。下载备份需登录有仓库权限的 GitHub 账号。</p>
+        </div>
+        <div v-show="mode === 'library'" class="library">
+          <nav aria-label="装机资源分类">
+            <button
+              v-for="[group, count] in groups"
+              :key="group"
+              :aria-pressed="category === group"
+              @click="category = group"
+            >
+              {{ group || '全部资源' }}
+              <span>{{ count }}</span>
+            </button>
+          </nav>
+          <section class="listing">
+            <h2 aria-live="polite">
+              {{ category || '全部资源' }}
+              <span>{{ results.length }} 项</span>
+            </h2>
+            <div v-if="!results.length" class="empty">
+              <p>没有找到匹配的资源</p>
+              <button class="link" @click="reset">清除搜索和分类</button>
             </div>
-            <div class="info">
-              <h3>
-                {{ item.name }}
-                <span v-if="item.extra">GitHub</span>
-                <span v-if="item.encrypted">加密</span>
-              </h3>
-              <p>
-                {{ item.category }} · {{ item.extra ? '附件' : '备份' }} {{ fileSize(item.bytes) }}
-                <template v-if="item.fileCount > 1">· {{ item.fileCount }} 个文件</template>
-              </p>
-              <p v-if="item.description">{{ item.description }}</p>
-              <p v-if="item.installable">可在「一键装机」中搜索并勾选</p>
-              <details v-if="item.unpackPath">
-                <summary>解压到 {{ item.unpackPath }}</summary>
+            <article v-for="item in results" :key="item.asset">
+              <div
+                class="file"
+                :class="{ archive: item.category === '开发资源' }"
+                aria-hidden="true"
+              >
+                {{ item.asset.split('.').pop()?.toUpperCase() }}
+              </div>
+              <div class="info">
+                <h3>
+                  {{ item.name }}
+                  <span v-if="item.extra">GitHub</span>
+                  <span v-if="item.encrypted">加密</span>
+                </h3>
                 <p>
-                  先下载 ZIP 备份，再用 PowerShell 运行解压脚本，按提示粘贴 ZIP
-                  的完整路径。仅支持未加密的压缩包，校验后解压至全新目录。
+                  {{ item.category }} · {{ item.extra ? '附件' : '备份' }}
+                  {{ fileSize(item.bytes) }}
+                  <template v-if="item.fileCount > 1">· {{ item.fileCount }} 个文件</template>
                 </p>
-                <button class="link" @click="copyZip(item)">复制解压命令</button>
-                <button class="link" @click="saveZipScript(item)">下载解压脚本</button>
-                <p role="status">{{ zipNotice }}</p>
-              </details>
-              <details>
-                <summary>备份详情</summary>
-                <p>{{ item.original }}</p>
-                <p v-if="item.encrypted">使用 7-Zip 和单独保存的密码解压。</p>
+                <p v-if="item.description">{{ item.description }}</p>
+                <p v-if="item.installable">可在「一键装机」中搜索并勾选</p>
+                <details v-if="item.unpackPath">
+                  <summary>解压到 {{ item.unpackPath }}</summary>
+                  <p>
+                    先下载 ZIP 备份，再用 PowerShell 运行解压脚本，按提示粘贴 ZIP
+                    的完整路径。仅支持未加密的压缩包，校验后解压至全新目录。
+                  </p>
+                  <button class="link" @click="copyZip(item)">复制解压命令</button>
+                  <button class="link" @click="saveZipScript(item)">下载解压脚本</button>
+                  <p role="status">{{ zipNotice }}</p>
+                </details>
+                <details>
+                  <summary>备份详情</summary>
+                  <p>{{ item.original }}</p>
+                  <p v-if="item.encrypted">使用 7-Zip 和单独保存的密码解压。</p>
+                  <a
+                    v-if="item.extra"
+                    :href="item.extra.url"
+                    class="link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    查看发布记录 ↗
+                  </a>
+                  <p v-if="item.sha256">备份 SHA-256</p>
+                  <code v-if="item.sha256">{{ item.sha256 }}</code>
+                </details>
+              </div>
+              <div class="actions">
                 <a
-                  v-if="item.extra"
-                  :href="item.extra.url"
-                  class="link"
+                  v-if="item.official"
+                  class="official"
+                  :class="{ primary: item.official.url, link: !item.official.url }"
+                  :href="item.official.url || item.official.page"
                   target="_blank"
                   rel="noopener noreferrer"
+                  :aria-label="(item.official.url ? '下载官方最新版 ' : '前往官网 ') + item.name"
                 >
-                  查看发布记录 ↗
+                  {{ item.official.url ? '下载官方最新版' : '前往官网 ↗' }}
                 </a>
-                <p v-if="item.sha256">备份 SHA-256</p>
-                <code v-if="item.sha256">{{ item.sha256 }}</code>
-              </details>
-            </div>
-            <div class="actions">
-              <a
-                v-if="item.official"
-                class="official"
-                :class="{ primary: item.official.url, link: !item.official.url }"
-                :href="item.official.url || item.official.page"
-                target="_blank"
-                rel="noopener noreferrer"
-                :aria-label="(item.official.url ? '下载官方最新版 ' : '前往官网 ') + item.name"
-              >
-                {{ item.official.url ? '下载官方最新版' : '前往官网 ↗' }}
-              </a>
-              <a
-                class="download"
-                :href="item.url"
-                target="_blank"
-                rel="noopener noreferrer"
-                :aria-label="'下载备份 ' + item.name"
-              >
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  aria-hidden="true"
+                <a
+                  class="download"
+                  :href="item.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  :aria-label="'下载备份 ' + item.name"
                 >
-                  <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
-                </svg>
-                下载备份
-              </a>
-            </div>
-          </article>
-        </section>
-      </div>
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
+                  </svg>
+                  下载备份
+                </a>
+              </div>
+            </article>
+          </section>
+        </div>
+      </template>
     </template>
   </main>
 </template>

@@ -9,10 +9,10 @@ interface App {
   name: string
   category: string
   installable?: boolean
-  url: string
+  url?: string
   official?: { url?: string; page?: string }
 }
-const props = defineProps<{ entries: App[]; rules: SetupRules }>()
+const props = defineProps<{ entries: App[]; rules: SetupRules; shared?: boolean }>()
 const packages = props.rules.packages
 const apps = props.entries.filter((a) => a.installable || /\.(exe|msi)$/i.test(a.asset))
 const common = apps.filter((a) => packages[a.asset]?.common).map((a) => a.asset)
@@ -32,7 +32,9 @@ const dev = reactive({
 const devCount = computed(() => [dev.volta, dev.git, dev.code].filter(Boolean).length)
 const search = ref('')
 const tab = ref('常用')
-const tabs = ['常用', '全部', '已有目录', '需手动', '已选']
+const tabs = props.shared
+  ? ['常用', '全部', '需手动', '已选']
+  : ['常用', '全部', '已有目录', '需手动', '已选']
 const chosen = computed(() => apps.filter((a) => selected.value.includes(a.asset)))
 const automatic = computed(() => chosen.value.filter((a) => packages[a.asset]?.id))
 const manual = computed(() => chosen.value.filter((a) => !packages[a.asset]?.id))
@@ -154,7 +156,7 @@ const icons = [
     <div class="layout">
       <div class="choices">
         <div class="row">
-          <h2>我的装机清单</h2>
+          <h2>{{ shared ? '软件清单' : '我的装机清单' }}</h2>
           <div class="buttons">
             <button @click="reset">恢复常用</button>
             <button @click="selected = []">清空</button>
@@ -229,19 +231,23 @@ const icons = [
           <b>安装目录</b>
           <button @click="open('paths')">查看与修改</button>
         </div>
-        <p class="path">{{ root }}</p>
+        <p class="path">{{ shared ? '使用软件默认位置，可逐项指定' : root }}</p>
         <p>
           {{ custom.length }} 款尝试指定目录，{{ automatic.length - custom.length }}
           款使用默认位置，可能装在 C 盘。已安装的软件会跳过。
         </p>
         <details>
-          <summary>开发环境恢复 · {{ devCount ? devCount + ' 项' : '可选' }}</summary>
+          <summary>
+            {{ shared ? '开发环境设置' : '开发环境恢复' }} ·
+            {{ devCount ? devCount + ' 项' : '可选' }}
+          </summary>
           <p>需要已安装或同时选中对应工具。设置仅写入本次安装脚本。</p>
           <label>
             <input type="checkbox" v-model="dev.volta" />
             用 Volta 设置 Node.js 和 pnpm
           </label>
           <template v-if="dev.volta">
+            <p v-if="shared">填写需要的完整版本号，例如 22.14.0 和 9.12.1。</p>
             <p>切换默认版本，并启用当前用户的 VOLTA_FEATURE_PNPM。</p>
             <label>
               Node.js
@@ -301,7 +307,14 @@ const icons = [
             >
               官网
             </a>
-            <a :href="item.url" target="_blank" rel="noopener noreferrer">备份</a>
+            <a
+              v-if="!shared && item.url"
+              :href="item.url"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              备份
+            </a>
           </div>
         </div>
       </aside>
@@ -321,10 +334,11 @@ const icons = [
           <button class="close" aria-label="关闭" @click="modal?.close()">×</button>
         </div>
         <template v-if="mode === 'paths'">
-          <p>
+          <p v-if="shared">按需填写每款软件的完整目录，留空使用安装器默认位置。</p>
+          <p v-else>
             只给已匹配的目录预填路径，编号不随勾选顺序改变。修改根目录只影响未单独编辑的预填路径。留空的软件使用默认位置。
           </p>
-          <label class="root">
+          <label v-if="!shared" class="root">
             软件根目录
             <input type="text" v-model="root" />
           </label>

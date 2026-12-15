@@ -50,3 +50,79 @@ test('解压脚本只针对带散列及合法目录的单 ZIP 附件，展示名
   assert.throws(() => unpackScript(input.folder, ''))
   assert.throws(() => unpackScript("D:\\folder' + $bad", sha))
 })
+
+function rows(names, fields) {
+  const assets = names.map((name, i) => ({
+    name,
+    id: i + 1,
+    releaseId: 1,
+    bytes: 100,
+    date: '2026-12-15',
+    title: '示例',
+    tag: 'v1',
+    sha256: 'f'.repeat(64),
+    fields,
+  }))
+  return mergeExtras({ entries: [], plan: { packages: {} } }, { body: JSON.stringify({ assets }) })
+    .entries
+}
+test('双平台元数据在同一条发布中按真实附件类型分发', () => {
+  const result = releaseFields({
+    ...input,
+    platform: 'both',
+    chip: 'arm',
+    macHome: 'https://example.org/mac',
+    brew: 'demo-app',
+    kind: 'cask',
+  })
+  const fields = Object.fromEntries(
+    result.body.split('\n').map((line) => line.toLowerCase().split('：')),
+  )
+  const [mac, win] = rows(['App.DMG', 'App.MSI'], fields)
+  assert.equal(win.platform, 'win')
+  assert.equal(win.installable, true)
+  assert.equal(win.official.page, 'https://example.org/')
+  assert.equal(win.mac, undefined)
+  assert.equal(mac.platform, 'mac')
+  assert.equal(mac.chip, 'arm')
+  assert.equal(mac.installable, undefined)
+  assert.equal(mac.official, undefined)
+  assert.deepEqual(mac.mac, { page: 'https://example.org/mac', kind: 'cask', brew: 'demo-app' })
+  const [exe] = rows(['demo.exe'], fields)
+  assert.equal(exe.platform, 'win')
+  assert.deepEqual(exe.mac, mac.mac)
+})
+test('历史 ZIP 保持 Windows，可指定通用或 Mac，Mac 不生成 WinGet 或解压脚本', () => {
+  const fields = {
+    平台: 'macOS',
+    芯片: 'Intel',
+    安装方式: '解压',
+    安装目录: input.folder,
+    homebrew: 'python@3.12',
+    包类型: 'formula',
+  }
+  const [mac] = rows(['archive.zip'], fields)
+  assert.equal(mac.platform, 'mac')
+  assert.equal(mac.chip, 'intel')
+  assert.equal(mac.unpackPath, undefined)
+  assert.deepEqual(mac.mac, { kind: 'formula', brew: 'python@3.12' })
+  assert.equal(rows(['archive.zip'], {})[0].platform, 'win')
+  assert.equal(rows(['demo.json'], { 平台: '通用' })[0].platform, 'both')
+  assert.equal(
+    rows(['test.pkg'], { 平台: 'Windows', winget: 'Demo.App' })[0].installable,
+    undefined,
+  )
+})
+test('无效的 Mac 官网和危险包名不进入安装计划', () => {
+  for (const brew of ['demo;open', 'demo/bad', '..', 'a..b', '--force', '$(whoami)']) {
+    assert.throws(() => releaseFields({ ...input, brew }))
+    assert.equal(
+      rows(['test.pkg'], { homebrew: brew, mac官网: 'javascript:alert(0)' })[0].mac,
+      undefined,
+    )
+  }
+  assert.throws(() => releaseFields({ ...input, macHome: 'http://example.org' }))
+  const [first, second] = rows(['one.dmg', 'two.pkg'], { homebrew: 'demo' })
+  assert.equal(first.mac, undefined)
+  assert.equal(second.mac, undefined)
+})

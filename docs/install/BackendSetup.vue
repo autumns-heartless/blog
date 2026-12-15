@@ -5,7 +5,8 @@ import template from './backend.ps1.txt?raw'
 
 const all = backendTools.map((item) => item.key)
 const selected = ref([...all])
-const root = ref(backendRoot)
+const props = defineProps<{ shared?: boolean }>()
+const root = ref(props.shared ? 'C:\\DevTools' : backendRoot)
 const preview = ref<HTMLDialogElement>()
 const install = ref(false)
 const notice = ref('')

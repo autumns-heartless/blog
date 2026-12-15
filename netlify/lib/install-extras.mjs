@@ -1,4 +1,6 @@
 import { checkPath } from '../../docs/install/plan.js'
+import { attachmentPlatform, macChip } from '../../docs/install/resource.js'
+import { validBrew } from '../../docs/install/mac-plan.js'
 export const snapshotKey = 'github-releases-v1'
 const repo = 'https://github.com/autumns-heartless/InstallationPackage/releases'
 
@@ -54,7 +56,14 @@ export function mergeExtras(catalog, snapshot) {
   if (!snapshot) return catalog
   const assets = parseExtras(snapshot.body)
   const counts = new Map()
-  for (const x of assets) counts.set(x.releaseId, (counts.get(x.releaseId) || 0) + 1)
+  for (const x of assets) {
+    const count = counts.get(x.releaseId) || { all: 0, win: 0, mac: 0 }
+    const platform = attachmentPlatform(x.name, x.fields['平台'])
+    count.all++
+    if (platform !== 'mac') count.win++
+    if (platform !== 'win') count.mac++
+    counts.set(x.releaseId, count)
+  }
   const used = new Set(catalog.entries.map((x) => x.asset))
   const packages = catalog.plan?.packages
   const ids = new Set(
@@ -67,7 +76,26 @@ export function mergeExtras(catalog, snapshot) {
     const title = prefix?.[2] || x.title
     const f = x.fields
     const category = prefix?.[1] || f['分类'] || group(x.name)
-    const single = counts.get(x.releaseId) === 1
+    const count = counts.get(x.releaseId)
+    const single = count.all === 1
+    const platform = attachmentPlatform(x.name, f['平台'])
+    const singleWindows = count.win === 1 && platform !== 'mac'
+    const mac = {}
+    if (platform !== 'win' || single) {
+      const page = official(
+        f['mac官网'] || (platform === 'mac' && !count.win ? f['官网'] || f['官方网站'] : ''),
+      )
+      if (page) mac.page = page.page
+      const kind = f['包类型']?.toLowerCase() || 'cask'
+      if (
+        (single || count.mac === 1) &&
+        validBrew(f.homebrew) &&
+        ['formula', 'cask'].includes(kind)
+      ) {
+        mac.brew = f.homebrew
+        mac.kind = kind
+      }
+    }
     const tag = encodeURIComponent(x.tag)
     const asset = 'gh-' + x.id + '-' + x.name
     if (used.has(asset)) throw Error('Duplicate key')
@@ -76,6 +104,9 @@ export function mergeExtras(catalog, snapshot) {
     const entry = {
       name: single ? title : title + ' · ' + label,
       asset,
+      platform,
+      chip: macChip(f['芯片']),
+      mac: mac.page || mac.brew ? mac : undefined,
       category,
       original: label,
       bytes: x.bytes,
@@ -94,11 +125,11 @@ export function mergeExtras(catalog, snapshot) {
         url: repo + '/tag/' + tag,
         single,
       },
-      official: official(f['官网'] || f['官方网站']),
+      official: platform === 'mac' ? undefined : official(f['官网'] || f['官方网站']),
     }
     const id = f.winget
     const canInstall =
-      single &&
+      singleWindows &&
       packages &&
       /^[a-zA-Z0-9][\w.-]{0,79}\.[a-zA-Z0-9][\w-]{0,79}$/.test(id || '') &&
       id.length <= 100 &&
@@ -115,7 +146,13 @@ export function mergeExtras(catalog, snapshot) {
       packages[asset] = { id, location: !!path, path, external: true }
       ids.add(id.toLowerCase())
       entry.installable = true
-    } else if (single && /\.zip$/i.test(x.name) && f['安装方式'] === '解压' && path && x.sha256) {
+    } else if (
+      singleWindows &&
+      /\.zip$/i.test(x.name) &&
+      f['安装方式'] === '解压' &&
+      path &&
+      x.sha256
+    ) {
       entry.unpackPath = path
     }
     return entry
