@@ -95,5 +95,17 @@ test('仅接受指定私库工作流发出的绑定清单内容的签名，旧�
   assert.equal((await send()).status, 200)
   assert.equal((await send({ run_id: '10' })).status, 409)
   assert.equal((await send({ run_id: '12' })).status, 200)
+  const tagged = { run_id: '13', event_name: 'release', ref: 'refs/tags/v1' }
+  assert.equal(
+    (await send({ ...tagged, workflow_ref: repo + '/.github/workflows/sync.yml@refs/heads/other' }))
+      .status,
+    403,
+  )
+  assert.equal((await send(tagged)).status, 200)
+  assert.equal(
+    (await send({ ...tagged, workflow_ref: repo + '/.github/workflows/sync.yml@refs/tags/v1' }))
+      .status,
+    200,
+  )
   assert.equal(JSON.parse(saved).body, body)
 })

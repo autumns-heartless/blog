@@ -1,0 +1,156 @@
+# Windows x64 · PowerShell 5.1 / 7
+# 检查程序路径、服务和本机监听端口，不访问数据库内容。
+param([switch]$Preview)
+$ErrorActionPreference = 'Stop'
+$tools = @('__TOOLS__' | ConvertFrom-Json)
+
+function Find-BackendFile($tool) {
+    if ($tool.key -eq 'python') {
+        $dir = $tool.path
+        if (Test-Path -LiteralPath $dir -PathType Container) {
+            foreach ($child in Get-ChildItem -LiteralPath $dir -Directory -Filter 'cpython-3.12*-windows-*') {
+                $exe = Join-Path $child.FullName 'python.exe'
+                if (Test-Path -LiteralPath $exe -PathType Leaf) { return $exe }
+            }
+        }
+    } else {
+        $exe = Join-Path $tool.path $tool.bin
+        if (Test-Path -LiteralPath $exe -PathType Leaf) { return $exe }
+    }
+    $command = Get-Command $tool.command -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($command -and $command.Source -notlike '*\Microsoft\WindowsApps\*') { return $command.Source }
+    if ($tool.key -eq 'python') {
+        foreach ($key in 'HKCU:\Software\Python\PythonCore\3.12\InstallPath','HKLM:\Software\Python\PythonCore\3.12\InstallPath') {
+            if (Test-Path $key) {
+                $exe = (Get-Item $key).GetValue('ExecutablePath')
+                if ($exe -and (Test-Path -LiteralPath $exe -PathType Leaf)) { return $exe }
+            }
+        }
+    }
+}
+
+function Get-BackendState($tool) {
+    $flags = @()
+    $exe = Find-BackendFile $tool
+    if ($exe) {
+        $version = (Get-Item -LiteralPath $exe).VersionInfo.ProductVersion
+        $flags += "程序 $exe $version"
+    }
+    if ($tool.ports) {
+        $services = @(Get-CimInstance -ClassName Win32_Service -Property Name,State |
+            Where-Object { $_.Name -match $tool.service })
+        foreach ($s in $services) { $flags += "服务 $($s.Name) $($s.State)" }
+        $ports = [Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners().Port
+        foreach ($port in $tool.ports) {
+            if ($ports -contains $port) { $flags += "端口 $port 有监听" }
+            else { Write-Host "$($tool.name) 端口 $port 未监听" }
+        }
+    }
+    if (!$exe -and (Test-Path -LiteralPath $tool.path)) { $flags += '指定位置已存在，请核对' }
+    if ($flags.Count) { return $flags -join '；' }
+}
+
+$pending = @()
+foreach ($tool in $tools) {
+    try {
+        $state = Get-BackendState $tool
+        if ($state) { Write-Host "[$($tool.name)] 已有迹象，跳过安装。$state" }
+        else {
+            Write-Host "[$($tool.name)] 未检测到。参考目录 $($tool.path)"
+            $pending += $tool
+        }
+    } catch { Write-Warning "[$($tool.name)] 检查失败，跳过。$($_.Exception.Message)" }
+}
+Write-Host '端口监听不能证明数据库可登录，未检测到也可能是自定义路径或版本。'
+# --- INSTALL ---
+if ($Preview -or !$pending.Count) { return }
+if ((Read-Host '只处理以上未检测到的项。核对许可及目录后输入 YES 继续') -cne 'YES') { return }
+if (![Environment]::Is64BitOperatingSystem) { throw '需要 Windows x64。' }
+
+function Invoke-BackendWinGet([string[]]$Options) {
+    & winget.exe @Options | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw "WinGet 返回 $LASTEXITCODE，请核对软件源和许可。" }
+}
+
+function Add-BackendHome($name, $path) {
+    $current = [Environment]::GetEnvironmentVariable($name, 'User')
+    if ($current -and $current -ne $path) { Write-Warning "$name 已配置，请自行核对。"; return }
+    [Environment]::SetEnvironmentVariable($name, $path, 'User')
+    $bin = Join-Path $path 'bin'
+    $old = [Environment]::GetEnvironmentVariable('Path','User')
+    if (($old -split ';') -notcontains $bin) {
+        [Environment]::SetEnvironmentVariable('Path', ($old + ';' + $bin).TrimStart(';'), 'User')
+    }
+}
+
+function Install-BackendMaven($dest) {
+    $compiler = Find-BackendFile $jdk
+    if (!$compiler) { throw '未找到 javac，请先安装 JDK 后再试。' }
+    $temp = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString('N') + '.zip')
+    $source = 'https://archive.apache.org/dist/maven/maven-3/3.9.12/binaries/apache-maven-3.9.12-bin.zip'
+    $expected = '0ef0d074761a55e7b982fd7f2cd6ea2da028289c73156ebd488c0513efbff8a64ac5bc0c11c3b8bbced930ce15238ecef344b0e065ae54f7cdca8c86cf39e736'
+    try {
+        Invoke-WebRequest -UseBasicParsing -Uri $source -OutFile $temp -TimeoutSec 300
+        if ((Get-FileHash -LiteralPath $temp -Algorithm SHA512).Hash -ne $expected) { throw 'Maven 校验失败。' }
+        $parent = Split-Path -Parent $dest
+        if (Test-Path -LiteralPath $dest) { throw '目录已存在。' }
+        Expand-Archive -LiteralPath $temp -DestinationPath $parent
+        if (!(Test-Path -LiteralPath (Join-Path $dest 'bin\mvn.cmd'))) { throw '未找到 Maven 启动文件。' }
+        Add-BackendHome 'MAVEN_HOME' $dest
+    } finally { if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp } }
+}
+
+function Start-BackendWizard($tool) {
+    Write-Host "请在向导中确认位置及端口。参考路径 $($tool.path)，请勿选已有数据目录。"
+    if ((Read-Host "只下载并打开 $($tool.name) 安装向导？输入 OPEN 继续") -cne 'OPEN') { return }
+    $dest = Join-Path $env:TEMP ('backend-' + [guid]::NewGuid().ToString('N'))
+    $opts = @('download','--exact','--id',$tool.id,'--source','winget','--architecture','x64',
+        '--download-directory',$dest,'--skip-dependencies')
+    if ($tool.key -eq 'mysql') {
+        $versions = & winget.exe show --exact --id $tool.id --source winget --versions
+        if ($LASTEXITCODE -ne 0) { throw 'MySQL 版本查询失败。' }
+        $selected = $versions | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^8\.4\.\d+$' } |
+            Sort-Object { [version]$_ } -Descending | Select-Object -First 1
+        if (!$selected) { throw '未找到 MySQL 8.4，请在官网选择。' }
+        $opts += @('--version',$selected)
+    }
+    Invoke-BackendWinGet $opts
+    $files = @(Get-ChildItem -LiteralPath $dest -Recurse -File | Where-Object { $_.Extension -in '.exe','.msi' })
+    if ($files.Count -ne 1) { throw "未找到唯一的安装器，请检查 $dest" }
+    $file = $files[0].FullName
+    if ((Get-AuthenticodeSignature -LiteralPath $file).Status -ne 'Valid') { throw '安装器签名未通过，已取消。' }
+    if (Get-BackendState $tool) { throw '环境已变化，取消打开向导。' }
+    Write-Host "安装包已保存到 $file"
+    $proc = Start-Process -FilePath $file -Wait -PassThru
+    if ($proc.ExitCode -ne 0) { throw "向导退出码 $($proc.ExitCode)" }
+    Write-Host '向导已关闭，请重新运行检查。'
+}
+
+$jdk = $tools | Where-Object { $_.key -eq 'jdk' }
+if (!$jdk) { $jdk = [pscustomobject]@{ key='jdk'; command='javac.exe'; path='__JDK__'; bin='bin\javac.exe' } }
+foreach ($tool in $pending) {
+    try {
+        if (Get-BackendState $tool) { Write-Warning '环境已变化，跳过。'; continue }
+        if ($tool.ports) { Start-BackendWizard $tool; continue }
+        if (!(Test-Path -LiteralPath ([IO.Path]::GetPathRoot($tool.path)))) { throw '目标盘不存在，请修改根目录。' }
+        $dest = $tool.path
+        switch ($tool.key) {
+            'jdk' {
+                Invoke-BackendWinGet @('install','--exact','--id',$tool.id,'--source','winget','--architecture','x64',
+                    '--location',$dest,'--no-upgrade','--silent')
+                if (!(Test-Path -LiteralPath (Join-Path $dest $tool.bin))) { throw 'JDK 未在预期位置出现，请检查安装器实际路径。' }
+                Add-BackendHome 'JAVA_HOME' $dest
+            }
+            'maven' { Install-BackendMaven $dest }
+            'python' {
+                if (!(Get-Command uv.exe -ErrorAction SilentlyContinue)) {
+                    Invoke-BackendWinGet @('install','--exact','--id',$tool.id,'--source','winget','--no-upgrade','--silent')
+                    $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
+                }
+                & uv.exe python install 3.12 --install-dir $dest
+                if ($LASTEXITCODE -ne 0 -or !(Find-BackendFile $tool)) { throw 'Python 3.12 未检测到，请检查 uv 输出。' }
+            }
+        }
+        Write-Host "[$($tool.name)] 已检测到程序。请重开终端再检查。"
+    } catch { Write-Warning "[$($tool.name)] $($_.Exception.Message)" }
+}

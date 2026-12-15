@@ -41,7 +41,7 @@ const visible = computed(() =>
     const q = search.value.trim().toLowerCase()
     const rule = packages[a.asset]
     if (q)
-      return [a.name, a.category, a.asset, rule?.id, rule?.folder]
+      return [a.name, a.category, a.asset, rule?.id, rule?.folder, rule?.path]
         .join(' ')
         .toLowerCase()
         .includes(q)
@@ -51,7 +51,7 @@ const visible = computed(() =>
       case '需手动':
         return !rule?.id
       case '已有目录':
-        return rule?.folder
+        return rule?.folder || rule?.path
       case '已选':
         return selected.value.includes(a.asset)
       default:
@@ -384,9 +384,10 @@ const icons = [
               <b>{{ item.name }}</b>
               <code>
                 {{
-                  mode === 'download' || packages[item.asset].external
+                  mode === 'download'
                     ? packages[item.asset].id
-                    : target(item.asset) || '默认位置'
+                    : (packages[item.asset].external ? packages[item.asset].id + ' · ' : '') +
+                      (target(item.asset) || '默认位置')
                 }}
               </code>
             </li>

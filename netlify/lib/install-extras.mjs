@@ -72,11 +72,12 @@ export function mergeExtras(catalog, snapshot) {
     const asset = 'gh-' + x.id + '-' + x.name
     if (used.has(asset)) throw Error('Duplicate key')
     used.add(asset)
+    const label = typeof x.label === 'string' && x.label.trim() ? x.label.trim() : x.name
     const entry = {
-      name: single ? title : title + ' · ' + x.name,
+      name: single ? title : title + ' · ' + label,
       asset,
       category,
-      original: x.name,
+      original: label,
       bytes: x.bytes,
       fileCount: 1,
       encrypted: false,
@@ -86,6 +87,7 @@ export function mergeExtras(catalog, snapshot) {
       extra: {
         releaseId: x.releaseId,
         tag: x.tag,
+        filename: x.name,
         title,
         date: x.date,
         fields: f,

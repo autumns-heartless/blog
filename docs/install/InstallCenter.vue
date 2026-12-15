@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
+import BackendSetup from './BackendSetup.vue'
+import ResourceManager from './ResourceManager.vue'
+import { unpackScript } from './resource.js'
 import { usePrivateCollection } from '../.vitepress/theme/composables/usePrivateCollection'
 import { filterEntries, fileSize } from './catalog.js'
 import InstallPlan from './InstallPlan.vue'
@@ -23,6 +26,7 @@ interface Entry {
   extra?: {
     url: string
     tag: string
+    filename: string
     releaseId: number
     title: string
     fields: Record<string, string>
@@ -43,7 +47,48 @@ const { data, state, signIn, load } = usePrivateCollection<{
   return result
 })
 
-const planning = ref(false)
+const modes = { library: '资源下载', plan: '一键装机', backend: '后端环境', manage: '资源管理' }
+const mode = ref('library')
+const publishing = ref(false)
+function readHash() {
+  const name = location.hash.slice(1)
+  mode.value = Object.hasOwn(modes, name) ? name : 'library'
+}
+function switchMode(name: string) {
+  mode.value = name
+  history.replaceState(
+    history.state,
+    '',
+    location.pathname + location.search + (name === 'library' ? '' : '#' + name),
+  )
+}
+onMounted(() => {
+  readHash()
+  window.addEventListener('hashchange', readHash)
+})
+onBeforeUnmount(() => window.removeEventListener('hashchange', readHash))
+const zipNotice = ref('')
+async function copyZip(item: Entry) {
+  try {
+    await navigator.clipboard.writeText(
+      '& {\r\n' + unpackScript(item.unpackPath, item.sha256) + '\r\n}',
+    )
+    zipNotice.value = '已复制命令，请粘贴到 PowerShell。'
+  } catch {
+    zipNotice.value = '无法复制，请下载脚本。'
+  }
+}
+function saveZipScript(item: Entry) {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(
+    new Blob(['\ufeff', unpackScript(item.unpackPath, item.sha256)], {
+      type: 'text/plain;charset=utf-8',
+    }),
+  )
+  a.download = 'extract-' + item.extra?.releaseId + '.ps1'
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000)
+}
 const category = ref('')
 const query = ref('')
 const entries = computed(() => data.value?.entries ?? [])
@@ -98,22 +143,45 @@ function reset() {
           </p>
           <p v-else>Windows 备份 · {{ data.date }}</p>
         </div>
-        <a
-          class="link"
-          :href="data.sync?.repo || data.release"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          在 GitHub 查看 ↗
-        </a>
+        <div class="repo">
+          <button class="link" :disabled="publishing" @click="load">刷新清单</button>
+          <a
+            class="link"
+            :href="data.sync?.repo || data.release"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            在 GitHub 查看 ↗
+          </a>
+        </div>
       </header>
       <p v-if="data.sync?.error" role="status">暂时无法读取增量清单，当前显示原始备份。</p>
-      <div v-if="data.plan" class="switcher" aria-label="装机模式">
-        <button :aria-pressed="!planning" @click="planning = false">资源下载</button>
-        <button :aria-pressed="planning" @click="planning = true">一键装机</button>
+      <div class="switcher" aria-label="装机模式">
+        <button
+          v-for="(name, id) in modes"
+          :key="id"
+          :aria-pressed="mode === id"
+          @click="switchMode(id)"
+        >
+          {{ name }}
+        </button>
       </div>
-      <InstallPlan v-if="data.plan" v-show="planning" :entries="entries" :rules="data.plan" />
-      <div v-show="!planning || !data.plan" class="toolbar">
+      <BackendSetup v-show="mode === 'backend'" />
+      <ResourceManager
+        v-show="mode === 'manage'"
+        :entries="entries"
+        :rules="data.plan"
+        :repo="data.sync?.repo || data.release.split('/tag/')[0]"
+        @busy="publishing = $event"
+      />
+      <p v-if="mode === 'plan' && !data.plan">安装规则暂时不可用，请刷新清单。</p>
+      <InstallPlan
+        v-if="data.plan"
+        v-show="mode === 'plan'"
+        :entries="entries"
+        :rules="data.plan"
+      />
+      <div v-show="mode === 'library'" class="toolbar">
         <label class="search">
           <svg
             width="20"
@@ -136,7 +204,7 @@ function reset() {
         </label>
         <p>官方版由软件厂商提供。下载备份需登录有仓库权限的 GitHub 账号。</p>
       </div>
-      <div v-show="!planning || !data.plan" class="library">
+      <div v-show="mode === 'library'" class="library">
         <nav aria-label="装机资源分类">
           <button
             v-for="[group, count] in groups"
@@ -172,6 +240,17 @@ function reset() {
                 <template v-if="item.fileCount > 1">· {{ item.fileCount }} 个文件</template>
               </p>
               <p v-if="item.description">{{ item.description }}</p>
+              <p v-if="item.installable">可在「一键装机」中搜索并勾选</p>
+              <details v-if="item.unpackPath">
+                <summary>解压到 {{ item.unpackPath }}</summary>
+                <p>
+                  先下载 ZIP 备份，再用 PowerShell 运行解压脚本，按提示粘贴 ZIP
+                  的完整路径。仅支持未加密的压缩包，校验后解压至全新目录。
+                </p>
+                <button class="link" @click="copyZip(item)">复制解压命令</button>
+                <button class="link" @click="saveZipScript(item)">下载解压脚本</button>
+                <p role="status">{{ zipNotice }}</p>
+              </details>
               <details>
                 <summary>备份详情</summary>
                 <p>{{ item.original }}</p>
@@ -318,7 +397,10 @@ header {
 header svg {
   width: 145px;
 }
-header a {
+header .repo {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
   margin-left: auto;
 }
 .switcher {
@@ -573,6 +655,17 @@ code {
   }
   h1 {
     font-size: 24px;
+  }
+  .repo {
+    margin-left: 0 !important;
+  }
+  .switcher {
+    gap: 0;
+    justify-content: space-between;
+  }
+  .switcher button {
+    font-size: 14px;
+    padding-inline: 0;
   }
   header .link {
     margin: 0;

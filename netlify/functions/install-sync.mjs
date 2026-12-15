@@ -31,7 +31,8 @@ async function authenticate(request, sha, readKeys) {
     claims.repository !== repo ||
     String(claims.repository_id) !== '1497472120' ||
     claims.repository_visibility !== 'private' ||
-    claims.workflow_ref !== repo + '/.github/workflows/sync.yml@' + claims.ref ||
+    (claims.workflow_ref !== repo + '/.github/workflows/sync.yml@' + claims.ref &&
+      claims.workflow_ref !== repo + '/.github/workflows/sync.yml@refs/heads/main') ||
     !(
       claims.ref === 'refs/heads/main' ||
       (claims.event_name === 'release' && claims.ref?.startsWith('refs/tags/'))
