@@ -48,12 +48,16 @@ export function filterEntries(entries, category, query) {
   const terms = query.trim().toLowerCase().split(/\s+/)
   return entries.filter((item) => {
     if (category && item.category !== category) return false
-    const text = [item.name, item.category, item.original, item.asset].join(' ').toLowerCase()
+    const text = [item.name, item.category, item.original, item.asset, item.description || '']
+      .join(' ')
+      .toLowerCase()
     return terms.every((term) => text.includes(term))
   })
 }
 
 export function fileSize(bytes) {
+  if (bytes < 1024) return bytes + ' B'
+  if (bytes < 1024 ** 2) return (bytes / 1024).toFixed(1) + ' KiB'
   return bytes >= 1024 ** 3
     ? (bytes / 1024 ** 3).toFixed(2) + ' GiB'
     : (bytes / 1024 ** 2).toFixed(1) + ' MiB'

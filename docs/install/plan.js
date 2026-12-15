@@ -2,7 +2,11 @@
 export function validateRules(entries, rules) {
   const ids = new Set()
   for (const [asset, rule] of Object.entries(rules.packages)) {
-    if (!entries.some((item) => item.asset === asset) || !/\.(exe|msi)$/i.test(asset))
+    if (
+      !entries.some(
+        (item) => item.asset === asset && (item.installable || /\.(exe|msi)$/i.test(asset)),
+      )
+    )
       throw Error('无效的安装包')
     if (rule.id) {
       if (!/^[a-zA-Z0-9][\w.-]{1,99}$/.test(rule.id) || ids.has(rule.id))
@@ -42,7 +46,7 @@ export function buildPlan(entries, rules, selected, root, overrides, download = 
       const rule = rules.packages[asset] || {}
       const id = download && rule.offline === false ? '' : rule.id || ''
       const folder = rule.folder || ''
-      const suggested = folder ? root.replace(/\\$/, '') + '\\' + folder : ''
+      const suggested = rule.path || (folder ? root.replace(/\\$/, '') + '\\' + folder : '')
       const path = download || !id || !rule.location ? '' : overrides[asset] ?? suggested
       if (path) {
         const key = checkPath(path).toLowerCase() + '\\'

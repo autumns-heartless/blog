@@ -8,12 +8,13 @@ interface App {
   asset: string
   name: string
   category: string
+  installable?: boolean
   url: string
   official?: { url?: string; page?: string }
 }
 const props = defineProps<{ entries: App[]; rules: SetupRules }>()
 const packages = props.rules.packages
-const apps = props.entries.filter((a) => /\.(exe|msi)$/i.test(a.asset))
+const apps = props.entries.filter((a) => a.installable || /\.(exe|msi)$/i.test(a.asset))
 const common = apps.filter((a) => packages[a.asset]?.common).map((a) => a.asset)
 const selected = ref([...common])
 const root = ref(props.rules.root)
@@ -59,6 +60,7 @@ const visible = computed(() =>
   }),
 )
 function suggested(asset: string) {
+  if (packages[asset]?.path) return packages[asset].path!
   const folder = packages[asset]?.folder
   return folder ? root.value.replace(/\\$/, '') + '\\' + folder : ''
 }
@@ -382,7 +384,9 @@ const icons = [
               <b>{{ item.name }}</b>
               <code>
                 {{
-                  mode === 'download' ? packages[item.asset].id : target(item.asset) || '默认位置'
+                  mode === 'download' || packages[item.asset].external
+                    ? packages[item.asset].id
+                    : target(item.asset) || '默认位置'
                 }}
               </code>
             </li>

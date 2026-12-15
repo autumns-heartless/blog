@@ -1,4 +1,5 @@
 import { getStore } from '@netlify/blobs'
+import { mergeExtras, snapshotKey } from '../lib/install-extras.mjs'
 import { privateJson } from '../lib/private-json.mjs'
 import { addSources, readSources, resolveLatest } from '../lib/install-sources.mjs'
 
@@ -51,6 +52,12 @@ export async function install(
     if (plan.packages) {
       catalog.plan = plan
       for (const item of catalog.entries) item.name = plan.labels?.[item.asset] || item.name
+    }
+    try {
+      const extra = await storage.get(snapshotKey)
+      if (extra) mergeExtras(catalog, JSON.parse(extra))
+    } catch {
+      catalog.sync = { error: true }
     }
     return Response.json(catalog, { headers: response.headers })
   } catch {

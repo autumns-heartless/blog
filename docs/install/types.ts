@@ -9,6 +9,8 @@ export interface SetupRules {
       folder?: string
       common?: boolean
       location?: boolean
+      path?: string
+      external?: boolean
       offline?: boolean
       icon?: number
       runtime?: string

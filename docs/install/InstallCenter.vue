@@ -17,6 +17,18 @@ interface Entry {
   url: string
   official?: { url?: string; page?: string }
   sha256: string
+  description?: string
+  installable?: boolean
+  unpackPath?: string
+  extra?: {
+    url: string
+    tag: string
+    releaseId: number
+    title: string
+    fields: Record<string, string>
+    single: boolean
+    date: string
+  }
 }
 
 const { data, state, signIn, load } = usePrivateCollection<{
@@ -24,6 +36,7 @@ const { data, state, signIn, load } = usePrivateCollection<{
   date: string
   entries: Entry[]
   plan?: SetupRules
+  sync?: { error?: boolean; date?: string; count?: number; repo?: string }
 }>('/.netlify/functions/install', (result) => {
   if (!result?.release || !Array.isArray(result.entries) || !result.entries.length)
     throw new Error()
@@ -79,12 +92,22 @@ function reset() {
         <SetupArt />
         <div>
           <h1>装机中心</h1>
-          <p>Windows 备份 · {{ data.date }}</p>
+          <p v-if="data.sync?.date">
+            共 {{ entries.length }} 项 · 最近同步
+            {{ new Date(data.sync.date).toLocaleString('zh-CN', { hour12: false }) }}
+          </p>
+          <p v-else>Windows 备份 · {{ data.date }}</p>
         </div>
-        <a class="link" :href="data.release" target="_blank" rel="noopener noreferrer">
+        <a
+          class="link"
+          :href="data.sync?.repo || data.release"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           在 GitHub 查看 ↗
         </a>
       </header>
+      <p v-if="data.sync?.error" role="status">暂时无法读取增量清单，当前显示原始备份。</p>
       <div v-if="data.plan" class="switcher" aria-label="装机模式">
         <button :aria-pressed="!planning" @click="planning = false">资源下载</button>
         <button :aria-pressed="planning" @click="planning = true">一键装机</button>
@@ -141,18 +164,29 @@ function reset() {
             <div class="info">
               <h3>
                 {{ item.name }}
+                <span v-if="item.extra">GitHub</span>
                 <span v-if="item.encrypted">加密</span>
               </h3>
               <p>
-                {{ item.category }} · 备份 {{ fileSize(item.bytes) }}
+                {{ item.category }} · {{ item.extra ? '附件' : '备份' }} {{ fileSize(item.bytes) }}
                 <template v-if="item.fileCount > 1">· {{ item.fileCount }} 个文件</template>
               </p>
+              <p v-if="item.description">{{ item.description }}</p>
               <details>
                 <summary>备份详情</summary>
                 <p>{{ item.original }}</p>
                 <p v-if="item.encrypted">使用 7-Zip 和单独保存的密码解压。</p>
-                <p>备份 SHA-256</p>
-                <code>{{ item.sha256 }}</code>
+                <a
+                  v-if="item.extra"
+                  :href="item.extra.url"
+                  class="link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  查看发布记录 ↗
+                </a>
+                <p v-if="item.sha256">备份 SHA-256</p>
+                <code v-if="item.sha256">{{ item.sha256 }}</code>
               </details>
             </div>
             <div class="actions">
