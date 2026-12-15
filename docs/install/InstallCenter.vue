@@ -2,6 +2,8 @@
 import { computed, ref } from 'vue'
 import { usePrivateCollection } from '../.vitepress/theme/composables/usePrivateCollection'
 import { filterEntries, fileSize } from './catalog.js'
+import InstallPlan from './InstallPlan.vue'
+import type { SetupRules } from './types'
 import SetupArt from './SetupArt.vue'
 
 interface Entry {
@@ -21,12 +23,14 @@ const { data, state, signIn, load } = usePrivateCollection<{
   release: string
   date: string
   entries: Entry[]
+  plan?: SetupRules
 }>('/.netlify/functions/install', (result) => {
   if (!result?.release || !Array.isArray(result.entries) || !result.entries.length)
     throw new Error()
   return result
 })
 
+const planning = ref(false)
 const category = ref('')
 const query = ref('')
 const entries = computed(() => data.value?.entries ?? [])
@@ -81,7 +85,12 @@ function reset() {
           在 GitHub 查看 ↗
         </a>
       </header>
-      <div class="toolbar">
+      <div v-if="data.plan" class="switcher" aria-label="装机模式">
+        <button :aria-pressed="!planning" @click="planning = false">资源下载</button>
+        <button :aria-pressed="planning" @click="planning = true">一键装机</button>
+      </div>
+      <InstallPlan v-if="data.plan" v-show="planning" :entries="entries" :rules="data.plan" />
+      <div v-show="!planning || !data.plan" class="toolbar">
         <label class="search">
           <svg
             width="20"
@@ -104,7 +113,7 @@ function reset() {
         </label>
         <p>官方版由软件厂商提供。下载备份需登录有仓库权限的 GitHub 账号。</p>
       </div>
-      <div class="library">
+      <div v-show="!planning || !data.plan" class="library">
         <nav aria-label="装机资源分类">
           <button
             v-for="[group, count] in groups"
@@ -277,6 +286,23 @@ header svg {
 }
 header a {
   margin-left: auto;
+}
+.switcher {
+  display: flex;
+  margin-top: 20px;
+  border-bottom: 1px solid var(--rule);
+  gap: 24px;
+}
+.switcher button {
+  padding: 10px 3px;
+  color: var(--sub);
+  border-bottom: 3px solid transparent;
+  font-size: 16px;
+  font-weight: 600;
+}
+.switcher button[aria-pressed='true'] {
+  border-color: var(--blue);
+  color: var(--blue);
 }
 .toolbar {
   display: flex;

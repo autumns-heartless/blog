@@ -1,0 +1,117 @@
+# Windows PowerShell 5.1 / PowerShell 7
+# 先检查下方任务。使用 -Preview 只打印计划，不执行更改。
+param([switch]$Preview)
+$ErrorActionPreference = 'Stop'
+$tasks = @('__TASKS__' | ConvertFrom-Json)
+$tasks | Format-Table kind,name,id,path -AutoSize -Wrap
+if ($Preview) { return }
+if (@($tasks | Where-Object { $_.kind -in 'install','download' }).Count -and
+    !(Get-Command winget.exe -ErrorAction SilentlyContinue)) {
+    throw '请先从 Microsoft Store 安装或更新“应用安装程序”，再打开新的终端。'
+}
+if ((Read-Host '核对清单和目标目录，空白表示使用默认位置。输入 YES 执行') -cne 'YES') { return }
+
+$outputDir = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
+$session = Join-Path $outputDir ('Setup-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
+New-Item -ItemType Directory -Path $session | Out-Null
+$report = Join-Path $session 'report.json'
+$results = [ordered]@{}
+function Invoke-PackageTask($task) {
+    $common = @('--id', $task.id, '--exact', '--source', 'winget')
+    if ($task.kind -eq 'download') {
+        $dir = Join-Path $session $task.id
+        & winget.exe download @common --download-directory $dir | Out-Host
+        if ($LASTEXITCODE -ne 0) { throw "WinGet 下载失败 $LASTEXITCODE" }
+        if (!(Test-Path -LiteralPath $dir -PathType Container)) { throw '未找到下载目录' }
+        return '已下载'
+    }
+    & winget.exe list @common | Out-Host
+    if ($LASTEXITCODE -eq 0) { return '已安装，跳过' }
+    # APPINSTALLER_CLI_ERROR_NO_APPLICATIONS_FOUND
+    if ($LASTEXITCODE -ne -1978335212) { throw "无法确认安装状态 $LASTEXITCODE" }
+    $dest = $task.path
+    $options = @('--silent','--no-upgrade')
+    if ($dest) {
+        $drive = [IO.Path]::GetPathRoot($dest)
+        if (!(Test-Path -LiteralPath $drive -PathType Container)) { throw "未找到目标盘 $drive" }
+        if ((Test-Path -LiteralPath $dest) -and
+            (!(Test-Path -LiteralPath $dest -PathType Container) -or
+            (Get-ChildItem -LiteralPath $dest -Force | Select-Object -First 1))) {
+            return '需手动确认，目标位置已有文件'
+        }
+        $parent = Split-Path -Parent $dest
+        if (!(Test-Path -LiteralPath $parent)) { New-Item -ItemType Directory -Path $parent | Out-Null }
+        $options += @('--location', $dest)
+    }
+    & winget.exe install @common @options | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw "WinGet 安装失败 $LASTEXITCODE" }
+    if ($dest -and (!(Test-Path -LiteralPath $dest -PathType Container) -or
+        !(Get-ChildItem -LiteralPath $dest -File -Recurse -Filter '*.exe' | Select-Object -First 1))) {
+        return '需手动确认，目标目录未检测到程序'
+    }
+    return '已安装'
+}
+
+function Invoke-SetupTask($task) {
+    if ($task.kind -eq 'manual') { return '需手动处理' }
+    if ($task.kind -in 'install','download') { return Invoke-PackageTask $task }
+    # 在当前进程刷新 PATH，让新装的开发工具可见。
+    $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' +
+        [Environment]::GetEnvironmentVariable('Path','User')
+    switch ($task.kind) {
+        'volta' {
+            $volta = (Get-Command volta.exe -CommandType Application).Source
+            if ($task.name -eq 'pnpm') { $env:VOLTA_FEATURE_PNPM = '1' }
+            & $volta install $task.id | Out-Host
+            if ($LASTEXITCODE -ne 0) { throw "Volta 失败 $LASTEXITCODE" }
+            if ($task.name -eq 'pnpm') { [Environment]::SetEnvironmentVariable('VOLTA_FEATURE_PNPM','1','User') }
+        }
+        'git' {
+            $git = (Get-Command git.exe -CommandType Application).Source
+            & $git config --global --get $task.id | Out-Null
+            if ($LASTEXITCODE -eq 0) { return '已有配置，跳过' }
+            if ($LASTEXITCODE -ne 1) { throw '读取 Git 配置失败' }
+            & $git config --global $task.id $task.value | Out-Host
+            if ($LASTEXITCODE -ne 0) { throw "Git 配置失败 $LASTEXITCODE" }
+        }
+        'extension' {
+            $code = (Get-Command code.cmd -CommandType Application).Source
+            $installed = & $code --list-extensions
+            if ($LASTEXITCODE -ne 0) { throw '读取扩展列表失败' }
+            if ($installed -contains $task.id) { return '已安装，跳过' }
+            & $code --install-extension $task.id | Out-Host
+            if ($LASTEXITCODE -ne 0) { throw "VS Code 扩展安装失败 $LASTEXITCODE" }
+        }
+        default { throw '不支持的任务' }
+    }
+    return '已配置'
+}
+
+$pending = $tasks
+do {
+    $failed = @()
+    foreach ($task in $pending) {
+        Write-Host "正在处理 $($task.name)"
+        $detail = ''
+        $originalPath = $env:Path
+        try { $state = Invoke-SetupTask $task }
+        catch {
+            $state = '失败'
+            $detail = $_.Exception.Message
+            Write-Warning $detail
+            $failed += $task
+        }
+        finally { $env:Path = $originalPath }
+        $key = "$($task.kind)/$($task.id)/$($task.name)"
+        $results[$key] = [pscustomobject]@{
+            Name=$task.name
+            Status=$state
+            Target=$task.path
+            Detail=$detail
+        }
+        ConvertTo-Json -InputObject @($results.Values) | Set-Content -LiteralPath $report -Encoding UTF8
+    }
+    $results.Values | Format-Table -AutoSize -Wrap
+    Write-Host "报告保存在 $report"
+    $pending = $failed
+} while ($failed.Count -gt 0 -and (Read-Host '输入 R 仅重试失败项，回车结束') -eq 'R')

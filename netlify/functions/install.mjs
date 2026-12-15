@@ -5,6 +5,7 @@ import { addSources, readSources, resolveLatest } from '../lib/install-sources.m
 const digest = 'c534cc8cc7c1b4d21f00212563d6fa77e01d29fa5b7aa8746e644dc6bd006cc4'
 
 const sourcesDigest = 'a4003ba7d488dcaaae7fc9657dc1f3d8bc0059449255dcc48556d2c251d16d8c'
+const planDigest = '78419fd144395f46ac9a53da77485eccb5991f9a69641b0556e389bfc6e4f6ff'
 const openStore = () => getStore({ name: 'login-install', consistency: 'strong' })
 
 export async function install(
@@ -13,8 +14,12 @@ export async function install(
   verify = fetch,
   latest = resolveLatest,
   pin = sourcesDigest,
+  planPin = planDigest,
+  catalogPin = digest,
 ) {
   const params = new URL(request.url).searchParams
+  if (request.method === 'PUT' && params.has('plan'))
+    return privateJson(request, store, verify, planPin)
   if (request.method === 'PUT' && params.has('sources'))
     return privateJson(request, store, verify, pin)
 
@@ -35,11 +40,18 @@ export async function install(
     })
   }
 
-  const response = await privateJson(request, store, verify, digest)
+  const response = await privateJson(request, store, verify, catalogPin)
   if (request.method !== 'GET' || !response.ok) return response
   try {
-    const rules = await readSources(store(), pin)
+    const storage = store()
+    const [rules, plan] = await Promise.all(
+      [pin, planPin].map((key) => readSources(storage, key).catch(() => ({}))),
+    )
     const catalog = addSources(await response.clone().json(), rules)
+    if (plan.packages) {
+      catalog.plan = plan
+      for (const item of catalog.entries) item.name = plan.labels?.[item.asset] || item.name
+    }
     return Response.json(catalog, { headers: response.headers })
   } catch {
     // A failed metadata update must not interrupt access to existing backups.
