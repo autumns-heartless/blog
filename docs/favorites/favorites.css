@@ -99,8 +99,32 @@ svg:not(.folder) {
   stroke-linejoin: round;
   flex-shrink: 0;
 }
+.save-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 22px;
+  padding: 13px 16px;
+  border-radius: 12px;
+  background: var(--tint);
+  font-size: 15px;
+  text-wrap: pretty;
+}
+.save-tip svg {
+  margin-top: 3px;
+  color: var(--accent);
+}
+.save-tip strong {
+  color: var(--accent);
+  white-space: nowrap;
+}
+.save-tip p + p {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
 .tools {
-  margin-top: 36px;
+  margin-top: 22px;
   padding-bottom: 17px;
   border-bottom: 1px solid var(--border);
   flex-wrap: wrap;

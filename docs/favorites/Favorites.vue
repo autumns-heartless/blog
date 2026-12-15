@@ -109,6 +109,22 @@ function reset() {
         />
       </label>
     </header>
+    <aside class="save-tip" aria-label="给自己的收藏备忘">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z" />
+        <path d="M9 10h6m-3-3v6" />
+      </svg>
+      <div>
+        <p>
+          发现感兴趣的东西，把链接发给 Codex，再说一句
+          <strong>「帮我收藏到博客。」</strong>
+        </p>
+        <p>
+          Codex 会按这个栏目的格式整理、分类并发布。不限于 AI
+          视频工具，其他项目、文章和灵感也可以收藏。
+        </p>
+      </div>
+    </aside>
     <div class="tools">
       <div class="categories" role="group" aria-label="分类">
         <button
