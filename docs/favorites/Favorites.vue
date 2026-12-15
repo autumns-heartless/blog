@@ -1,7 +1,13 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, type PropType } from 'vue'
 import { withBase } from 'vitepress'
-import { favorites, filterFavorites, statuses } from './collection'
+import { filterFavorites, statuses } from './collection'
+import type { Collection } from './types'
+
+const { favorites, tip } = defineProps({
+  favorites: { type: Array as PropType<Collection['favorites']>, required: true },
+  tip: { type: Object as PropType<Collection['tip']>, required: true },
+})
 
 const defaults = { query: '', category: '', tag: '', status: '', oldest: false }
 const filters = reactive({ ...defaults })
@@ -116,13 +122,10 @@ function reset() {
       </svg>
       <div>
         <p>
-          发现感兴趣的东西，把链接发给 Codex，再说一句
-          <strong>「帮我收藏到博客。」</strong>
+          {{ tip.intro }}
+          <strong>{{ tip.command }}</strong>
         </p>
-        <p>
-          Codex 会按这个栏目的格式整理、分类并发布。不限于 AI
-          视频工具，其他项目、文章和灵感也可以收藏。
-        </p>
+        <p>{{ tip.description }}</p>
       </div>
     </aside>
     <div class="tools">
@@ -172,14 +175,7 @@ function reset() {
       </h2>
       <div class="shelf">
         <article v-for="item in group.items" :key="item.id">
-          <img
-            v-if="item.cover"
-            class="cover"
-            :src="withBase(item.cover)"
-            alt=""
-            width="720"
-            height="216"
-          />
+          <img v-if="item.cover" class="cover" :src="item.cover" alt="" width="720" height="216" />
           <div class="details">
             <div class="metadata">
               <time :datetime="item.date">{{ item.date.replaceAll('-', '.') }} 收藏</time>

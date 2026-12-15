@@ -1,13 +1,17 @@
 ---
 title: 我的收藏夹
-description: 按用途收藏工具、项目和灵感，记下能用它做什么、为什么留下它。
+description: 登录后查看我的收藏夹。
 layout: page
 sidebar: false
 comment: false
+head:
+  - - meta
+    - name: robots
+      content: noindex, noarchive
 ---
 
 <script setup>
-import Favorites from './Favorites.vue'
+import FavoritesAccess from './FavoritesAccess.vue'
 </script>
 
-<Favorites />
+<FavoritesAccess />
