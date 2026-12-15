@@ -14,26 +14,82 @@
   }
 }
 
-/* nav 换行问题（6 个还是有点小多，后面看看怎么优化） */
+/* 按站点标题、访客数和侧栏占用后剩下的宽度切换导航。 */
+.VPNavBar .container > .content {
+  min-width: 0;
+}
+.VPNavBar .content-body {
+  container: blog-nav / inline-size;
+}
+.VPNavBar .VPNavBarMenuLink,
+.VPNavBar .VPNavBarMenuGroup .button {
+  padding-inline: 7px;
+}
+@container blog-nav (max-width: 1230px) {
+  .VPNavBar .blog-search.search {
+    flex: 0 0 44px;
+    padding: 0;
+  }
+  .VPNavBar .blog-search .nav-search-btn-wait {
+    width: 40px;
+    justify-content: center;
+    padding: 0;
+    background: transparent;
+  }
+  .VPNavBar .blog-search .nav-search-btn-wait :is(.search-tip, .metaKey) {
+    display: none;
+  }
+  .VPNavBar .blog-search .nav-search-btn-wait svg {
+    margin: 0;
+  }
+  .VPNavBar .ul .li {
+    margin: 0;
+    padding-inline: 4px;
+  }
+}
+@container blog-nav (max-width: 1100px) {
+  .VPNavBar .VPNavBarMenu {
+    display: none;
+  }
+  .VPNavBar .VPNavBarHamburger {
+    display: flex;
+  }
+}
+.VPNavBar .content-body:has(.player) {
+  .VPNavBarMenu {
+    display: none;
+  }
+  .VPNavBarHamburger {
+    display: flex;
+  }
+}
+@container blog-nav (max-width: 475px) {
+  .VPNavBar .content-body > div:has(> .player) {
+    position: absolute !important;
+    top: var(--vp-nav-height);
+    right: 12px;
+  }
+}
+.VPNav .VPNavScreen {
+  display: block;
+}
+@media (max-width: 600px) {
+  .VPNavBar .visitor {
+    display: none;
+  }
+}
+@container blog-nav (max-width: 212px) {
+  .VPNavBar .ul .group {
+    font-size: 0;
+    min-height: 36px;
+    min-width: 26px;
+  }
+  .VPNavBar .ul .group .strong {
+    display: none;
+  }
+}
+
 @media (max-width: 960px) {
-  .VPNav {
-    .VPNavBarMenuLink,
-    .VPNavBarMenuGroup .button {
-      padding-left: 10px;
-      padding-right: 10px;
-    }
-  }
-
-  .VPNav {
-    max-width: 100%;
-    overflow: auto;
-
-    .VPNavBar {
-      max-width: 100%;
-      overflow: auto;
-    }
-  }
-
   .VPDocFooter .doc-comments {
     display: none;
   }
