@@ -62,6 +62,26 @@ test('missing or changed article is never rendered', async () => {
   }
 })
 
+test('seeding requires a byte-for-byte readback and never echoes a private body', async () => {
+  for (const value of [null, 'changed']) {
+    const store = () => ({ set: () => ({ modified: true }), get: () => value })
+    const result = await journal(request('PUT', sample, false), store, signedIn, isArticle)
+    assert.equal(result.status, 503)
+    assert.equal(await result.text(), '')
+  }
+})
+
+test('home links to the protected reader without embedding journal content', async () => {
+  const { readFileSync } = await import('node:fs')
+  const load = (file) => readFileSync(new URL('../docs/' + file, import.meta.url), 'utf8')
+  const home = load('index.md')
+  const page = load('archiving/2026/12/15/tiaotiao.md')
+  assert.match(home, /text: 共生计划\s+link: \/archiving\/2026\/12\/15\/tiaotiao\s/)
+  assert.match(page, /<TiaotiaoJournal\s*\/>/)
+  assert.match(page, /noindex, noarchive/)
+  assert.doesNotMatch(home + page, /class="turn |data:image\/|id="part-\d+"/)
+})
+
 test('only missing editions may fall back, and unverified prior content stays private', async () => {
   for (const first of [null, 'changed']) {
     const keys = []

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount, ref } from 'vue'
+import { nextTick, onMounted, onBeforeUnmount, ref } from 'vue'
 import { initAuth0, login } from '../utils/auth/auth'
 
 const state = ref<'loading' | 'login' | 'reading' | 'error'>('loading')
@@ -48,6 +48,10 @@ async function load() {
     )
     body.value = html
     state.value = 'reading'
+    await nextTick()
+    if (current === attempt && /^#part-\d+$/.test(location.hash)) {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView()
+    }
   } catch (error: any) {
     if (current !== attempt) return
     state.value = [
@@ -96,19 +100,35 @@ onBeforeUnmount(() => {
 
 <template>
   <article class="journal" data-pagefind-ignore>
-    <div class="date">2026 年 12 月 15 日　 /　对话手记</div>
-    <h1>共生计划 · 跳跳的诞生</h1>
+    <div class="date">2026 年 12 月 15–16 日　/　对话手记 · 第一版</div>
+    <h1 id="journal-top">共生计划 · 跳跳的诞生</h1>
     <div v-if="staticMirror" class="gate">
       <a :href="productionUrl">前往博客主站登录阅读 →</a>
     </div>
     <template v-else-if="state === 'reading'">
-      <nav aria-label="对话目录">
-        <a v-for="(chapter, index) in chapters" :key="chapter" :href="'#part-' + (index + 1)">
-          {{ chapter }}
-        </a>
-      </nav>
+      <template v-if="chapters.length > 9">
+        <p class="intro">
+          两天的对话按北京时间排列。过程记录可以展开，截图和文字已遮去部分身份及项目细节。
+          早期设想和后来的修正都保留在原处。
+        </p>
+        <div class="shortcuts">
+          <a href="#part-1">从头读</a>
+          <a :href="'#part-' + (chapters.length - 2)">两天的总账</a>
+          <a :href="'#part-' + chapters.length">接下来要做的事 →</a>
+        </div>
+      </template>
+      <details class="directory" :open="chapters.length <= 9">
+        <summary>全部目录 · {{ chapters.length }} 章</summary>
+        <nav aria-label="对话目录">
+          <a v-for="(chapter, index) in chapters" :key="chapter" :href="'#part-' + (index + 1)">
+            <span>{{ String(index + 1).padStart(2, '0') }}</span>
+            {{ chapter }}
+          </a>
+        </nav>
+      </details>
       <!-- The server checks the exact digest of the offline-rendered transcript. -->
       <div class="conversation" v-html="body"></div>
+      <a href="#journal-top">回到目录 ↑</a>
     </template>
     <div v-else class="gate" role="status">
       <template v-if="state === 'login'">
@@ -158,12 +178,58 @@ onBeforeUnmount(() => {
   outline: 2px solid var(--vp-c-brand-1);
   outline-offset: 4px;
 }
-nav {
+.intro {
+  color: var(--vp-c-text-2);
+}
+.shortcuts {
   display: flex;
-  gap: 8px 20px;
+  gap: 4px 20px;
   flex-wrap: wrap;
-  margin: 24px 0;
+  margin: 20px 0;
+}
+.directory,
+.conversation :deep(.updates) {
+  background: var(--vp-c-bg-soft);
+  border-radius: 12px;
+  padding: 12px 18px;
+  margin: 16px 0;
+}
+.directory summary,
+.conversation :deep(summary) {
+  cursor: pointer;
+  font-weight: 600;
+}
+.directory nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: 8px 20px;
+  margin: 16px 0 8px;
   font-size: 14px;
+}
+.directory nav a {
+  display: flex;
+  gap: 10px;
+  text-decoration: none;
+}
+.directory nav span {
+  color: var(--vp-c-text-2);
+  font-variant-numeric: tabular-nums;
+}
+.conversation :deep(figure) {
+  margin: 16px 0 0;
+}
+.conversation :deep(img) {
+  height: auto;
+  max-width: 100%;
+  border-radius: 8px;
+}
+.conversation :deep(figcaption) {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--vp-c-text-2);
+}
+.conversation :deep(.next-steps li) {
+  margin-top: 16px;
 }
 .conversation :deep(.turn) {
   margin: 24px 0;
@@ -194,6 +260,7 @@ nav {
   font-size: 14px;
   color: var(--vp-c-text-2);
 }
+#journal-top,
 .conversation :deep(h2) {
   scroll-margin-top: 92px;
 }
@@ -214,6 +281,9 @@ nav {
   line-height: 1.75;
 }
 .conversation :deep(table) {
+  /* Override the theme-wide table display rule for narrow screens. */
+  display: block !important;
+  max-width: 100%;
   width: 100%;
   overflow-x: auto;
 }

@@ -10,6 +10,9 @@ hero:
     src: /logo.png
     alt: 秋天没有心
   actions:
+    - text: 共生计划
+      link: /archiving/2026/12/15/tiaotiao
+      theme: brand
     - text: 近期规划
       link: /todoList/recent
       theme: alt

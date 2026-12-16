@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto'
 import { getStore } from '@netlify/blobs'
 import { authConfig } from '../../docs/.vitepress/theme/utils/auth/auth_config.js'
 
-const previous = 'cc2a163a284b85eadca8637eb55c729f19184e69b9b03506026135648aa574e2'
-const digest = 'd2f91af7d8c8b64eab9d1baeea48c607b74e1460f4a4181843ff4b302ed882a3'
+const previous = 'd2f91af7d8c8b64eab9d1baeea48c607b74e1460f4a4181843ff4b302ed882a3'
+const digest = 'd814e838dfa43a7b0552f022b1c1931a85bbb29d04dab8970bf366029ff09ef7'
 const key = '2026-12-15/' + digest
 const matches = (html) => createHash('sha256').update(html).digest('hex') === digest
 
@@ -27,7 +27,10 @@ export async function journal(request, openStore, userInfo, isArticle = matches)
     if (request.method === 'PUT') {
       const html = await request.text()
       if (!isArticle(html)) return reply(403)
-      const result = await openStore().set(key, html, { onlyIfNew: true })
+      const store = openStore()
+      const result = await store.set(key, html, { onlyIfNew: true })
+      // A successful seed also verifies the complete stored edition without returning its body.
+      if ((await store.get(key)) !== html) return reply(503)
       return reply(result.modified ? 201 : 409)
     }
     if (request.method !== 'GET') return reply(405)
