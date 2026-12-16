@@ -16,6 +16,7 @@ cache
 .temp
 .tmp
 .turbo
+.netlify
 
 # log and lock files
 *.log

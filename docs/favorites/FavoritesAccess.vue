@@ -2,6 +2,22 @@
 import { usePrivateCollection } from '../.vitepress/theme/composables/usePrivateCollection'
 import Favorites from './Favorites.vue'
 import type { Collection } from './types'
+import { initAuth0 } from '../.vitepress/theme/utils/auth/auth'
+
+async function loadBackup(ref: string) {
+  if (!/^[a-f0-9]{64}$/.test(ref)) throw new Error('无效的备份标识')
+  const auth = await initAuth0()
+  if (!(await auth.isAuthenticated())) throw new Error('请重新登录后阅读备份')
+  const token = await auth.getTokenSilently()
+  const response = await fetch('/.netlify/functions/favorite-backup?ref=' + ref, {
+    headers: { Authorization: 'Bearer ' + token },
+    cache: 'no-store',
+    redirect: 'error',
+    signal: AbortSignal.timeout(30000),
+  })
+  if (!response.ok) throw new Error('暂时无法读取备份，请稍后重试')
+  return response.json()
+}
 
 const { data, state, signIn, load } = usePrivateCollection<Collection>(
   '/.netlify/functions/favorites',
@@ -14,7 +30,7 @@ const { data, state, signIn, load } = usePrivateCollection<Collection>(
 
 <template>
   <div data-pagefind-ignore>
-    <Favorites v-if="data" v-bind="data" />
+    <Favorites v-if="data" v-bind="data" :load-backup="loadBackup" />
     <main v-else class="favorites-gate">
       <svg viewBox="0 0 48 48" width="52" height="52" fill="none" aria-hidden="true">
         <path fill="#4169d5" d="M3 12a4 4 0 0 1 4-4h12l5 5h17a4 4 0 0 1 4 4v20H3Z" />
