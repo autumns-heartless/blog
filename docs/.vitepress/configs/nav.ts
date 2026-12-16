@@ -21,6 +21,7 @@ export const nav: DefaultTheme.Config['nav'] = [
   {
     text: 'Workflow',
     items: [
+      { text: 'AI 构建优化实践指南 V1', link: '/workflow/ai-build-optimization' },
       {
         text: '常用工具/方法',
         items: [
