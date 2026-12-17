@@ -5,8 +5,7 @@ import Notice from './Notice.vue'
 
 import { useData } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
-import { nextTick, provide, ref, toRefs } from 'vue'
-import Giscus from '@giscus/vue'
+import { defineAsyncComponent, nextTick, provide, ref, toRefs } from 'vue'
 
 import { usePlayerStore } from '../../store/player'
 
@@ -17,8 +16,10 @@ import MDocFooter from './MDocFooter.vue'
 import HypothesisAnnotations from './HypothesisAnnotations.vue'
 
 /* 引入音乐播放器 */
-import Player from './Player.vue'
 import TogglePlay from './TogglePlay.vue'
+
+const Player = defineAsyncComponent(() => import('./Player.vue'))
+const Giscus = defineAsyncComponent(() => import('@giscus/vue'))
 
 const { Layout } = DefaultTheme
 const { isDark, theme, frontmatter } = useData()
@@ -74,7 +75,12 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: MouseEvent) => {
     <template #layout-top>
       <ClientOnly>
         <!-- 在布局下方添加 雪花特效 -->
-        <div class="snow" v-if="theme.website?.showSnow && isDark">
+        <div
+          class="snow"
+          v-if="
+            theme.website?.showSnow && isDark && frontmatter.layoutClass !== 'inspiration-layout'
+          "
+        >
           <div v-for="index in 80" :key="index" class="dot"></div>
         </div>
         <!-- <Lantern /> -->

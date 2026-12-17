@@ -27,37 +27,42 @@
       <!-- 标签云 -->
       <WordCloud :dataList="dataList" :style="{ width: '100%', height: '130px' }" />
       <!-- 标签列表区域 -->
-      <div
-        :style="{
-          width: '100%',
-          border: 'solid 1px',
-          padding: '12px',
-          borderRadius: '4px',
-          display: 'flex',
-          flexWrap: 'wrap',
-        }"
-      >
-        <span
+      <div class="tag-options" role="group" aria-label="文章标签">
+        <button
+          type="button"
           @click="toggleTag(tagTitle)"
           v-for="(tag, tagTitle) in tags"
+          :key="tagTitle"
+          :aria-pressed="selectTag === tagTitle"
           :class="selectTag === tagTitle ? 'tag-checkable-checked tag-item' : 'tag-item'"
         >
+          <span class="tag-check" aria-hidden="true">{{ selectTag === tagTitle ? '✓' : '' }}</span>
           <span class="tag-title">{{ tagTitle }}</span>
           <span>{{ tag.length }}</span>
-        </span>
+        </button>
       </div>
 
       <!-- 文章列表区域 -->
-      <div :style="{ marginTop: '20px', border: 'solid 1px #000', padding: '12px' }">
-        <span>共 {{ tags[selectTag]?.length }} 篇文章</span>
+      <div class="tag-results">
+        <p role="status" aria-live="polite" aria-atomic="true">
+          <template v-if="selectTag">
+            已选标签：{{ selectTag }}，共 {{ selectedArticles.length }} 篇文章
+          </template>
+          <template v-else>
+            共 0 篇文章，{{
+              invalidTag ? '链接中的标签无效，请重新选择上方标签' : '请选择上方标签查看文章'
+            }}
+          </template>
+        </p>
         <ul
-          v-if="selectTag"
+          v-if="selectedArticles.length"
           :style="{ width: '100%', listStyle: 'none', maxHeight: '400px', overflowY: 'auto' }"
           class="scrollBar tagList"
         >
           <li
-            v-for="(article, index) in tags[selectTag]"
-            :style="{ border: 'solid 1px #000', padding: '12px', cursor: 'pointer' }"
+            v-for="article in selectedArticles"
+            :key="article.path"
+            :style="{ border: 'solid 1px var(--vp-c-divider)', padding: '12px', cursor: 'pointer' }"
             @click="toNewHref(`https://qtmyx.netlify.app/${article.path}`)"
           >
             <div class="result-item">
@@ -257,15 +262,14 @@
             </g>
           </g>
         </svg>
-        <p>点击上方标签，查看标签下的所有文章</p>
       </div>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { computed, ref } from 'vue'
-import { getQueryParam } from '../utils/functions'
+import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
+import { useRouter } from 'vitepress'
 import { data as articleData } from '../../../../article.data.js'
 import WordCloud from './WordCloud.vue'
 
@@ -275,12 +279,12 @@ const tags = computed(() => initTags(articleData))
  * {tagTitle1: [article1, article2, ...}
  */
 function initTags(articleData: any) {
-  const tags: any = {}
+  const tags: Record<string, any[]> = Object.create(null)
   for (let i = 0; i < articleData.length; i++) {
     const article = articleData[i]
     const articleTags = article.tags
     if (Array.isArray(articleTags)) {
-      articleTags.forEach((articleTag) => {
+      new Set(articleTags).forEach((articleTag: string) => {
         if (!tags[articleTag]) {
           tags[articleTag] = []
         }
@@ -293,21 +297,65 @@ function initTags(articleData: any) {
   return tags
 }
 
-// 点击指定Tag后进行选中
-let selectTag: any = ref('项目依赖')
-const toggleTag = (tagTitle: string | number) => {
-  if (selectTag.value && selectTag.value == tagTitle) {
-    selectTag.value = null
-  } else {
-    selectTag.value = tagTitle
+const selectTag = ref<string | null>('项目依赖')
+const invalidTag = ref(false)
+const selectedArticles = computed(() => (selectTag.value ? tags.value[selectTag.value] ?? [] : []))
+const router = useRouter()
+
+function restoreSelection() {
+  invalidTag.value = false
+  for (const part of window.location.search.slice(1).split('&')) {
+    if (!new URLSearchParams(part).has('tag')) continue
+    try {
+      const raw = part.includes('=') ? part.slice(part.indexOf('=') + 1) : ''
+      const tag = decodeURIComponent(raw.replace(/\+/g, ' ')).trim()
+      selectTag.value = Object.hasOwn(tags.value, tag) ? tag : null
+      invalidTag.value = tag !== '' && selectTag.value === null
+    } catch {
+      selectTag.value = null
+      invalidTag.value = true
+    }
+    return
   }
+  selectTag.value = Object.hasOwn(tags.value, '项目依赖') ? '项目依赖' : null
 }
 
-// 如果URL路径有tag参数, 默认选中指定Tag, 例如: /tags?tag=Git
-let tag = getQueryParam('tag')
-if (tag && tag.trim() != '') {
-  toggleTag(tag)
+function toggleTag(tagTitle: string) {
+  if (!Object.hasOwn(tags.value, tagTitle)) return
+  selectTag.value = selectTag.value === tagTitle ? null : tagTitle
+  invalidTag.value = false
+  const { pathname, search, hash } = window.location
+  const params = search
+    .slice(1)
+    .split('&')
+    .filter((part) => part && !new URLSearchParams(part).has('tag'))
+  params.push(`tag=${encodeURIComponent(selectTag.value ?? '')}`)
+  window.history.pushState(window.history.state, '', `${pathname}?${params.join('&')}${hash}`)
 }
+
+let cleanup: (() => void) | undefined
+onMounted(() => {
+  restoreSelection()
+  window.addEventListener('popstate', restoreSelection)
+  // VitePress route.path excludes query; same-page query navigation needs its completion hook.
+  const previousHook = router.onAfterRouteChange
+  const previousCallback = previousHook ?? router.onAfterRouteChanged
+  let active = true
+  const afterRouteChange = async (href: string) => {
+    try {
+      await previousCallback?.(href)
+    } finally {
+      if (active) restoreSelection()
+    }
+  }
+  router.onAfterRouteChange = afterRouteChange
+  cleanup = () => {
+    active = false
+    window.removeEventListener('popstate', restoreSelection)
+    if (router.onAfterRouteChange === afterRouteChange) router.onAfterRouteChange = previousHook
+  }
+})
+onBeforeUnmount(() => cleanup?.())
 
 const dataList = computed(() => initWordCloud(tags))
 /**
@@ -397,24 +445,63 @@ svg:not(:root) {
 }
 
 /** 标签样式 */
+.main-container-tag {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.main-container-tag .tag-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 4px;
+  padding: 12px;
+}
 .main-container-tag .tag-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  background: var(--vp-c-bg);
   color: var(--vp-c-text-1);
   border-radius: 50px;
   line-height: 24px;
   padding: 6px 18px;
-  margin: 8px 8px 0 0;
   cursor: pointer;
   border: 1px solid var(--vp-c-gutter);
   font-size: 12px;
 }
+.main-container-tag .tag-item:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+.main-container-tag .tag-check {
+  flex-shrink: 0;
+  width: 1em;
+  margin-right: 4px;
+}
 .main-container-tag .tag-title {
+  min-width: 0;
   margin-right: 6px;
-  word-break: normal;
+  overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 .main-container-tag .tag-checkable-checked {
   border-color: #3384f5;
   color: #1672f3;
+  background: var(--vp-c-brand-soft);
+}
+.dark .main-container-tag .tag-checkable-checked {
+  color: #8abaff;
+  border-color: #8abaff;
+}
+.main-container-tag .tag-results {
+  margin-top: 20px;
+  border: 1px solid var(--vp-c-divider);
+  padding: 12px;
 }
 .main-container-tag .card-header {
   color: var(--vp-c-text-1);
@@ -474,6 +561,7 @@ svg:not(:root) {
 .main-container-tag .no-result svg {
   height: 300px;
   width: 300px;
+  max-width: 100%;
   margin: 40px auto 20px;
 }
 .result-item-title {

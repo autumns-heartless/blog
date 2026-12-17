@@ -21,11 +21,25 @@
 .VPNavBar .content-body {
   container: blog-nav / inline-size;
 }
+@media (min-width: 960px) {
+  .VPNavBar .content-body {
+    justify-content: flex-start;
+    column-gap: 12px;
+    padding-left: 32px;
+  }
+  .VPNavBar .VPNavBarMenu {
+    order: -1;
+    margin-right: auto;
+  }
+  .VPNavBar .blog-search.search {
+    flex: 0 0 auto;
+  }
+}
 .VPNavBar .VPNavBarMenuLink,
 .VPNavBar .VPNavBarMenuGroup .button {
-  padding-inline: 7px;
+  padding-inline: 14px;
 }
-@container blog-nav (max-width: 1380px) {
+@container blog-nav (max-width: 900px) {
   .VPNavBar .VPNavBarMenuLink,
   .VPNavBar .VPNavBarMenuGroup .button {
     padding-inline: 5px;
@@ -51,7 +65,7 @@
     padding-inline: 4px;
   }
 }
-@container blog-nav (max-width: 1136px) {
+@container blog-nav (max-width: 740px) {
   .VPNavBar .VPNavBarMenu {
     display: none;
   }
@@ -82,7 +96,7 @@
     display: none;
   }
 }
-@container blog-nav (max-width: 212px) or (1136px < width <= 1200px) {
+@container blog-nav (max-width: 212px) or (740px < width <= 800px) {
   .VPNavBar .ul .group {
     font-size: 0;
     min-height: 36px;

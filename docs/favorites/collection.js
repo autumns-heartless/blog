@@ -93,14 +93,68 @@ export function metricValue(item, metric) {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null
 }
 
+export function availableMetrics(items) {
+  return ['likes', 'views', 'comments'].filter((metric) =>
+    items.some((item) => metricValue(item, metric) !== null),
+  )
+}
+
 export function dateValue(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}(?:$|T)/.test(value)) return null
+  const calendar = new Date(value.slice(0, 10) + 'T00:00:00Z')
+  if (
+    !Number.isFinite(calendar.getTime()) ||
+    calendar.toISOString().slice(0, 10) !== value.slice(0, 10)
+  )
+    return null
   const time = Date.parse(value)
   return Number.isFinite(time) ? time : null
 }
 
+export function collectedAt(item) {
+  return dateValue(item.sharedAt) !== null ? item.sharedAt : item.date
+}
+
+export function hasSummary(item) {
+  const summary = item.aiSummary
+  if (summary?.format === 'adaptive-v1')
+    return !!(
+      typeof summary.lead === 'string' &&
+      summary.lead.trim() &&
+      Array.isArray(summary.points) &&
+      summary.points.length &&
+      summary.points.every((point) => typeof point === 'string' && point.trim())
+    )
+  return !!(
+    typeof summary?.what === 'string' &&
+    summary.what.trim() &&
+    typeof summary.why === 'string' &&
+    summary.why.trim() &&
+    Array.isArray(summary.how) &&
+    summary.how.length &&
+    summary.how.every((step) => typeof step === 'string' && step.trim())
+  )
+}
+
+export function summarySourceLabel(summary) {
+  const labels = {
+    'article-text': '文章文字',
+    'post-caption': '图文配文',
+    'video-caption': '视频配文',
+    'site-overview': '官网介绍',
+    'project-readme': '项目说明',
+    'article-images': '文章文字与图片',
+    'post-images': '图文配文与图片',
+  }
+  return labels[summary?.sourceKind] || '部分内容'
+}
+
 export function filterFavorites(items, options = {}) {
   const f = { ...defaultFilters, ...options }
+  const metrics = availableMetrics(items)
+  if (!metrics.includes(f.metric)) f.heatMin = ''
+  if (f.sort.endsWith('-heat') && !metrics.includes(f.sort.replace('-heat', '')))
+    f.sort = 'collected-desc'
   const words = f.query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean)
   const matches = items.filter((item) => {
     if (f.scope === 'active' && item.archived) return false
@@ -127,7 +181,10 @@ export function filterFavorites(items, options = {}) {
     )
       return false
     if (f.dateFrom || f.dateTo) {
-      const date = item[f.dateField]?.slice(0, 10)
+      const date = (f.dateField === 'collectedAt' ? collectedAt(item) : item[f.dateField])?.slice(
+        0,
+        10,
+      )
       if (
         dateValue(date) === null ||
         (f.dateFrom && date < f.dateFrom) ||
@@ -143,6 +200,13 @@ export function filterFavorites(items, options = {}) {
       item.name,
       item.category,
       item.summary,
+      item.aiSummary?.what,
+      item.aiSummary?.why,
+      ...(item.aiSummary?.how || []),
+      item.aiSummary?.lead,
+      ...(item.aiSummary?.points || []),
+      ...(item.aiSummary?.sections || []).flatMap((section) => [section.title, ...section.items]),
+      ...(item.aiSummary?.advice || []),
       item.note,
       item.author,
       item.readingNotes,
@@ -162,7 +226,7 @@ export function filterFavorites(items, options = {}) {
     if (f.sort === 'published-desc') return dateValue(item.publishedAt)
     if (f.sort === 'viewed-desc') return dateValue(item.lastViewedAt)
     if (f.sort.endsWith('-heat')) return metricValue(item, f.sort.replace('-heat', ''))
-    return dateValue(item.date)
+    return dateValue(collectedAt(item))
   }
   return matches.sort((a, b) => {
     const av = value(a),

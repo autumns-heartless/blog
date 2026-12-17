@@ -1,7 +1,7 @@
 import { getStore } from '@netlify/blobs'
 import { privateJson } from '../lib/private-json.mjs'
 
-export const digest = 'fb15472ef48b3c8cf2ff8a98464fa1830e98552594a5aeb303082293abf946ee'
+export const digest = '82b1844423b9fee375992809ae325ed66ab603d3ab2359b540db74fb3592f287'
 
 export const favorites = (request, openStore, userInfo, version = digest) =>
   privateJson(request, openStore, userInfo, version)

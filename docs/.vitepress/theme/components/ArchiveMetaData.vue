@@ -85,8 +85,7 @@
       <span class="meta-content">
         <span v-for="(tag, index) in tags" :key="index">
           <a
-            href="javascript:void(0);"
-            @click="goToLink('/tag/', 'tag', tag)"
+            :href="withBase('/tag/') + '?tag=' + encodeURIComponent(tag)"
             target="_self"
             :title="tag"
           >
@@ -101,7 +100,7 @@
 
 <script lang="ts" setup>
 import { reactive, toRefs, onMounted } from 'vue'
-import { useData } from 'vitepress'
+import { useData, withBase } from 'vitepress'
 import md5 from 'blueimp-md5'
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'

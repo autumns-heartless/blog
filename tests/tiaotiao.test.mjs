@@ -71,12 +71,12 @@ test('seeding requires a byte-for-byte readback and never echoes a private body'
   }
 })
 
-test('home links to the protected reader without embedding journal content', async () => {
+test('home hides the journal shortcut while the protected reader remains available', async () => {
   const { readFileSync } = await import('node:fs')
   const load = (file) => readFileSync(new URL('../docs/' + file, import.meta.url), 'utf8')
   const home = load('index.md')
   const page = load('archiving/2026/12/15/tiaotiao.md')
-  assert.match(home, /text: 共生计划\s+link: \/archiving\/2026\/12\/15\/tiaotiao\s/)
+  assert.doesNotMatch(home, /\/archiving\/2026\/12\/15\/tiaotiao/)
   assert.match(page, /<TiaotiaoJournal\s*\/>/)
   assert.match(page, /noindex, noarchive/)
   assert.doesNotMatch(home + page, /class="turn |data:image\/|id="part-\d+"/)

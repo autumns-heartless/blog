@@ -11,6 +11,8 @@ import {
   fetchResource,
   upsertFavorite,
   rasterImage,
+  previewFromResource,
+  capturePreviewUrl,
 } from '../scripts/favorites-archive.mjs'
 import { collect } from '../scripts/favorites-collect.mjs'
 
@@ -26,6 +28,102 @@ const png = Buffer.from(
 )
 const html = (extra = '') =>
   `<html><head><title>一篇阅读测试</title><meta name="author" content="测试作者"><meta property="article:published_time" content="2020-03-02T09:00:00Z"></head><body><article><h1>一篇阅读测试</h1><p>${text}</p>${extra}<p>${text}</p></article></body></html>`
+
+test('分享封面保存网站声明的原图，不将封面误标成正文备份', async () => {
+  const preview = await previewFromResource(
+    {
+      url: 'https://example.com/article',
+      headers: {},
+      bytes: Buffer.from('<title>原文章</title><meta property="og:image" content="/cover.png">'),
+    },
+    {
+      now,
+      resolve,
+      fetchImpl: async () => new Response(png, { headers: { 'content-type': 'image/png' } }),
+    },
+  )
+  assert.equal(preview.cover, rasterImage(png, 'image/png'))
+  assert.equal(preview.coverSource.kind, 'open-graph')
+  assert.equal(preview.coverSource.url, 'https://example.com/cover.png')
+  assert.equal(preview.presentation.embed, 'allowed')
+  assert.equal(preview.backup, undefined)
+})
+
+test('缺少分享封面时选择正文配图，跳过小尺寸跟踪图', async () => {
+  const preview = await previewFromResource(
+    {
+      url: 'https://example.com/post',
+      bytes: Buffer.from(
+        '<article><img src="/tracking.gif" width="1" height="1"><img data-src="/article-photo.png" width="640" height="400"></article>',
+      ),
+    },
+    {
+      now,
+      resolve,
+      fetchImpl: async () => new Response(png, { headers: { 'content-type': 'image/png' } }),
+    },
+  )
+  assert.equal(preview.coverSource.kind, 'article-image')
+  assert.equal(preview.coverSource.url, 'https://example.com/article-photo.png')
+})
+
+test('不采登录页共用图片，不绕过原站禁止iframe策略', async () => {
+  let calls = 0
+  const options = {
+    now,
+    resolve,
+    fetchImpl: async () => {
+      calls++
+      throw Error('不应下载登录页封面')
+    },
+  }
+  for (const url of [
+    'https://example.com/login',
+    'https://mp.weixin.qq.com/mp/wappoc_appmsgcaptcha',
+  ]) {
+    const preview = await previewFromResource(
+      {
+        url,
+        headers: {},
+        bytes: Buffer.from('<meta property="og:image" content="/shared-logo.png">'),
+      },
+      options,
+    )
+    assert.equal(preview.cover, undefined)
+    assert.equal(preview.presentation.embed, 'blocked')
+  }
+  assert.equal(calls, 0)
+  for (const headers of [
+    { 'x-frame-options': 'SAMEORIGIN' },
+    { 'content-security-policy': "default-src 'self'; frame-ancestors 'none'" },
+  ]) {
+    const preview = await previewFromResource(
+      { url: 'https://example.com/post', headers, bytes: Buffer.from('<title>文章</title>') },
+      options,
+    )
+    assert.equal(preview.presentation.embed, 'blocked')
+  }
+})
+
+test('封面抓取继续拦截内网地址，网络失败不会声称支持内嵌', async () => {
+  const preview = await previewFromResource(
+    {
+      url: 'https://example.com/post',
+      bytes: Buffer.from('<meta property="og:image" content="http://127.0.0.1/secret.png">'),
+    },
+    { now, resolve },
+  )
+  assert.equal(preview.cover, undefined)
+  assert.equal(preview.coverStatus, 'unavailable')
+  const failed = await capturePreviewUrl('https://example.com/post', {
+    now,
+    resolve,
+    fetchImpl: async () => {
+      throw Error('offline')
+    },
+  })
+  assert.equal(failed.presentation.embed, 'unknown')
+})
 
 test('规范化只去跟踪参数与普通锚点，保留内容参数和 hash 路由', () => {
   assert.equal(

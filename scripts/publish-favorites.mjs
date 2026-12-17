@@ -4,11 +4,13 @@
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { buildFavoritesBundle, favoritesPublishOrigin } from './favorites-bundle.mjs'
+import { assertFavoritesPolicy } from './favorites-audit.mjs'
 
 const handler = new URL('../netlify/functions/favorites.mjs', import.meta.url)
 const input = JSON.parse(
   readFileSync(new URL('../.private/favorites/collection.json', import.meta.url), 'utf8'),
 )
+assertFavoritesPolicy(input)
 const { collection, body, version, backups } = buildFavoritesBundle(input)
 const source = readFileSync(handler, 'utf8')
 const pin = "const digest = '" + version + "'"

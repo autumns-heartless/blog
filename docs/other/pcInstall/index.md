@@ -114,9 +114,8 @@ import { WORK_SOFT, OTHER_SOFT, GOOGLE_EXTENSION, VSCODE_EXTENSION } from './dat
 
 > vscode 配置：一般指的是 vscode 的`setting.json`文件及`插件`配置
 
-- `setting.json` 配置(2 个配置区别在于插件的多与少)
-  - 可以参考此配置：[某大佬配置](https://qtmyx.netlify.app/efficiency/software/vscode#推荐配置)
-  - 也可以参考我的配置：[我的配置](./vscode-setting-json.md)
+- `setting.json` 配置
+  - 可以参考我的配置：[我的配置](./vscode-setting-json.md)
 - `插件`
   - 通过百度网盘全量下载 (解压后放在：C: \ Users \ 用户 \ .vscode)
     <a class="has-card" href="https://pan.baidu.com/s/1CpfXQfh0PMf-EVbJa2bBNw?pwd=1024" target="_blank" rel="nofollow" title="vscode插件">

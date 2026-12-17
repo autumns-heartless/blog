@@ -3,6 +3,10 @@ import { defineConfig } from 'vitepress'
 import type { ThemeConfig } from './theme/types'
 import { head, nav, sidebar } from './configs'
 import { steamApiPlugin } from './plugins/steam-api'
+import { tagQueryPlugin } from './plugins/tag-query'
+import { recentPlansPlugin } from './plugins/recent-plans'
+import { inspirationOceanPlugin } from './plugins/inspiration-ocean'
+import { deferPagefind } from './plugins/defer-pagefind'
 
 /* RSS */
 import { genFeed, RSSSVG } from './genFeed.js'
@@ -35,6 +39,7 @@ export default defineConfig<ThemeConfig>({
   title: '秋天没有心',
   description: '成长之路，包含前端常用知识、源码阅读笔记、各种奇淫技巧、日常提效工具等',
   head,
+  transformHtml: deferPagefind,
 
   lastUpdated: true,
   cleanUrls: true,
@@ -75,7 +80,7 @@ export default defineConfig<ThemeConfig>({
     music,
     website,
     // search,
-    logo: '/logo.png',
+    logo: { src: '/images/logo-nav.webp', width: 24, height: 24 },
     nav,
     sidebar,
 
@@ -136,6 +141,9 @@ export default defineConfig<ThemeConfig>({
       drop: ['debugger'], // 删除 debugger
     },
     plugins: [
+      tagQueryPlugin(),
+      recentPlansPlugin(),
+      inspirationOceanPlugin(),
       steamApiPlugin(),
       MarkdownPreview(),
       // codeInspectorPlugin({ bundler: 'vite' }),

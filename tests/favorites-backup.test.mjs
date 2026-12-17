@@ -175,3 +175,55 @@ test('不能发布不存在的备份、远程占位图片或错误热度', () =>
   metrics.favorites[0].metrics = { likes: -1 }
   assert.throws(() => buildFavoritesBundle(metrics), /热度/)
 })
+
+test('AI 总结只发布经过校验且与当前正文匹配的纯文本内容', () => {
+  const input = sample()
+  input.favorites[0].aiSummary = {
+    what: '工具介绍',
+    why: '省去重复步骤',
+    how: ['配置', '运行'],
+    basis: 'partial-text',
+    generatedAt: '2026-12-17T03:00:00Z',
+    sourceHash: digestOf('正文'),
+  }
+  assert.equal(buildFavoritesBundle(input).collection.favorites[0].aiSummary.what, '工具介绍')
+  input.favorites[0].aiSummary.sourceKind = 'video-caption'
+  assert.equal(
+    buildFavoritesBundle(input).collection.favorites[0].aiSummary.sourceKind,
+    'video-caption',
+  )
+  input.favorites[0].aiSummary.sourceKind = 'invented'
+  assert.throws(() => buildFavoritesBundle(input), /来源类型/)
+  input.favorites[0].aiSummary.sourceKind = 'video-caption'
+  input.favorites[0].backup.text = '更新后的正文'
+  assert.throws(() => buildFavoritesBundle(input), /当前正文/)
+  input.favorites[0].backup.text = '正文'
+  input.favorites[0].aiSummary.how = []
+  assert.throws(() => buildFavoritesBundle(input), /步骤/)
+})
+
+test('按内容组织的总结校验要点、详情和图片证据', () => {
+  const input = sample()
+  input.favorites[0].aiSummary = {
+    format: 'adaptive-v1',
+    lead: '先验证再交付。',
+    points: ['保留真实检查结果'],
+    sections: [{ title: '执行步骤', items: ['运行检查'], ordered: true }],
+    sourceKind: 'article-images',
+    evidence: { imagesRead: 2, imagesTotal: 3, note: '已读取其中两张图片。' },
+    basis: 'partial-text',
+    generatedAt: '2026-12-17T08:00:00Z',
+    sourceHash: digestOf('正文'),
+  }
+  assert.equal(buildFavoritesBundle(input).collection.favorites[0].aiSummary.lead, '先验证再交付。')
+  input.favorites[0].aiSummary.evidence.imagesRead = 4
+  assert.throws(() => buildFavoritesBundle(input), /图片总数量/)
+  input.favorites[0].aiSummary.evidence.imagesRead = 0
+  assert.throws(() => buildFavoritesBundle(input), /图片阅读依据/)
+  input.favorites[0].aiSummary.evidence.imagesRead = 2
+  input.favorites[0].aiSummary.points = []
+  assert.throws(() => buildFavoritesBundle(input), /结论或要点/)
+  input.favorites[0].aiSummary.points = ['合法要点']
+  input.favorites[0].aiSummary.sections[0].items = []
+  assert.throws(() => buildFavoritesBundle(input), /详情/)
+})

@@ -19,7 +19,7 @@ async function loadBackup(ref: string) {
   return response.json()
 }
 
-const { data, state, signIn, load } = usePrivateCollection<Collection>(
+const { data, state, slow, errorMessage, signIn, load } = usePrivateCollection<Collection>(
   '/.netlify/functions/favorites',
   (result) => {
     if (!Array.isArray(result?.favorites) || !result.tip) throw new Error()
@@ -52,11 +52,13 @@ const { data, state, signIn, load } = usePrivateCollection<Collection>(
           <button type="button" @click="signIn">登录后查看</button>
         </template>
         <template v-else-if="state === 'error'">
-          <p>暂时无法读取收藏夹，请稍后再试。</p>
+          <p>{{ errorMessage || '暂时无法读取收藏夹，请稍后再试。' }}</p>
           <button type="button" @click="load">重新加载</button>
-          <button type="button" @click="signIn">重新登录</button>
         </template>
-        <p v-else>正在确认登录状态…</p>
+        <p v-else-if="state === 'loading'">
+          {{ slow ? '收藏数据下载较慢，请稍候…' : '正在加载收藏夹…' }}
+        </p>
+        <p v-else>{{ slow ? '登录服务响应较慢，请稍候…' : '正在确认登录状态…' }}</p>
       </div>
     </main>
   </div>

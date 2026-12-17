@@ -66,6 +66,104 @@ export function buildFavoritesBundle(
     )
     if (item.type)
       assert.ok(['tool', 'project', 'article', 'video', 'inspiration'].includes(item.type))
+    if (item.sourceCheck) {
+      assert.ok(
+        Number.isInteger(item.sourceCheck.httpStatus) &&
+          item.sourceCheck.httpStatus >= 100 &&
+          item.sourceCheck.httpStatus <= 599,
+        '来源 HTTP 状态码不正确。',
+      )
+      assert.ok(Number.isFinite(Date.parse(item.sourceCheck.checkedAt)), '来源检查时间不正确。')
+    }
+    if (item.aiSummary) {
+      const summary = item.aiSummary
+      if (summary.sourceKind)
+        assert.ok(
+          [
+            'article-text',
+            'post-caption',
+            'video-caption',
+            'site-overview',
+            'project-readme',
+            'article-images',
+            'post-images',
+          ].includes(summary.sourceKind),
+          'AI 总结来源类型不正确。',
+        )
+      const textValid = (value, max = 4000) =>
+        typeof value === 'string' && !!value.trim() && value.length <= max
+      const listValid = (value, max = 12) =>
+        Array.isArray(value) &&
+        value.length > 0 &&
+        value.length <= max &&
+        value.every((part) => textValid(part))
+      if (summary.format === 'adaptive-v1') {
+        assert.ok(
+          textValid(summary.lead) && listValid(summary.points, 8),
+          'AI 总结结论或要点不正确。',
+        )
+        if (summary.sections !== undefined)
+          assert.ok(
+            Array.isArray(summary.sections) &&
+              summary.sections.length <= 6 &&
+              summary.sections.every(
+                (section) =>
+                  textValid(section.title, 100) &&
+                  listValid(section.items, 20) &&
+                  (section.ordered === undefined || typeof section.ordered === 'boolean'),
+              ),
+            'AI 总结详情不正确。',
+          )
+        if (summary.advice !== undefined)
+          assert.ok(listValid(summary.advice, 8), 'AI 补充建议不正确。')
+      } else {
+        assert.ok(summary.format === undefined, '不支持的 AI 总结格式。')
+        for (const key of ['what', 'why'])
+          assert.ok(
+            typeof summary[key] === 'string' && summary[key].trim() && summary[key].length <= 4000,
+            'AI 总结段落不正确。',
+          )
+        assert.ok(
+          Array.isArray(summary.how) &&
+            summary.how.length > 0 &&
+            summary.how.length <= 12 &&
+            summary.how.every(
+              (step) => typeof step === 'string' && step.trim() && step.length <= 4000,
+            ),
+          'AI 总结步骤不正确。',
+        )
+      }
+      if (summary.evidence) {
+        const evidence = summary.evidence
+        assert.ok(
+          Number.isInteger(evidence.imagesRead) &&
+            evidence.imagesRead >= 0 &&
+            evidence.imagesRead <= 1000,
+          '图片阅读数量不正确。',
+        )
+        if (evidence.imagesTotal !== undefined)
+          assert.ok(
+            Number.isInteger(evidence.imagesTotal) &&
+              evidence.imagesTotal >= evidence.imagesRead &&
+              evidence.imagesTotal <= 1000,
+            '图片总数量不正确。',
+          )
+        assert.ok(textValid(evidence.note, 2000), '总结依据说明不正确。')
+        if (summary.sourceKind?.endsWith('-images'))
+          assert.ok(evidence.imagesRead > 0, '图片总结必须有图片阅读依据。')
+      } else assert.ok(!summary.sourceKind?.endsWith('-images'), '图片总结缺少阅读依据。')
+      assert.ok(
+        ['full-text', 'partial-text'].includes(summary.basis) &&
+          Number.isFinite(Date.parse(summary.generatedAt)),
+        'AI 总结依据或时间不正确。',
+      )
+      assert.ok(
+        item.backup?.text?.trim() && summary.sourceHash === digestOf(item.backup.text),
+        'AI 总结必须对应当前正文。',
+      )
+      if (summary.caveat)
+        assert.ok(typeof summary.caveat === 'string' && summary.caveat.length <= 2000)
+    }
     for (const field of ['publishedAt', 'modifiedAt'])
       if (item[field]) assert.ok(Number.isFinite(Date.parse(item[field])), '来源时间不正确。')
     for (const { label, url } of item.links) {
@@ -82,6 +180,11 @@ export function buildFavoritesBundle(
     if (item.cover) {
       if (item.cover.startsWith('data:')) {
         if (!item.cover.startsWith('data:image/svg+xml;base64,')) checkImage(item.cover)
+      } else if (/^\/images\/favorites-topic\/[a-z-]+\.jpg$/.test(item.cover)) {
+        assert.ok(
+          existsSync(new URL('.' + item.cover, new URL('public/', docsDir))),
+          '主题配图不存在。',
+        )
       } else {
         assert.match(item.cover, /^[a-zA-Z0-9_-]+\.svg$/)
         const svg = readFileSync(new URL(item.cover, privateDir), 'utf8').replace(/\r\n/g, '\n')

@@ -56,7 +56,7 @@ a {
   <img src="/images/月度述职表.png" class="my-[30px] w-[calc(100%_-_40px)] ml-[40px]" />
 </a>
 
-<VueOfficeExcel src="/excel/月度述职表.xlsx" style="height: 100vh" class="w-[calc(100%_-_40px)] ml-[40px] mt-[20px]" />
+<ClientOnly><VueOfficeExcel src="/excel/月度述职表.xlsx" style="height: 100vh" class="w-[calc(100%_-_40px)] ml-[40px] mt-[20px]" /></ClientOnly>
 
 ## 📰 日报 (由 **`表格`** 和 **`邮箱`** 组成)
 
@@ -67,7 +67,7 @@ a {
   <img src="/images/daily.png" class="my-[30px] w-[calc(100%_-_40px)] ml-[40px]" />
 </a>
 
-<VueOfficeExcel src="/excel/工作汇报-xx-20241101.xlsx" style="height: 100vh" class="w-[calc(100%_-_40px)] ml-[40px]" />
+<ClientOnly><VueOfficeExcel src="/excel/工作汇报-xx-20241101.xlsx" style="height: 100vh" class="w-[calc(100%_-_40px)] ml-[40px]" /></ClientOnly>
 
 #### &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 2. 邮箱如下 (邮箱需找 **`总经办龚艳`** 申请，注意 **`添加附件`**)
 
@@ -126,7 +126,7 @@ a {
   <img src="/images/报销.png" class="my-[30px] w-[calc(100%_-_40px)] ml-[40px]" />
 </a>
 
-<VueOfficeExcel src="/excel/报销申请单（10月）.xlsx" style="height: 100vh" class="w-[calc(100%_-_40px)] ml-[40px] my-[30px]" />
+<ClientOnly><VueOfficeExcel src="/excel/报销申请单（10月）.xlsx" style="height: 100vh" class="w-[calc(100%_-_40px)] ml-[40px] my-[30px]" /></ClientOnly>
 
 ## ✅ 打卡
 
@@ -171,7 +171,7 @@ a {
   <img src="/images/月度述职评分制绩效考核体系V2.1.png" class="my-[30px] w-[calc(100%_-_40px)] ml-[40px]" />
 </a>
 
-<VueOfficeDocx src="/excel/月度述职评分制绩效考核体系V2.1.docx" style="height: 100vh" class="w-[calc(100%_-_40px)] ml-[40px] my-[30px]" />
+<ClientOnly><VueOfficeDocx src="/excel/月度述职评分制绩效考核体系V2.1.docx" style="height: 100vh" class="w-[calc(100%_-_40px)] ml-[40px] my-[30px]" /></ClientOnly>
 
 ## 🐔 加班补贴制度 V2.1
 
@@ -180,4 +180,4 @@ a {
   <img src="/images/加班补贴制度V2.1.png" class="my-[30px] w-[calc(100%_-_40px)] ml-[40px]" />
 </a>
 
-<VueOfficeDocx src="/excel/加班补贴制度V2.1.docx" style="height: 100vh" class="w-[calc(100%_-_40px)] ml-[40px] my-[30px]" />
+<ClientOnly><VueOfficeDocx src="/excel/加班补贴制度V2.1.docx" style="height: 100vh" class="w-[calc(100%_-_40px)] ml-[40px] my-[30px]" /></ClientOnly>

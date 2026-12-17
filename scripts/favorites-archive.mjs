@@ -104,6 +104,7 @@ export async function fetchResource(
       bytes: Buffer.concat(chunks),
       type: response.headers.get('content-type')?.split(';')[0].trim().toLowerCase(),
       url: checked.href,
+      headers: Object.fromEntries(response.headers),
     }
   }
   throw new Error('原站跳转次数过多。')
@@ -160,6 +161,104 @@ function metadata(document) {
     author: get('author', 'article:author') || (typeof author === 'string' ? author : author?.name),
     publishedAt: date(get('article:published_time', 'datePublished') || linked.datePublished),
     modifiedAt: date(get('article:modified_time', 'dateModified') || linked.dateModified),
+  }
+}
+
+export async function previewFromResource(resource, options = {}) {
+  const now = options.now || new Date().toISOString()
+  const dom = new JSDOM(resource.bytes.toString('utf8'), { url: resource.url })
+  try {
+    const doc = dom.window.document
+    const url = new URL(resource.url)
+    const visibleText = doc.body?.textContent || ''
+    const gated =
+      /\/(?:login|signin|auth|captcha|wappoc_appmsgcaptcha)(?:\/|$)/i.test(url.pathname) ||
+      /^(登录|登陆|扫码|安全验证|访问受限|页面不存在|内容已删除|sign in|log in|access denied|just a moment)/i.test(
+        doc.title.trim(),
+      ) ||
+      !!doc.querySelector('input[type="password"],#captcha,#verify-form,.paywall') ||
+      /当前环境异常.{0,40}验证/.test(visibleText)
+    const headers = new Headers(resource.headers || {})
+    const xFrame = headers.get('x-frame-options') || ''
+    const ancestors = headers
+      .get('content-security-policy')
+      ?.match(/(?:^|;)\s*frame-ancestors\s+([^;]+)/i)?.[1]
+    // An explicit refusal wins. A login/challenge page is never an article preview.
+    const blocked = gated || /deny|sameorigin/i.test(xFrame) || !!ancestors
+    const presentation = {
+      embed: blocked ? 'blocked' : 'allowed',
+      reason: gated
+        ? '来源要求登录或验证，未取得原文，不能在本站直接读取。'
+        : blocked
+        ? '来源通过浏览器安全策略限制其他网站内嵌。'
+        : '检查时未发现禁止内嵌的响应策略，实际能否显示仍由原站决定。',
+      checkedAt: now,
+    }
+    if (gated) return { presentation, coverStatus: 'unavailable' }
+    const selectors = [
+      ['meta[property="og:image:secure_url"]', 'open-graph'],
+      ['meta[property="og:image"],meta[name="og:image"]', 'open-graph'],
+      ['meta[name="twitter:image"],meta[property="twitter:image"]', 'twitter'],
+      ['link[rel="image_src"]', 'schema'],
+    ]
+    let candidate, kind
+    for (const [selector, sourceKind] of selectors) {
+      const element = doc.querySelector(selector)
+      candidate = element?.getAttribute('content') || element?.getAttribute('href')
+      if (candidate) {
+        kind = sourceKind
+        break
+      }
+    }
+    if (!candidate) {
+      const image = [
+        ...doc.querySelectorAll('#js_content img[data-src],article img[data-src],article img[src]'),
+      ].find((img) => {
+        const src = img.getAttribute('data-src') || img.getAttribute('src') || ''
+        const width = Number(img.getAttribute('width')),
+          height = Number(img.getAttribute('height'))
+        return (
+          src &&
+          !/avatar|logo|tracking|pixel/i.test(src) &&
+          (!width || width >= 128) &&
+          (!height || height >= 80)
+        )
+      })
+      candidate = image?.getAttribute('data-src') || image?.getAttribute('src')
+      if (candidate) kind = 'article-image'
+    }
+    if (!candidate) return { presentation, coverStatus: 'unavailable' }
+    try {
+      const imageUrl = new URL(candidate, url).href
+      const image = await fetchResource(imageUrl, { ...options, maxBytes: 120 * 1024 })
+      return {
+        presentation,
+        cover: rasterImage(image.bytes, image.type),
+        coverSource: { kind, url: image.url, capturedAt: now },
+        coverStatus: 'saved',
+      }
+    } catch {
+      return { presentation, coverStatus: 'unavailable' }
+    }
+  } finally {
+    dom.window.close()
+  }
+}
+
+export async function capturePreviewUrl(url, options = {}) {
+  try {
+    const resource = await fetchResource(url, options)
+    if (!['text/html', 'application/xhtml+xml'].includes(resource.type)) throw new Error('非网页')
+    return await previewFromResource(resource, options)
+  } catch {
+    return {
+      coverStatus: 'unavailable',
+      presentation: {
+        embed: 'unknown',
+        reason: '暂时无法读取原站，尚未确认能否内嵌。',
+        checkedAt: options.now || new Date().toISOString(),
+      },
+    }
   }
 }
 
@@ -254,7 +353,11 @@ export async function captureUrl(url, options = {}) {
     const resource = await fetchResource(sourceUrl, options)
     if (!['text/html', 'application/xhtml+xml'].includes(resource.type))
       throw new Error('暂不支持这种内容类型，请手动补充文本或图片。')
-    return await captureHtml(resource.bytes.toString('utf8'), resource.url, options)
+    const [article, preview] = await Promise.all([
+      captureHtml(resource.bytes.toString('utf8'), resource.url, options),
+      previewFromResource(resource, options),
+    ])
+    return { ...article, ...preview }
   } catch (error) {
     return {
       backup: {
@@ -287,6 +390,8 @@ export function upsertFavorite(collection, entry) {
   }
   for (const field of ['author', 'publishedAt', 'modifiedAt'])
     if (!existing[field] && entry[field]) existing[field] = entry[field]
+  for (const field of ['cover', 'coverSource', 'presentation'])
+    if (entry[field]) existing[field] = entry[field]
   const rank = { 'link-only': 0, partial: 1, saved: 2 }
   if (existing.backup && entry.backup.status === 'partial' && entry.backup.images?.length) {
     const previous = existing.backup

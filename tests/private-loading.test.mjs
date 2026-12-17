@@ -1,0 +1,358 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
+import { test } from 'node:test'
+import vm from 'node:vm'
+import * as vue from 'vue'
+import { renderToString } from 'vue/server-renderer'
+import { parse, compileScript } from 'vue/compiler-sfc'
+
+const require = createRequire(import.meta.url)
+const { transformWithEsbuild } = createRequire(require.resolve('vitepress/package.json'))('vite')
+const root = new URL('../', import.meta.url)
+const flush = async () => {
+  for (let i = 0; i < 12; i++) await Promise.resolve()
+}
+
+function clock() {
+  let now = 0,
+    next = 0
+  const timers = new Map()
+  return {
+    setTimeout(fn, delay = 0) {
+      const id = ++next
+      timers.set(id, { fn, at: now + delay })
+      return id
+    },
+    clearTimeout(id) {
+      timers.delete(id)
+    },
+    async tick(ms) {
+      const until = now + ms
+      while (true) {
+        const entry = [...timers]
+          .filter(([, value]) => value.at <= until)
+          .sort((a, b) => a[1].at - b[1].at)[0]
+        if (!entry) break
+        now = entry[1].at
+        timers.delete(entry[0])
+        entry[1].fn()
+        await flush()
+      }
+      now = until
+      await flush()
+    },
+    get size() {
+      return timers.size
+    },
+  }
+}
+
+async function moduleAt(path, imports, globals = {}) {
+  const source = await readFile(new URL(path, root), 'utf8')
+  return evaluate(source, path, imports, globals)
+}
+
+async function evaluate(source, path, imports, globals = {}) {
+  const { code } = await transformWithEsbuild(source, path, {
+    loader: 'ts',
+    format: 'cjs',
+    target: 'es2022',
+  })
+  const module = { exports: {} }
+  vm.runInNewContext(
+    code,
+    {
+      module,
+      exports: module.exports,
+      require(name) {
+        if (Object.hasOwn(imports, name)) return imports[name]
+        throw new Error('Unexpected import: ' + name)
+      },
+      console,
+      AbortController,
+      DOMException,
+      ...globals,
+    },
+    { filename: path },
+  )
+  return module.exports
+}
+
+async function collectionHarness({ fetch, authenticated = true, tokenError } = {}) {
+  const time = clock()
+  const mounted = [],
+    unmounted = []
+  const events = new Map()
+  let foreground = 0
+  const auth = {
+    isAuthenticated: async () => authenticated,
+    getTokenSilently: async () => {
+      if (tokenError) throw tokenError
+      return 'test-only-token'
+    },
+  }
+  const globals = {
+    ...time,
+    location: { hostname: 'example.test' },
+    window: {
+      addEventListener(name, fn) {
+        events.set(name, fn)
+      },
+      removeEventListener(name, fn) {
+        if (events.get(name) === fn) events.delete(name)
+      },
+    },
+    AbortSignal: {
+      timeout(ms) {
+        const controller = new AbortController()
+        time.setTimeout(() => controller.abort(new DOMException('Timed out', 'TimeoutError')), ms)
+        return controller.signal
+      },
+    },
+    fetch: (...args) => fetch(...args, time),
+  }
+  const { usePrivateCollection } = await moduleAt(
+    'docs/.vitepress/theme/composables/usePrivateCollection.ts',
+    {
+      vue: {
+        ...vue,
+        onMounted: (fn) => mounted.push(fn),
+        onBeforeUnmount: (fn) => unmounted.push(fn),
+      },
+      '../utils/auth/auth': { initAuth0: async () => auth, login: async () => {} },
+      '../utils/pageReady': {
+        beginPageLoad() {
+          foreground++
+          let done = false
+          return () => {
+            if (!done) {
+              done = true
+              foreground--
+            }
+          }
+        },
+      },
+    },
+    globals,
+  )
+  const page = usePrivateCollection('/.netlify/functions/favorites', (value) => {
+    if (!Array.isArray(value?.favorites)) throw new Error('Invalid collection')
+    return value
+  })
+  return {
+    page,
+    time,
+    mounted,
+    unmounted,
+    events,
+    get foreground() {
+      return foreground
+    },
+  }
+}
+
+const payload = { favorites: [{ name: 'example' }], tip: {} }
+function delayedBody(signal, time, delay, value = payload) {
+  return new Response(
+    new ReadableStream({
+      start(controller) {
+        const timer = time.setTimeout(() => {
+          signal.removeEventListener('abort', abort)
+          controller.enqueue(new TextEncoder().encode(JSON.stringify(value)))
+          controller.close()
+        }, delay)
+        function abort() {
+          time.clearTimeout(timer)
+          controller.error(signal.reason)
+        }
+        signal.addEventListener('abort', abort, { once: true })
+      },
+    }),
+    { status: 200, headers: { 'Content-Type': 'application/json' } },
+  )
+}
+
+test('收到 200 后正文下载超过 15 秒仍能完成，并显示下载状态', async () => {
+  const h = await collectionHarness({
+    fetch: (_, options, time) => delayedBody(options.signal, time, 16000),
+  })
+  const pending = h.page.load()
+  await flush()
+  await h.time.tick(15001)
+  assert.notEqual(h.page.state.value, 'error')
+  assert.equal(h.page.state.value, 'loading')
+  assert.equal(h.page.slow.value, true)
+  await h.time.tick(1000)
+  await pending
+  assert.equal(h.page.data.value.favorites[0].name, 'example')
+  assert.equal(h.foreground, 0)
+  assert.equal(h.time.size, 0)
+})
+
+test('超过 45 秒中止正文下载，显示超时而不是要求重新登录', async () => {
+  let signal
+  const h = await collectionHarness({
+    fetch: (_, options, time) => {
+      signal = options.signal
+      return delayedBody(signal, time, 60000)
+    },
+  })
+  const pending = h.page.load()
+  await flush()
+  await h.time.tick(45001)
+  await pending
+  assert.equal(signal.aborted, true)
+  assert.equal(h.page.state.value, 'error')
+  assert.match(h.page.errorMessage.value, /超时/)
+  assert.doesNotMatch(h.page.errorMessage.value, /登录/)
+  assert.equal(h.foreground, 0)
+  assert.equal(h.time.size, 0)
+})
+
+test('重试中止旧请求，离开页面中止下载且不让旧响应覆盖新结果', async () => {
+  const signals = []
+  const h = await collectionHarness({
+    fetch: (_, options, time) => {
+      signals.push(options.signal)
+      return delayedBody(options.signal, time, signals.length === 1 ? 30000 : 10)
+    },
+  })
+  const first = h.page.load()
+  await flush()
+  const second = h.page.load()
+  await flush()
+  assert.equal(signals[0].aborted, true)
+  await h.time.tick(11)
+  await Promise.all([first, second])
+  assert.equal(h.page.data.value.favorites[0].name, 'example')
+  const third = h.page.load()
+  await flush()
+  h.unmounted[0]()
+  await third
+  assert.equal(signals[2].aborted, true)
+  assert.equal(h.foreground, 0)
+  assert.equal(h.page.data.value, undefined)
+})
+
+test('真正失效的登录进入 guest；服务异常和损坏的数据保留为可重试错误', async () => {
+  for (const status of [401, 403, 503]) {
+    const h = await collectionHarness({ fetch: () => new Response(null, { status }) })
+    await h.page.load()
+    assert.equal(h.page.state.value, status === 503 ? 'error' : 'guest')
+    assert.equal(h.foreground, 0)
+  }
+  const h = await collectionHarness({ fetch: () => Response.json({ wrong: true }) })
+  await h.page.load()
+  assert.equal(h.page.state.value, 'error')
+  assert.match(h.page.errorMessage.value, /数据/)
+  const expired = await collectionHarness({ tokenError: { error: 'login_required' } })
+  await expired.page.load()
+  assert.equal(expired.page.state.value, 'guest')
+})
+
+test('收藏错误页面不把网络错误引导为重新登录，下载时显示真实阶段', async () => {
+  const { descriptor } = parse(
+    await readFile(new URL('docs/favorites/FavoritesAccess.vue', root), 'utf8'),
+  )
+  const source = compileScript(descriptor, { id: 'access-test', inlineTemplate: true }).content
+  for (const state of ['error', 'guest', 'loading']) {
+    const component = await evaluate(source, 'FavoritesAccess.ts', {
+      vue,
+      '../.vitepress/theme/composables/usePrivateCollection': {
+        usePrivateCollection: () => ({
+          data: vue.ref(),
+          state: vue.ref(state),
+          slow: vue.ref(true),
+          errorMessage: vue.ref('数据下载超时，请稍后重试。'),
+          signIn() {},
+          load() {},
+        }),
+      },
+      './Favorites.vue': { default: { render: () => null } },
+      '../.vitepress/theme/utils/auth/auth': { initAuth0() {} },
+    })
+    const html = await renderToString(vue.createSSRApp(component.default))
+    if (state === 'error') {
+      assert.match(html, /下载超时/)
+      assert.match(html, /重新加载/)
+      assert.doesNotMatch(html, /重新登录/)
+    } else if (state === 'guest') assert.match(html, /登录后查看/)
+    else {
+      assert.match(html, /下载/)
+      assert.doesNotMatch(html, /确认登录/)
+    }
+  }
+})
+
+test('Auth0 并发初始化只创建一次客户端，失败后允许重新初始化', async () => {
+  let calls = 0,
+    release
+  const auth = await moduleAt(
+    'docs/.vitepress/theme/utils/auth/auth.js',
+    {
+      '@auth0/auth0-spa-js': {
+        createAuth0Client: () => {
+          calls++
+          return new Promise((resolve) => {
+            release = resolve
+          })
+        },
+      },
+      './auth_config': { authConfig: { domain: 'example.test', clientId: 'test-client' } },
+    },
+    { window: { location: { origin: 'https://example.test' } } },
+  )
+  const first = auth.initAuth0(),
+    second = auth.initAuth0()
+  await flush()
+  assert.equal(calls, 1)
+  release({ name: 'client' })
+  assert.equal(await first, await second)
+  let attempts = 0
+  const retry = await moduleAt(
+    'docs/.vitepress/theme/utils/auth/auth.js',
+    {
+      '@auth0/auth0-spa-js': {
+        createAuth0Client: async () => {
+          if (++attempts === 1) throw new Error('offline')
+          return {}
+        },
+      },
+      './auth_config': { authConfig: { domain: 'example.test', clientId: 'test-client' } },
+    },
+    { window: { location: { origin: 'https://example.test' } } },
+  )
+  await assert.rejects(retry.initAuth0(), /offline/)
+  await retry.initAuth0()
+  assert.equal(attempts, 2)
+})
+
+test('可选功能等待页面及前台数据加载结束，并吞掉可选功能加载失败', async () => {
+  const time = clock(),
+    listeners = new Map(),
+    warnings = []
+  const page = await moduleAt(
+    'docs/.vitepress/theme/utils/pageReady.ts',
+    {},
+    {
+      document: { readyState: 'loading' },
+      window: { ...time, addEventListener: (name, fn) => listeners.set(name, fn) },
+      console: { warn: (...args) => warnings.push(args) },
+    },
+  )
+  const end = page.beginPageLoad()
+  let started = 0
+  page.afterPageReady(async () => {
+    started++
+    throw new Error('optional offline')
+  })
+  listeners.get('load')()
+  await time.tick(1000)
+  assert.equal(started, 0)
+  end()
+  end()
+  await time.tick(1000)
+  assert.equal(started, 1)
+  assert.equal(warnings.length, 1)
+})

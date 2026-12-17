@@ -39,14 +39,12 @@ const target = ref<HTMLElement | null>(null)
 const emits = defineEmits(['click', 'show'])
 // 观察器的配置
 const config = { childList: true, attributes: true, subtree: true }
-// 创建一个观察器实例并传入回调函数
-const observer = new MutationObserver(() => {
-  scrollTop.value = scrollTarget.value?.scrollTop ?? 0
-})
+// 浏览器观察器仅在挂载后创建，避免静态页面渲染时访问 DOM API。
+let observer: MutationObserver | undefined
 watch(
   () => props.listenTo,
   () => {
-    observer.disconnect()
+    observer?.disconnect()
     removeEventListener()
     observeScroll()
   },
@@ -67,11 +65,14 @@ watch(show, (to) => {
   emits('show', to)
 })
 onMounted(() => {
+  observer = new MutationObserver(() => {
+    scrollTop.value = scrollTarget.value?.scrollTop ?? 0
+  })
   observeScroll()
   insertElement()
 })
 onBeforeUnmount(() => {
-  observer.disconnect() // 停止观察
+  observer?.disconnect() // 停止观察
   removeEventListener()
   backtop.value?.remove()
 })
@@ -100,7 +101,7 @@ function observeScroll() {
     scrollTarget.value = props.listenTo
   }
   if (scrollTarget.value) {
-    observer.observe(scrollTarget.value, config)
+    observer?.observe(scrollTarget.value, config)
     scrollTarget.value.addEventListener('scroll', throttleScroll)
     window.addEventListener('resize', throttleResize)
   }

@@ -39,7 +39,7 @@ interface Entry {
   }
 }
 
-const { data, state, signIn, load } = usePrivateCollection<{
+const { data, state, slow, errorMessage, signIn, load } = usePrivateCollection<{
   release: string
   date: string
   entries: Entry[]
@@ -140,11 +140,13 @@ function reset() {
             <a class="primary" href="https://qtmyx.netlify.app/install/">前往主站</a>
           </template>
           <template v-else-if="state === 'error'">
-            <p>暂时无法加载装机清单，请重试或重新登录。</p>
+            <p>{{ errorMessage || '暂时无法加载装机清单，请稍后重试。' }}</p>
             <button class="primary" @click="load">重新加载</button>
-            <button class="link" @click="signIn">重新登录</button>
           </template>
-          <p v-else>正在确认登录状态…</p>
+          <p v-else-if="state === 'loading'">
+            {{ slow ? '清单数据下载较慢，请稍候…' : '正在加载装机清单…' }}
+          </p>
+          <p v-else>{{ slow ? '登录服务响应较慢，请稍候…' : '正在确认登录状态…' }}</p>
           <a class="link" :href="withBase('/install/share/')">免登录打开共享版 →</a>
         </div>
       </div>

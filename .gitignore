@@ -33,3 +33,5 @@ package-lock.json
 # user-specific files
 /.private/favorites/
 /.private/install/
+/.private/recent-plans/
+/.private/inspiration-ocean/

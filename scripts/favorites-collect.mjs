@@ -90,6 +90,8 @@ export async function collect(
     ...(result.author ? { author: result.author } : {}),
     ...(result.publishedAt ? { publishedAt: result.publishedAt } : {}),
     ...(result.modifiedAt ? { modifiedAt: result.modifiedAt } : {}),
+    ...(result.cover ? { cover: result.cover, coverSource: result.coverSource } : {}),
+    ...(result.presentation ? { presentation: result.presentation } : {}),
     backup: result.backup,
   }
   let collection
@@ -153,8 +155,13 @@ export async function main(args = process.argv.slice(2)) {
   if (values.export) {
     const input = JSON.parse(await readFile(defaultFile, 'utf8'))
     const { collection, backups } = buildFavoritesBundle(input)
-    for (const item of collection.favorites)
+    for (const item of collection.favorites) {
       if (item.backup?.ref) item.backup = JSON.parse(backups.get(item.backup.ref))
+      if (item.cover?.startsWith('/images/favorites-topic/')) {
+        const bytes = await readFile(new URL('../docs/public' + item.cover, import.meta.url))
+        item.cover = rasterImage(bytes, 'image/jpeg')
+      }
+    }
     const target = resolve(values.export)
     if (target === resolve(defaultFile)) throw new Error('导出目标不能覆盖收藏源文件。')
     await mkdir(dirname(target), { recursive: true })

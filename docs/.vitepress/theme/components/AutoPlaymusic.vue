@@ -1,6 +1,6 @@
 <template>
   <div>
-    <audio ref="musicPlayer" loop>
+    <audio ref="musicPlayer" loop preload="none" @timeupdate="checkLyrics">
       <source :src="audioSource" type="audio/mp3" />
       Your browser does not support the audio element.
     </audio>
@@ -21,13 +21,14 @@ export default {
       lyrics: [],
       currentLyricIndex: 0,
       displayedLyric: '',
+      lyricsRequest: null,
+      lyricsLoaded: false,
     }
   },
 
-  mounted() {
-    this.loadLyrics('/audio/black.lrc') // 这里放你的LRC歌词文件路径
-    // 注: 自动播放的部分已经移动到按钮的点击事件中
-    // this.togglePlayback()
+  beforeUnmount() {
+    this.lyricsRequest?.abort()
+    this.$refs.musicPlayer?.pause()
   },
 
   methods: {
@@ -37,6 +38,7 @@ export default {
         player.pause()
         this.isPlaying = false
       } else {
+        if (!this.lyricsLoaded && !this.lyricsRequest) this.loadLyrics('/audio/black.lrc')
         player
           .play()
           .then(() => {
@@ -49,14 +51,21 @@ export default {
     },
 
     loadLyrics(lyricsPath) {
-      fetch(lyricsPath)
+      const request = new AbortController()
+      this.lyricsRequest = request
+      return fetch(lyricsPath, { signal: request.signal })
         .then((response) => response.text())
         .then((text) => {
           this.lyrics = this.parseLyrics(text)
-          // 设置定时器检查当前应显示的歌词
-          setInterval(this.checkLyrics, 100)
+          this.lyricsLoaded = true
+          this.checkLyrics()
         })
-        .catch((error) => console.error(error))
+        .catch((error) => {
+          if (error.name !== 'AbortError') console.warn('歌词暂时无法加载。')
+        })
+        .finally(() => {
+          if (this.lyricsRequest === request) this.lyricsRequest = null
+        })
     },
 
     parseLyrics(text) {
@@ -82,20 +91,9 @@ export default {
         return
       }
       const currentTime = player.currentTime * 1000 // convert to milliseconds
-      let lastPassedLyric = this.lyrics[this.currentLyricIndex]
-      // Make sure we're not past the last lyric
-      if (lastPassedLyric && currentTime >= lastPassedLyric.time) {
-        // Check if we've passed the time for the next lyric
-        for (let i = this.currentLyricIndex + 1; i < this.lyrics.length; i++) {
-          if (this.lyrics[i].time > currentTime) {
-            break
-          }
-          this.currentLyricIndex = i
-          lastPassedLyric = this.lyrics[i]
-        }
-        // Update the displayed lyric
-        this.displayedLyric = lastPassedLyric.text
-      }
+      const index = this.lyrics.findIndex((line) => line.time > currentTime)
+      this.currentLyricIndex = (index === -1 ? this.lyrics.length : index) - 1
+      this.displayedLyric = this.lyrics[this.currentLyricIndex]?.text || ''
     },
   },
 }

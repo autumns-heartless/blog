@@ -11,7 +11,11 @@
     <div class="msgwrap">
       <div class="messageleft">
         <input id="messageInput" placeholder="输入文字" :value="newyearwords" type="text" />
-        <div class="voicectl" v-tooltip="'炮竹声开启'" @click="changebackvoice">
+        <div
+          class="voicectl"
+          :title="backvoice2 ? '关闭炮竹声' : '开启炮竹声'"
+          @click="changebackvoice"
+        >
           <svg
             :style="{
               display: !backvoice2 ? 'block' : 'none',
@@ -59,7 +63,7 @@ const newyearwords = ref(newyearwordslist[getRandomInt(newyearwordslist.length)]
 const backvoice = ref(false)
 const backvoice2 = computed(() => backvoice.value)
 
-const windowHeight = ref(window.innerHeight)
+const windowHeight = ref(0)
 const changebackvoice = () => {
   if (backvoice2.value) {
     backvoice.value = false
@@ -132,7 +136,7 @@ const MyMath = (function MyMathFactory(Math) {
 
 const soundManager = {
   baseURL: '',
-  ctx: new (window.AudioContext || window.webkitAudioContext)(),
+  ctx: null as AudioContext | null,
   sources: {
     lift: {
       volume: 1,
@@ -588,7 +592,9 @@ watch(isDark, (val) => {
   startcanvas()
 })
 onMounted(() => {
+  windowHeight.value = window.innerHeight
   if (theme.value?.website?.showFirework) {
+    soundManager.ctx = new (window.AudioContext || window.webkitAudioContext)()
     soundManager.preload()
     startcanvas()
   }

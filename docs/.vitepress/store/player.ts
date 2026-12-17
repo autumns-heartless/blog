@@ -1,12 +1,13 @@
 //此播放器代码参考：https://juejin.cn/post/7172081641836249118
 import { defineStore } from 'pinia'
+import { markRaw } from 'vue'
 import type { Song } from '../theme/types'
 import { getRandomInt } from '../theme/utils/functions'
 import { toast, type ToastOptions } from 'vue3-toastify'
 export const usePlayerStore = defineStore({
   id: 'Player',
   state: () => ({
-    audio: new Audio(), // Audio实例
+    audio: null as HTMLAudioElement | null,
     loopType: 0, // 循环模式 0 列表循环 1 单曲循环 2随机播放
     playList: [] as Song[], // 播放列表
     showPlayList: false, // 播放列表显隐
@@ -60,6 +61,32 @@ export const usePlayerStore = defineStore({
     },
   },
   actions: {
+    async startAudio(audio: HTMLAudioElement) {
+      try {
+        await audio.play()
+      } catch (error: any) {
+        this.isPlaying = false
+        this.isPause = true
+        if (error?.name !== 'AbortError') console.warn('暂时无法播放音乐，请点击重试。')
+      }
+    },
+    ensureAudio() {
+      if (!this.audio && typeof Audio !== 'undefined') {
+        const audio = markRaw(new Audio())
+        audio.preload = 'none'
+        audio.addEventListener('timeupdate', () => {
+          if (!this.sliderInput) this.currentTime = audio.currentTime
+        })
+        audio.addEventListener('canplay', () => {
+          this.duration = audio.duration
+        })
+        audio.addEventListener('ended', () => {
+          this.next()
+        })
+        this.audio = audio
+      }
+      return this.audio
+    },
     foldPlayer() {
       this.isFold = !this.isFold
     },
@@ -98,7 +125,10 @@ export const usePlayerStore = defineStore({
       this.playList = [] as Song[]
       this.showPlayList = false
       const audio = this.audio
-      audio.stop()
+      if (audio) {
+        audio.pause()
+        audio.currentTime = 0
+      }
       let transTimer = null
       if (transTimer) clearTimeout(transTimer)
       transTimer = setTimeout(() => {
@@ -114,7 +144,8 @@ export const usePlayerStore = defineStore({
       // const data = await getSongUrl(id);
       // 筛掉会员歌曲和无版权歌曲 freeTrialInfo字段为试听时间
       if (song.url) {
-        const audio = this.audio
+        const audio = this.ensureAudio()
+        if (!audio) return
         this.id = song.id
         this.song = song
         // this.songDetail();
@@ -123,7 +154,7 @@ export const usePlayerStore = defineStore({
         transTimer = setTimeout(() => {
           audio.title = this.song.title // 歌名
           audio.src = song.url
-          audio.play()
+          this.startAudio(audio)
           this.isPlaying = true
           this.interval()
           // this.songUrl = {};
@@ -158,9 +189,10 @@ export const usePlayerStore = defineStore({
         this.ended = false
         this.isPause = false
         this.isPlaying = true
-        const audio = this.audio
+        const audio = this.ensureAudio()
+        if (!audio) return
         // audio.seek(0);
-        audio.play()
+        this.startAudio(audio)
       }, 1500)
     },
     // 下一曲
@@ -198,27 +230,31 @@ export const usePlayerStore = defineStore({
     togglePlay() {
       if (!this.song.id) {
         this.randomPlay()
+        return
       }
       this.isPlaying = !this.isPlaying
-      const audio = this.audio
+      const audio = this.ensureAudio()
+      if (!audio) return
       if (!this.isPlaying) {
         audio.pause()
         this.isPause = true
       } else {
-        audio.play()
+        this.startAudio(audio)
         this.isPause = false
       }
     },
     setPlay() {
       if (!this.song.id) return
-      const audio = this.audio
+      const audio = this.ensureAudio()
+      if (!audio) return
       this.isPlaying = true
-      audio.play()
+      this.startAudio(audio)
       this.isPause = false
     },
     setPause() {
       if (!this.song.id) return
       const audio = this.audio
+      if (!audio) return
       this.isPlaying = false
       audio.pause()
       this.isPause = true
@@ -252,18 +288,7 @@ export const usePlayerStore = defineStore({
     },
     // 定时器
     interval() {
-      if (this.isPlaying && !this.sliderInput) {
-        const audio = this.audio
-        audio.addEventListener('timeupdate', () => {
-          this.currentTime = audio.currentTime
-        })
-        audio.addEventListener('canplay', () => {
-          this.duration = audio.duration
-        })
-        audio.addEventListener('ended', () => {
-          this.next()
-        })
-      }
+      this.ensureAudio()
     },
     // 控制播放器显隐
     setPlayerShow(val: number) {

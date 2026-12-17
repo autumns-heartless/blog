@@ -10,6 +10,11 @@ import {
   safeLink,
   safeImage,
   platformFor,
+  availableMetrics,
+  collectedAt,
+  dateValue,
+  hasSummary,
+  summarySourceLabel,
 } from '../docs/favorites/collection.js'
 
 test('收藏页脚本和模板可一起编译，避免多语句事件经格式化后失效', () => {
@@ -67,6 +72,85 @@ test('热度零值有效，未知值最后排序且不命中阈值', () => {
   assert.equal(filterFavorites(items, { sort: 'likes-heat' })[0].id, '29')
   assert.equal(filterFavorites(items, { metric: 'likes', heatMin: '25' }).length, 3)
   assert.ok(filterFavorites(items, { sort: 'likes-heat' }).at(-1).metrics === undefined)
+})
+
+test('原转发时间优先并按完整时间排序，收藏与导入时间独立筛选', () => {
+  const data = [
+    { ...items[0], id: 'earlier', sharedAt: '2026-12-15T08:01:00+08:00' },
+    { ...items[0], id: 'later', sharedAt: '2026-12-15T08:02:00+08:00' },
+    { ...items[0], id: 'fallback', sharedAt: '2026-02-30T08:00:00+08:00' },
+  ]
+  assert.equal(collectedAt(data[0]), data[0].sharedAt)
+  assert.equal(collectedAt(data[2]), '2026-12-16')
+  assert.equal(dateValue(data[2].sharedAt), null)
+  assert.deepEqual(
+    filterFavorites(data, { sort: 'collected-desc' }).map((x) => x.id),
+    ['fallback', 'later', 'earlier'],
+  )
+  assert.deepEqual(
+    filterFavorites(data, { sort: 'collected-asc' }).map((x) => x.id),
+    ['earlier', 'later', 'fallback'],
+  )
+  assert.equal(
+    filterFavorites(data, { dateField: 'collectedAt', dateFrom: '2026-12-16' }).length,
+    1,
+  )
+  assert.equal(filterFavorites(data, { dateField: 'date', dateFrom: '2026-12-16' }).length, 3)
+  assert.ok(
+    data.every((item) => item.date === '2026-12-16'),
+    '原导入时间不被改写',
+  )
+})
+
+test('只有真实非负指标可用，旧热度选择不隐藏全部无指标内容', () => {
+  const data = [{ ...items[0], metrics: { likes: '99', comments: -1, views: NaN } }]
+  assert.deepEqual(availableMetrics(data), [])
+  assert.equal(
+    filterFavorites(data, { metric: 'likes', heatMin: '100', sort: 'likes-heat' }).length,
+    1,
+  )
+  data[0].metrics.views = 0
+  assert.deepEqual(availableMetrics(data), ['views'])
+  assert.equal(filterFavorites(data, { metric: 'likes', heatMin: '100' }).length, 1)
+  assert.equal(filterFavorites(data, { metric: 'views', heatMin: '0' }).length, 1)
+  assert.equal(filterFavorites(data, { metric: 'views', heatMin: '1' }).length, 0)
+})
+
+test('总结依据明确区分来源，残缺总结不作为可读总结', () => {
+  const names = {
+    'article-text': '文章文字',
+    'post-caption': '图文配文',
+    'video-caption': '视频配文',
+    'site-overview': '官网介绍',
+    'project-readme': '项目说明',
+    'article-images': '文章文字与图片',
+    'post-images': '图文配文与图片',
+  }
+  for (const [sourceKind, label] of Object.entries(names))
+    assert.equal(summarySourceLabel({ sourceKind }), label)
+  assert.equal(summarySourceLabel({ basis: 'full-text' }), '部分内容')
+  assert.equal(hasSummary({ aiSummary: { what: '介绍', why: '用途', how: ['步骤'] } }), true)
+  for (const how of [[], [''], ['步骤', null], '步骤'])
+    assert.equal(hasSummary({ aiSummary: { what: '介绍', why: '用途', how } }), false)
+  const adaptive = {
+    format: 'adaptive-v1',
+    lead: '先写验收标准，再让 AI 开发',
+    points: ['保留明确的任务边界'],
+  }
+  assert.equal(hasSummary({ aiSummary: adaptive }), true)
+  for (const points of [[], [''], [null], '要点'])
+    assert.equal(hasSummary({ aiSummary: { ...adaptive, points } }), false)
+  assert.equal(hasSummary({ aiSummary: { ...adaptive, lead: '' } }), false)
+  const searchable = {
+    ...items[0],
+    aiSummary: {
+      ...adaptive,
+      sections: [{ title: '资源清单', items: ['版本对照表'] }],
+      advice: ['单独试验'],
+    },
+  }
+  for (const query of ['验收标准', '任务边界', '资源清单', '版本对照表', '单独试验'])
+    assert.equal(filterFavorites([searchable], { query }).length, 1)
 })
 
 test('归档、重点和待整理按视图工作，旧数据仍可见', () => {

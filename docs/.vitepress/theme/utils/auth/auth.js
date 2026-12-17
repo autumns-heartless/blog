@@ -2,19 +2,30 @@ import { createAuth0Client } from '@auth0/auth0-spa-js'
 import { authConfig } from './auth_config'
 
 let auth0Client
+let auth0ClientPromise
 
 export const initAuth0 = async () => {
   if (!auth0Client) {
-    auth0Client = await createAuth0Client({
-      domain: authConfig.domain,
-      clientId: authConfig.clientId,
-      authorizationParams: {
-        redirect_uri: window.location.origin + '/callback',
-      },
-      cacheLocation: 'localstorage',
-      useRefreshTokens: true, // 启用刷新令牌
-      cacheExpiration: 3600, // 自定义缓存有效期（以秒为单位）
-    })
+    if (!auth0ClientPromise)
+      auth0ClientPromise = createAuth0Client({
+        domain: authConfig.domain,
+        clientId: authConfig.clientId,
+        authorizationParams: {
+          redirect_uri: window.location.origin + '/callback',
+        },
+        cacheLocation: 'localstorage',
+        useRefreshTokens: true, // 启用刷新令牌
+        cacheExpiration: 3600, // 自定义缓存有效期（以秒为单位）
+      })
+        .then((client) => {
+          auth0Client = client
+          return client
+        })
+        .catch((error) => {
+          auth0ClientPromise = undefined
+          throw error
+        })
+    return auth0ClientPromise
   }
   return auth0Client
 }

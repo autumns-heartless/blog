@@ -1,4 +1,4 @@
-import { h, watch } from 'vue'
+import { defineAsyncComponent, h, watch } from 'vue'
 import { useData, EnhanceAppContext } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 /* 引入时间线样式 */
@@ -7,22 +7,12 @@ import { createPinia } from 'pinia' //使用状态管理库。用于音乐播放
 const pinia = createPinia()
 
 import { createMediumZoomProvider } from './composables/useMediumZoom'
+import { afterPageReady } from './utils/pageReady'
 
 import MLayout from './components/MLayout.vue'
-import MNavLinks from './components/MNavLinks.vue'
 import AuthGuard from './components/AuthGuard.vue'
-import Confetti from './components/Confetti.vue'
-import Video from './components/Video.vue'
-import Firework from './components/Firework.vue'
-import BabyPulm from './components/BabyPulm.vue'
-import AutoMusic from './components/AutoPlaymusic.vue'
 import BackTop from './components/BackTop.vue'
 import ArticleMetadata from './components/ArticleMetadata.vue' // 字数阅读时间
-import Tag from './components/Tag.vue' // 标签分类
-import Friends from '../../other/friends/index.vue'
-import BorderHover from './components/BorderHover.vue' // 边框检测鼠标高亮
-import WaterFallFlow from './components/WaterFallFlow/index.vue' // 瀑布流
-import Archive from './components/Archive.vue' // 归档
 
 import './styles/index.scss'
 
@@ -42,25 +32,58 @@ export default {
 
     return h(MLayout, props)
   },
-  async enhanceApp({ app, router }: EnhanceAppContext) {
+  enhanceApp({ app, router }: EnhanceAppContext) {
     createMediumZoomProvider(app, router)
 
     app.provide('DEV', process.env.NODE_ENV === 'development')
 
-    app.component('MNavLinks', MNavLinks)
+    app.component(
+      'MNavLinks',
+      defineAsyncComponent(() => import('./components/MNavLinks.vue')),
+    )
     app.component('AuthGuard', AuthGuard)
-    app.component('Confetti', Confetti)
-    app.component('Video', Video)
-    app.component('Firework', Firework)
-    app.component('BabyPulm', BabyPulm)
-    app.component('AutoMusic', AutoMusic)
+    app.component(
+      'Confetti',
+      defineAsyncComponent(() => import('./components/Confetti.vue')),
+    )
+    app.component(
+      'Video',
+      defineAsyncComponent(() => import('./components/Video.vue')),
+    )
+    app.component(
+      'Firework',
+      defineAsyncComponent(() => import('./components/Firework.vue')),
+    )
+    app.component(
+      'BabyPulm',
+      defineAsyncComponent(() => import('./components/BabyPulm.vue')),
+    )
+    app.component(
+      'AutoMusic',
+      defineAsyncComponent(() => import('./components/AutoPlaymusic.vue')),
+    )
     app.component('BackTop', BackTop)
     app.component('ArticleMetadata', ArticleMetadata)
-    app.component('Friends', Friends)
-    app.component('Tag', Tag)
-    app.component('BorderHover', BorderHover)
-    app.component('WaterFallFlow', WaterFallFlow)
-    app.component('Archive', Archive)
+    app.component(
+      'Friends',
+      defineAsyncComponent(() => import('../../other/friends/index.vue')),
+    )
+    app.component(
+      'Tag',
+      defineAsyncComponent(() => import('./components/Tag.vue')),
+    )
+    app.component(
+      'BorderHover',
+      defineAsyncComponent(() => import('./components/BorderHover.vue')),
+    )
+    app.component(
+      'WaterFallFlow',
+      defineAsyncComponent(() => import('./components/WaterFallFlow/index.vue')),
+    )
+    app.component(
+      'Archive',
+      defineAsyncComponent(() => import('./components/Archive.vue')),
+    )
 
     app.use(pinia)
 
@@ -77,68 +100,70 @@ export default {
     }
 
     if (!import.meta.env.SSR) {
-      const { loadOml2d } = await import('oh-my-live2d')
-      loadOml2d({
-        sayHello: false, // 不在控制台打印项目信息
-        dockedPosition: 'left', // 桌面位置
-        mobileDisplay: true, // 移动端是否展示
-        // primaryColor: 'red', // 主题色
-        tips: {
-          messageLine: 3, // 超出 3 行 省略
-          copyTips: {
-            // 复制时提示
-            message: [
-              '你复制了什么内容呢?记得注明出处哦~',
-              '主人，你要有出息了，有人复制你东西了~',
-            ],
-          },
-          idleTips: {
-            // 闲置时提示
-            wordTheDay(wordTheDayData) {
-              return `${wordTheDayData.hitokoto}    by.${wordTheDayData.from}`
+      afterPageReady(async () => {
+        const { loadOml2d } = await import('oh-my-live2d')
+        loadOml2d({
+          sayHello: false, // 不在控制台打印项目信息
+          dockedPosition: 'left', // 桌面位置
+          mobileDisplay: true, // 移动端是否展示
+          // primaryColor: 'red', // 主题色
+          tips: {
+            messageLine: 3, // 超出 3 行 省略
+            copyTips: {
+              // 复制时提示
+              message: [
+                '你复制了什么内容呢?记得注明出处哦~',
+                '主人，你要有出息了，有人复制你东西了~',
+              ],
+            },
+            idleTips: {
+              // 闲置时提示
+              wordTheDay(wordTheDayData) {
+                return `${wordTheDayData.hitokoto}    by.${wordTheDayData.from}`
+              },
             },
           },
-        },
-        statusBar: {},
-        menus: {
-          items: [
-            // {
-            //   id: 'Rest',
-            //   icon: 'icon-rest',
-            //   title: '休息',
-            //   onClick(oml2d): void {
-            //     oml2d.statusBarOpen('休息一会儿')
-            //     oml2d.stageSlideOut()
-            //   },
-            // },
+          statusBar: {},
+          menus: {
+            items: [
+              // {
+              //   id: 'Rest',
+              //   icon: 'icon-rest',
+              //   title: '休息',
+              //   onClick(oml2d): void {
+              //     oml2d.statusBarOpen('休息一会儿')
+              //     oml2d.stageSlideOut()
+              //   },
+              // },
+              {
+                id: 'SwitchModel',
+                icon: 'icon-switch',
+                title: '切换模型',
+                onClick(oml2d): void {
+                  // actions ...
+                  oml2d.loadNextModel()
+                },
+              },
+            ],
+          },
+          models: [
             {
-              id: 'SwitchModel',
-              icon: 'icon-switch',
-              title: '切换模型',
-              onClick(oml2d): void {
-                // actions ...
-                oml2d.loadNextModel()
+              path: `${import.meta.env.BASE_URL}live2d/hijiki/assets/hijiki.model.json`,
+              position: [20, 100],
+              scale: 0.04,
+              motionPreloadStrategy: 'IDLE',
+              stageStyle: {
+                width: 300,
+                height: 200,
+              },
+              mobileScale: 0.04,
+              mobileStageStyle: {
+                width: 160,
+                height: 240,
               },
             },
           ],
-        },
-        models: [
-          {
-            path: `${import.meta.env.BASE_URL}live2d/hijiki/assets/hijiki.model.json`,
-            position: [20, 100],
-            scale: 0.04,
-            motionPreloadStrategy: 'ALL',
-            stageStyle: {
-              width: 300,
-              height: 200,
-            },
-            mobileScale: 0.04,
-            mobileStageStyle: {
-              width: 160,
-              height: 240,
-            },
-          },
-        ],
+        })
       })
     }
   },
