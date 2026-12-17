@@ -92,8 +92,9 @@ test('导航、侧栏和首页只引用保留内容', async () => {
 test('文章目录按主题保留旧栏目全部文章入口，原地址能够找到页面', async () => {
   const hub = await readFile(file('docs/articles/index.md'), 'utf8')
   const paths = [...hub.matchAll(/\]\((\/[^)]+)\)/g)].map((match) => match[1])
-  assert.equal(paths.length, 33)
-  assert.equal(new Set(paths).size, 33)
+  assert.equal(paths.length, 34)
+  assert.equal(new Set(paths).size, paths.length)
+  assert.ok(paths.includes('/optimization/'))
   for (const pathname of paths) {
     assert.ok(
       existsSync(file(`docs${pathname}.md`)) || existsSync(file(`docs${pathname}/index.md`)),

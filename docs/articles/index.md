@@ -41,6 +41,7 @@ comment: false
 
 ## 部署与工程实践
 
+- [博客进化日志 · 登录后阅读](/optimization/)
 - [打包部署](/other/deploy/index)
 - [Code Inspector](/other/codeInspector/index)
 

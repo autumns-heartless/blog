@@ -6,7 +6,8 @@ export function usePrivateCollection<T>(
   endpoint:
     | '/.netlify/functions/favorites'
     | '/.netlify/functions/install'
-    | '/.netlify/functions/site-navigation',
+    | '/.netlify/functions/site-navigation'
+    | '/.netlify/functions/optimization-journal',
   parse: (value: any) => T,
 ) {
   const data = shallowRef<T>()
