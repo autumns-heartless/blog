@@ -17,6 +17,7 @@ cache
 .tmp
 .turbo
 .netlify
+.generated
 
 # log and lock files
 *.log
@@ -31,6 +32,7 @@ package-lock.json
 .DS_Store
 
 # user-specific files
+/.private/
 /.private/favorites/
 /.private/install/
 /.private/recent-plans/

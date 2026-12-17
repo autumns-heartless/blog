@@ -8,27 +8,6 @@
   }
 }
 
-p:has(.advertisement) {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-/* 贵州🍺便宜 */
-a.advertisement {
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 18px;
-  color: transparent;
-  letter-spacing: 4px;
-  margin: 0;
-  padding: 20px 0px;
-  background: linear-gradient(to right, #000 0, #ffff00 40%, #000 80%);
-  background-position: -32px 0;
-  -webkit-background-clip: text;
-  animation: eff71 5s linear infinite;
-}
-
 /* 广告 */
 .glowingText {
   color: #fff;
@@ -56,13 +35,6 @@ a.advertisement {
   color: #fff;
   -webkit-animation: Glow 1.5s ease infinite alternate;
   animation: Glow 1.5s ease infinite alternate;
-}
-
-/* Flickering animation */
-@keyframes eff71 {
-  to {
-    background-position: 170px 0;
-  }
 }
 
 @keyframes pulsate {

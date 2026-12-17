@@ -1,6 +1,5 @@
 export const website = {
   showSnow: true, // 是否开启雪花。开启后仅在暗黑模式下显示
-  cardMusic: true, // 是否显示播放音乐，音乐列表在上面 music中配置
   showFirework: true, // 是否显示侧栏烟花特效
   fireworkTitle: '🧨烟花许愿🧨｜②⓪②④新年', //烟花许愿标题
   fireworkWords: [

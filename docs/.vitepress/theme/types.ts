@@ -20,22 +20,11 @@ export interface NavLink {
   canDownLoad?: boolean
 }
 
-/* 音乐播放器 */
-export interface Song {
-  title?: string
-  id?: number
-  author?: string
-  url?: string
-  pic?: string
-  lrc?: any
-}
-
 export interface ThemeConfig extends DefaultTheme.Config {
   sidebar?: object[]
   search: any
   nav: any
   socialLinks: any
-  music?: Song[]
   outlineTitle?: string
   docFooter?: object
   darkModeSwitchLabel?: string

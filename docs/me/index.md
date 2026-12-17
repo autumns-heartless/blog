@@ -10,13 +10,8 @@
 <span class="line">
 <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">                                --</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> 永远被技术所折服</span>
 </span></code>
-<marquee><a href="" class="advertisement">买白酒，找南将，好便宜</a></marquee>
 </pre>
 </div>
-
-**About:**
-
-- [前端知识图谱](https://xmind.fe-mm.com) 用思维导图的方式总结个人所学知识
 
 **Contact me:**
 

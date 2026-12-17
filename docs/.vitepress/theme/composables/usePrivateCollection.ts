@@ -3,7 +3,10 @@ import { initAuth0, login } from '../utils/auth/auth'
 import { beginPageLoad } from '../utils/pageReady'
 
 export function usePrivateCollection<T>(
-  endpoint: '/.netlify/functions/favorites' | '/.netlify/functions/install',
+  endpoint:
+    | '/.netlify/functions/favorites'
+    | '/.netlify/functions/install'
+    | '/.netlify/functions/site-navigation',
   parse: (value: any) => T,
 ) {
   const data = shallowRef<T>()

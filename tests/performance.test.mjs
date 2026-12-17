@@ -3,8 +3,6 @@ import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { test } from 'node:test'
 import vm from 'node:vm'
-import * as vue from 'vue'
-import { createPinia, setActivePinia } from 'pinia'
 
 const require = createRequire(import.meta.url)
 const { transformWithEsbuild } = createRequire(require.resolve('vitepress/package.json'))('vite')
@@ -30,69 +28,6 @@ async function evaluate(path, imports = {}, globals = {}, transform = (value) =>
   })
   return module.exports
 }
-
-test('音乐状态可在无 Audio 的服务端创建，媒体元素只在播放时创建一次', async () => {
-  const { usePlayerStore } = await evaluate('docs/.vitepress/store/player.ts', {
-    pinia: { defineStore: (await import('pinia')).defineStore },
-    vue,
-    '../theme/utils/functions': { getRandomInt: () => 0 },
-    'vue3-toastify': { toast() {} },
-  })
-  setActivePinia(createPinia())
-  const server = usePlayerStore()
-  assert.equal(server.isPause, true)
-  assert.equal(server.audio, null)
-
-  let created = 0
-  class Audio {
-    constructor() {
-      created++
-      this.events = new Map()
-      this.currentTime = 0
-    }
-    addEventListener(name, fn) {
-      this.events.set(name, fn)
-    }
-    pause() {}
-    play() {
-      return Promise.resolve()
-    }
-  }
-  const clientModule = await evaluate(
-    'docs/.vitepress/store/player.ts',
-    {
-      pinia: { defineStore: (await import('pinia')).defineStore },
-      vue,
-      '../theme/utils/functions': { getRandomInt: () => 0 },
-      'vue3-toastify': { toast() {} },
-    },
-    {
-      Audio,
-      setTimeout: (fn) => {
-        fn()
-        return 1
-      },
-      clearTimeout() {},
-    },
-  )
-  setActivePinia(createPinia())
-  const client = clientModule.usePlayerStore()
-  assert.equal(created, 0)
-  await client.play({ id: 1, title: 'fixture', url: '/audio/fixture.mp3' })
-  assert.equal(created, 1)
-  assert.equal(client.audio.preload, 'none')
-  const listener = client.audio.events.get('timeupdate')
-  client.interval()
-  client.interval()
-  assert.equal(client.audio.events.get('timeupdate'), listener)
-  client.clearPlayList()
-  assert.equal(client.audio.currentTime, 0)
-  client.audio.play = () =>
-    Promise.reject(Object.assign(new Error('paused'), { name: 'AbortError' }))
-  await client.startAudio(client.audio)
-  assert.equal(client.isPlaying, false)
-  assert.equal(client.isPause, true)
-})
 
 test('文章音乐不预取音频和歌词，不创建循环定时器，卸载会取消歌词请求', async () => {
   const source = await readFile(

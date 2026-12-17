@@ -6,6 +6,7 @@ import { steamApiPlugin } from './plugins/steam-api'
 import { tagQueryPlugin } from './plugins/tag-query'
 import { recentPlansPlugin } from './plugins/recent-plans'
 import { inspirationOceanPlugin } from './plugins/inspiration-ocean'
+import { siteNavigationPlugin } from './plugins/site-navigation'
 import { deferPagefind } from './plugins/defer-pagefind'
 
 /* RSS */
@@ -22,8 +23,6 @@ import { chineseSearchOptimize, pagefindPlugin } from 'vitepress-plugin-pagefind
 import mdItCustomAttrs from 'markdown-it-custom-attrs'
 /* 引入 时间线 */
 import timeline from 'vitepress-markdown-timeline'
-/* 引入 themeConfig 之 music */
-import { music } from './configs/music'
 /* 引入 themeConfig 之 website */
 import { website } from './configs/website'
 /* 引入 themeConfig 之 search */
@@ -77,7 +76,6 @@ export default defineConfig<ThemeConfig>({
   /* 主题配置 */
   themeConfig: {
     i18nRouting: false,
-    music,
     website,
     // search,
     logo: { src: '/images/logo-nav.webp', width: 24, height: 24 },
@@ -144,6 +142,7 @@ export default defineConfig<ThemeConfig>({
       tagQueryPlugin(),
       recentPlansPlugin(),
       inspirationOceanPlugin(),
+      siteNavigationPlugin(),
       steamApiPlugin(),
       MarkdownPreview(),
       // codeInspectorPlugin({ bundler: 'vite' }),

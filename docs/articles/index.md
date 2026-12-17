@@ -43,7 +43,6 @@ comment: false
 
 - [打包部署](/other/deploy/index)
 - [Code Inspector](/other/codeInspector/index)
-- [后台管理系统模板](/other/openSource/vue-admin-template/index)
 
 ## 工具与开发环境
 

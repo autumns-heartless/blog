@@ -3,8 +3,6 @@ import { useData, EnhanceAppContext } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 /* 引入时间线样式 */
 import 'vitepress-markdown-timeline/dist/theme/index.css'
-import { createPinia } from 'pinia' //使用状态管理库。用于音乐播放器的状态监听
-const pinia = createPinia()
 
 import { createMediumZoomProvider } from './composables/useMediumZoom'
 import { afterPageReady } from './utils/pageReady'
@@ -83,8 +81,6 @@ export default {
       'Archive',
       defineAsyncComponent(() => import('./components/Archive.vue')),
     )
-
-    app.use(pinia)
 
     if (typeof window !== 'undefined') {
       watch(

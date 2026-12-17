@@ -5,9 +5,7 @@ import Notice from './Notice.vue'
 
 import { useData } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
-import { defineAsyncComponent, nextTick, provide, ref, toRefs } from 'vue'
-
-import { usePlayerStore } from '../../store/player'
+import { defineAsyncComponent, nextTick, provide } from 'vue'
 
 import { usePageId } from '../composables'
 
@@ -15,10 +13,6 @@ import MNavVisitor from './MNavVisitor.vue'
 import MDocFooter from './MDocFooter.vue'
 import HypothesisAnnotations from './HypothesisAnnotations.vue'
 
-/* 引入音乐播放器 */
-import TogglePlay from './TogglePlay.vue'
-
-const Player = defineAsyncComponent(() => import('./Player.vue'))
 const Giscus = defineAsyncComponent(() => import('@giscus/vue'))
 
 const { Layout } = DefaultTheme
@@ -26,8 +20,6 @@ const { isDark, theme, frontmatter } = useData()
 const pageId = usePageId()
 
 const { comment } = theme.value
-
-const { isPause } = toRefs(usePlayerStore())
 
 const enableTransitions = () =>
   'startViewTransition' in document &&
@@ -92,21 +84,6 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: MouseEvent) => {
       <MNavVisitor />
     </template>
 
-    <template #nav-bar-content-before>
-      <!-- 播放/停止 音乐 -->
-      <TogglePlay />
-      <!-- 在导航搜索框💰添加 -->
-      <ClientOnly>
-        <div
-          v-if="!isPause"
-          class=""
-          style="padding-left: 32px; position: relative; height: 40px; margin-right: 0px"
-        >
-          <Player />
-        </div>
-      </ClientOnly>
-    </template>
-
     <template #home-hero-actions-after>
       <!-- 梅林宝宝 -->
       <BabyPulm />
@@ -161,46 +138,5 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: MouseEvent) => {
   margin-bottom: 48px;
   border-top: 1px solid var(--vp-c-divider);
   padding-top: 24px;
-}
-
-.ul {
-  display: flex;
-  flex-direction: column;
-  padding: 10px 0;
-
-  .li {
-    padding: 5px 10px;
-    margin: 0 10px;
-    transition: all 0.5s ease;
-    cursor: pointer;
-
-    .group {
-      display: flex;
-      flex-direction: row;
-      justify-content: center;
-      align-items: center;
-      position: relative;
-
-      .strong {
-        position: absolute;
-        left: 100%;
-        word-break: keep-all;
-        transform: translate(-25px, -5px) scale(0.8);
-        top: 0;
-      }
-    }
-
-    .svg {
-      width: 14px;
-      object-fit: fill;
-      fill: currentColor;
-      margin-right: 8px;
-    }
-  }
-
-  .li:hover {
-    color: var(--vp-c-brand-1);
-    transition: all 0.5s ease;
-  }
 }
 </style>

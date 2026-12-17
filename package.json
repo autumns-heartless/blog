@@ -6,7 +6,7 @@
   "private": true,
   "scripts": {
     "dev": "vitepress dev docs --host --port 8372",
-    "build": "vitepress build docs",
+    "build": "node scripts/site-navigation-catalog.mjs && vitepress build docs",
     "preview": "vitepress preview docs --port 8730",
     "test:steam": "node --test tests/steam-mostplayed.test.mjs",
     "test:loading": "node --test tests/private-loading.test.mjs",
@@ -92,7 +92,6 @@
     "markdown-it-custom-attrs": "^1.0.2",
     "oh-my-live2d": "^0.19.3",
     "pagefind": "^1.0.4",
-    "pinia": "^2.1.7",
     "vitepress-markdown-timeline": "^1.2.1",
     "vitepress-plugin-pagefind": "^0.4.10",
     "vue3-toastify": "^0.2.1"

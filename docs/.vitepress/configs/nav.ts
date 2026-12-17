@@ -1,7 +1,7 @@
 import type { DefaultTheme } from 'vitepress'
 
 export const nav: DefaultTheme.Config['nav'] = [
-  { text: '导航网站', link: '/nav/', activeMatch: '^/nav/' },
+  { text: '站内导航', link: '/nav/', activeMatch: '^/nav/' },
   {
     text: '文章',
     link: '/articles/',

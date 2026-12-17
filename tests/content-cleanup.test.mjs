@@ -49,7 +49,7 @@ test('导航、侧栏和首页只引用保留内容', async () => {
   const sidebar = await config('sidebar')
   assert.deepEqual(
     nav.map((item) => item.text),
-    ['导航网站', '文章', '灵感海洋', '关于我'],
+    ['站内导航', '文章', '灵感海洋', '关于我'],
   )
   assert.deepEqual(links(nav), ['/nav/', '/articles/', '/inspiration/', '/me/'])
   assert.deepEqual(links(sidebar['/workflow/']), ['/articles/', '/workflow/ai-build-optimization'])
@@ -92,8 +92,8 @@ test('导航、侧栏和首页只引用保留内容', async () => {
 test('文章目录按主题保留旧栏目全部文章入口，原地址能够找到页面', async () => {
   const hub = await readFile(file('docs/articles/index.md'), 'utf8')
   const paths = [...hub.matchAll(/\]\((\/[^)]+)\)/g)].map((match) => match[1])
-  assert.equal(paths.length, 34)
-  assert.equal(new Set(paths).size, 34)
+  assert.equal(paths.length, 33)
+  assert.equal(new Set(paths).size, 33)
   for (const pathname of paths) {
     assert.ok(
       existsSync(file(`docs${pathname}.md`)) || existsSync(file(`docs${pathname}/index.md`)),

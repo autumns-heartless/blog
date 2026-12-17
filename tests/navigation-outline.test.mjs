@@ -42,7 +42,7 @@ test('navigation headings exist when VitePress first reads a newly mounted page'
     'utf8',
   )
   const registration = themeSource.match(
-    /enhanceApp\(\{ app, router \}: EnhanceAppContext\) \{([^]*?app\.use\(pinia\))/,
+    /enhanceApp\(\{ app, router \}: EnhanceAppContext\) \{([^]*?)\n    if \(typeof window/,
   )?.[1]
   assert.ok(registration, 'Theme component registration is available')
   const firstOutline = []
@@ -63,7 +63,6 @@ test('navigation headings exist when VitePress first reads a newly mounted page'
     MNavLinks,
     defineAsyncComponent: vue.defineAsyncComponent,
     createMediumZoomProvider: () => {},
-    pinia: { install() {} },
     process,
     AuthGuard: stub,
     BackTop: stub,
