@@ -10,6 +10,7 @@ import { createMediumZoomProvider } from './composables/useMediumZoom'
 import { afterPageReady } from './utils/pageReady'
 
 import MLayout from './components/MLayout.vue'
+import MNavLinks from './components/MNavLinks.vue'
 import AuthGuard from './components/AuthGuard.vue'
 import BackTop from './components/BackTop.vue'
 import ArticleMetadata from './components/ArticleMetadata.vue' // 字数阅读时间
@@ -37,10 +38,8 @@ export default {
 
     app.provide('DEV', process.env.NODE_ENV === 'development')
 
-    app.component(
-      'MNavLinks',
-      defineAsyncComponent(() => import('./components/MNavLinks.vue')),
-    )
+    // Category headings must exist when VitePress first collects the page outline.
+    app.component('MNavLinks', MNavLinks)
     app.component('AuthGuard', AuthGuard)
     app.component(
       'Confetti',
