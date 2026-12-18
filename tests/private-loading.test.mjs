@@ -251,17 +251,25 @@ test('真正失效的登录进入 guest；服务异常和损坏的数据保留�
   assert.equal(expired.page.state.value, 'guest')
 })
 
-test('收藏错误页面不把网络错误引导为重新登录，下载时显示真实阶段', async () => {
+test('收藏首次加载显示骨架和真实阶段，已有数据和登录错误不显示骨架', async () => {
   const { descriptor } = parse(
     await readFile(new URL('docs/favorites/FavoritesAccess.vue', root), 'utf8'),
   )
   const source = compileScript(descriptor, { id: 'access-test', inlineTemplate: true }).content
-  for (const state of ['error', 'guest', 'loading']) {
+  const skeletonDescriptor = parse(
+    await readFile(new URL('docs/favorites/FavoritesSkeleton.vue', root), 'utf8'),
+  ).descriptor
+  const skeleton = await evaluate(
+    compileScript(skeletonDescriptor, { id: 'skeleton-test', inlineTemplate: true }).content,
+    'FavoritesSkeleton.ts',
+    { vue },
+  )
+  for (const state of ['error', 'guest', 'mirror', 'checking', 'loading', 'ready']) {
     const component = await evaluate(source, 'FavoritesAccess.ts', {
       vue,
       './useFavoritesCollection': {
         useFavoritesCollection: () => ({
-          data: vue.ref(),
+          data: vue.ref(state === 'ready' ? {} : undefined),
           state: vue.ref(state),
           slow: vue.ref(true),
           refreshing: vue.ref(false),
@@ -271,7 +279,11 @@ test('收藏错误页面不把网络错误引导为重新登录，下载时显�
           asset() {},
         }),
       },
-      './Favorites.vue': { default: { render: () => null } },
+      './Favorites.vue': {
+        __esModule: true,
+        default: { render: () => vue.h('div', '已有收藏内容') },
+      },
+      './FavoritesSkeleton.vue': skeleton,
       '../.vitepress/theme/utils/auth/auth': { initAuth0() {} },
     })
     const html = await renderToString(vue.createSSRApp(component.default))
@@ -280,10 +292,16 @@ test('收藏错误页面不把网络错误引导为重新登录，下载时显�
       assert.match(html, /重新加载/)
       assert.doesNotMatch(html, /重新登录/)
     } else if (state === 'guest') assert.match(html, /登录后查看/)
+    else if (state === 'mirror') assert.match(html, /前往主站登录/)
+    else if (state === 'ready') assert.match(html, /已有收藏内容/)
     else {
-      assert.match(html, /下载/)
-      assert.doesNotMatch(html, /确认登录/)
+      assert.match(html, /favorites-skeleton/)
+      assert.equal((html.match(/class="skeleton-card"/g) || []).length, 12)
+      assert.match(html, /aria-hidden="true"/)
+      assert.doesNotMatch(html, /<button|<input|<a /)
+      assert.match(html, state === 'loading' ? /收藏数据下载较慢/ : /登录服务响应较慢/)
     }
+    if (!['checking', 'loading'].includes(state)) assert.doesNotMatch(html, /favorites-skeleton/)
   }
 })
 

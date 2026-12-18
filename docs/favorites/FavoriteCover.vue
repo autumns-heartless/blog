@@ -80,10 +80,14 @@ onBeforeUnmount(() => {
     <button v-else-if="failed" type="button" class="retry-cover" @click="loadImage">
       封面加载失败，点击重试
     </button>
-    <span v-else class="cover-placeholder" aria-hidden="true"></span>
+    <span v-else class="cover-placeholder skeleton-block" aria-hidden="true"></span>
   </span>
 </template>
+<style scoped src="./skeleton.css"></style>
 <style scoped>
+.cover-placeholder {
+  border-radius: 0;
+}
 .private-cover,
 .cover-placeholder {
   display: block;

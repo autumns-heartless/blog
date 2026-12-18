@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import Favorites from './Favorites.vue'
+import FavoritesSkeleton from './FavoritesSkeleton.vue'
 import { useFavoritesCollection } from './useFavoritesCollection'
 const { data, state, slow, refreshing, errorMessage, signIn, load, asset } =
   useFavoritesCollection()
@@ -16,6 +17,11 @@ const { data, state, slow, refreshing, errorMessage, signIn, load, asset } =
       :load-cover="(ref, version, signal) => asset('cover', ref, version, signal)"
       @query="load"
       @retry="load(undefined, true)"
+    />
+    <FavoritesSkeleton
+      v-else-if="state === 'checking' || state === 'loading'"
+      :stage="state"
+      :slow="slow"
     />
     <main v-else class="favorites-gate">
       <svg viewBox="0 0 48 48" width="52" height="52" fill="none" aria-hidden="true">
@@ -41,10 +47,6 @@ const { data, state, slow, refreshing, errorMessage, signIn, load, asset } =
           <p>{{ errorMessage || '暂时无法读取收藏夹，请稍后再试。' }}</p>
           <button type="button" @click="load(undefined, true)">重新加载</button>
         </template>
-        <p v-else-if="state === 'loading'">
-          {{ slow ? '收藏数据下载较慢，请稍候…' : '正在加载收藏夹…' }}
-        </p>
-        <p v-else>{{ slow ? '登录服务响应较慢，请稍候…' : '正在确认登录状态…' }}</p>
       </div>
     </main>
   </div>
