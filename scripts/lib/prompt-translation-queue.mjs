@@ -265,7 +265,7 @@ function variableTokens(value) {
         index = end + 1
       }
     } else if (value.startsWith('${', index)) {
-      const proseDefault = /^\$\{[\p{L}_][\p{L}\p{N}_-]*:/u.test(value.slice(index))
+      const proseDefault = /^\$\{[\p{L}_][\p{L}\p{N}_ '\u2019-]*:/u.test(value.slice(index))
       let depth = 1,
         quote = '',
         end = index + 2

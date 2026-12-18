@@ -252,6 +252,17 @@ test('broken double-brace examples do not consume later valid placeholders', () 
   }
 })
 
+test('named prose placeholders allow spaces and possessives in their labels', () => {
+  const slot = "${Brand's core product:chicken bucket, hamburger, donut, roast duck}"
+  const source = sourceEntry('a', { originalPrompt: `Show ${slot} in the {brand's primary color}.` })
+  const prompt = `展示 ${slot}，使用 {brand's primary color}。`
+  assert.equal(evaluateOutput([source], [translated('a', { prompt })]).ok, true)
+  for (const changed of [prompt.replace('chicken bucket', '鸡桶'), prompt.replace(slot, '')]) {
+    const result = evaluateOutput([source], [translated('a', { prompt: changed })])
+    assert.ok(result.errors.some((error) => error.code === 'changed_variables'))
+  }
+})
+
 test('Chinese punctuation delimits URLs without relaxing URL equality', () => {
   const source = sourceEntry('a', { originalPrompt: 'See https://example.com/guide.' })
   for (const prompt of [
