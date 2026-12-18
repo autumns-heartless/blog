@@ -2,8 +2,10 @@
 import { nextTick, onMounted, onBeforeUnmount, ref } from 'vue'
 import { initAuth0, login } from '../utils/auth/auth'
 import ProgressDialog from './ProgressDialog.vue'
+import { groupStages } from './progress-stages.mjs'
 
 const reader = ref<InstanceType<typeof ProgressDialog>>()
+const conversation = ref<HTMLElement>()
 const state = ref<'loading' | 'login' | 'reading' | 'error'>('loading')
 const body = ref('')
 const chapters = ref<string[]>([])
@@ -15,6 +17,14 @@ const productionUrl = 'https://qtmyx.netlify.app' + path
 const endpoint = '/.netlify/functions/' + path.split('/').pop()
 const staticMirror = ref(false)
 let attempt = 0
+
+function setStages(open: boolean) {
+  conversation.value
+    ?.querySelectorAll<HTMLDetailsElement>('details.plan-stage')
+    .forEach((stage) => {
+      stage.open = open
+    })
+}
 
 function clear() {
   attempt++
@@ -59,7 +69,10 @@ async function load() {
     body.value = html
     state.value = 'reading'
     await nextTick()
-    if (current === attempt && /^#(?:part-\d+|plan-(?:\d+|todo))$/.test(location.hash)) {
+    if (current !== attempt) return
+    const plan = progress && conversation.value?.querySelector('.progress')
+    if (plan) groupStages(plan)
+    if (/^#(?:part-\d+|plan-(?:\d+|todo))$/.test(location.hash)) {
       document.getElementById(location.hash.slice(1))?.scrollIntoView()
     }
   } catch (error: any) {
@@ -151,8 +164,17 @@ onBeforeUnmount(() => {
         </nav>
       </details>
       <!-- The server checks the exact digest of the offline-rendered document. -->
-      <p v-if="progress" class="step-hint">点任意编号行看详情，按左右方向键切换步骤。</p>
-      <div class="conversation" @click="reader?.open($event)" v-html="body"></div>
+      <div v-if="progress" class="step-hint">
+        <span>点阶段标题展开，点表格里的步骤看详情。按左右方向键翻页。</span>
+        <button type="button" @click="setStages(true)">全部展开</button>
+        <button type="button" @click="setStages(false)">全部收起</button>
+      </div>
+      <div
+        ref="conversation"
+        class="conversation"
+        @click="reader?.open($event)"
+        v-html="body"
+      ></div>
       <ProgressDialog v-if="progress" ref="reader" :transcript-path="transcriptPath" />
       <a v-if="!progress" href="#journal-top">回到目录 ↑</a>
     </template>
@@ -361,8 +383,73 @@ onBeforeUnmount(() => {
   background-color: var(--vp-c-brand-soft);
 }
 .step-hint {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 16px 0;
   color: var(--vp-c-text-2);
   font-size: 14px;
+}
+.step-hint span {
+  margin-right: auto;
+}
+.step-hint button {
+  color: var(--vp-c-brand-1);
+  font-weight: 600;
+  padding: 6px 0;
+}
+.step-hint button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.conversation :deep(.plan-stage) {
+  margin: 10px 0;
+}
+.conversation :deep(.plan-stage > summary) {
+  list-style: none;
+  border-radius: 10px;
+  padding: 14px 18px;
+  background: var(--vp-c-bg-soft);
+}
+.conversation :deep(.plan-stage > summary::-webkit-details-marker) {
+  display: none;
+}
+.conversation :deep(.plan-stage > summary:hover) {
+  background: var(--vp-c-brand-soft);
+}
+.step-hint button:focus-visible,
+.conversation :deep(.plan-stage > summary:focus-visible) {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+.conversation :deep(.plan-stage > summary h4) {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 16px;
+  align-items: center;
+  font-size: 16px;
+  margin: 0;
+}
+.conversation :deep(.stage-number) {
+  color: var(--vp-c-brand-1);
+  font-variant-numeric: tabular-nums;
+}
+.conversation :deep(.stage-status) {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--vp-c-text-2);
+}
+.conversation :deep(.plan-stage > summary h4::after) {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--vp-c-text-2);
+  border-bottom: 2px solid var(--vp-c-text-2);
+  transform: rotate(-45deg);
+}
+.conversation :deep(.plan-stage[open] > summary h4::after) {
+  transform: translateY(-2px) rotate(45deg);
 }
 .conversation :deep(tr[data-detail]) {
   cursor: pointer;
