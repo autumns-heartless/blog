@@ -5,11 +5,10 @@ import { initAuth0, login } from '../utils/auth/auth'
 const state = ref<'loading' | 'login' | 'reading' | 'error'>('loading')
 const body = ref('')
 const chapters = ref<string[]>([])
-const { guide, abridged } = defineProps<{ guide?: boolean; abridged?: boolean }>()
+const { abridged } = defineProps<{ abridged?: boolean }>()
 const transcriptPath = '/archiving/2026/12/15/tiaotiao'
-const guidePath = '/archiving/2026/12/18/symbiosis-guide'
 const abridgedPath = '/archiving/2026/12/18/tiaotiao-short'
-const path = abridged ? abridgedPath : guide ? guidePath : transcriptPath
+const path = abridged ? abridgedPath : transcriptPath
 const productionUrl = 'https://qtmyx.netlify.app' + path
 const endpoint = '/.netlify/functions/' + path.split('/').pop()
 const staticMirror = ref(false)
@@ -55,7 +54,7 @@ async function load() {
     body.value = html
     state.value = 'reading'
     await nextTick()
-    if (current === attempt && /^#part-\d+$/.test(location.hash)) {
+    if (current === attempt && /^#(?:part-\d+|plan-(?:\d+|todo))$/.test(location.hash)) {
       document.getElementById(location.hash.slice(1))?.scrollIntoView()
     }
   } catch (error: any) {
@@ -107,22 +106,10 @@ onBeforeUnmount(() => {
 <template>
   <article class="journal" data-pagefind-ignore>
     <div class="date">
-      {{
-        abridged
-          ? '2026 年 12 月 15–18 日'
-          : guide
-          ? '2026 年 12 月 18 日　/　共生计划'
-          : '2026 年 12 月 15–18 日　/　对话手记 · 第一版'
-      }}
+      {{ abridged ? '2026 年 12 月 15–18 日' : '2026 年 12 月 15–18 日　/　对话手记 · 第一版' }}
     </div>
     <h1 id="journal-top">
-      {{
-        abridged
-          ? '共生计划 · 对话手记（精简版）'
-          : guide
-          ? '共生计划 · 我想和 AI 一起成长'
-          : '共生计划 · 跳跳的诞生'
-      }}
+      {{ abridged ? '共生计划 · 对话手记（精简版）' : '共生计划 · 跳跳的诞生' }}
     </h1>
     <div v-if="staticMirror" class="gate">
       <a :href="productionUrl">前往博客主站登录阅读 →</a>
@@ -134,7 +121,7 @@ onBeforeUnmount(() => {
           <a :href="transcriptPath">读完整手记 →</a>
         </div>
       </template>
-      <template v-else-if="!guide && chapters.length > 9">
+      <template v-else-if="chapters.length > 9">
         <p class="intro">
           对话按北京时间排列。过程记录可以展开，截图和文字已遮去部分身份及项目细节。
           早期设想和后来的修正都保留在原处。
@@ -154,10 +141,10 @@ onBeforeUnmount(() => {
             第一版附记
           </a>
           <a v-if="chapters.length > 44" href="#part-45">从续篇读起 →</a>
-          <a :href="guidePath">我想和 AI 一起成长 →</a>
+          <a :href="abridgedPath">读精简版与计划进度 →</a>
         </div>
       </template>
-      <details class="directory" :open="!guide && !abridged && chapters.length <= 9">
+      <details class="directory" :open="!abridged && chapters.length <= 9">
         <summary>全部目录 · {{ chapters.length }} 章</summary>
         <nav aria-label="对话目录">
           <a v-for="(chapter, index) in chapters" :key="chapter" :href="'#part-' + (index + 1)">
@@ -167,13 +154,12 @@ onBeforeUnmount(() => {
         </nav>
       </details>
       <!-- The server checks the exact digest of the offline-rendered transcript. -->
-      <div class="conversation" :class="{ handbook: guide }" v-html="body"></div>
-      <p v-if="guide"><a :href="transcriptPath">读当时的聊天记录《跳跳的诞生》 →</a></p>
+      <div class="conversation" v-html="body"></div>
       <a href="#journal-top">回到目录 ↑</a>
     </template>
     <div v-else class="gate" role="status">
       <template v-if="state === 'login'">
-        <p>这篇{{ guide ? '文章' : '对话手记' }}仅对已登录的读者开放。</p>
+        <p>这篇对话手记仅对已登录的读者开放。</p>
         <button type="button" @click="signIn">登录后阅读</button>
       </template>
       <template v-else-if="state === 'error'">
@@ -221,24 +207,6 @@ onBeforeUnmount(() => {
 }
 .intro {
   color: var(--vp-c-text-2);
-}
-.handbook :deep(blockquote) {
-  margin: 20px 0;
-  padding: 14px 20px;
-  background: var(--vp-c-bg-soft);
-  border-left: 3px solid var(--vp-c-brand-1);
-  border-radius: 0 10px 10px 0;
-}
-.handbook :deep(blockquote p) {
-  color: var(--vp-c-text-1);
-  margin: 4px 0;
-  line-height: 1.85;
-}
-.handbook :deep(h3) {
-  margin-top: 28px;
-}
-.handbook :deep(p) {
-  line-height: 1.9;
 }
 .shortcuts {
   display: flex;
@@ -349,5 +317,62 @@ onBeforeUnmount(() => {
 .conversation :deep(th),
 .conversation :deep(td) {
   min-width: 7em;
+}
+.conversation :deep(.progress h3),
+.conversation :deep(.progress h4) {
+  scroll-margin-top: 92px;
+}
+.conversation :deep(.progress nav) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 20px 0;
+}
+.conversation :deep(.progress table) {
+  display: table !important;
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.conversation :deep(.progress :is(th, td)) {
+  min-width: 0;
+  padding: 10px 12px;
+  vertical-align: top;
+  text-align: left;
+  overflow-wrap: anywhere;
+  border: 0;
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+.conversation :deep(.progress :is(th, td):first-child) {
+  width: 18%;
+  font-variant-numeric: tabular-nums;
+}
+.conversation :deep(.progress .steps :is(th, td):last-child) {
+  width: 28%;
+}
+.conversation :deep(.progress .legend :is(th, td):first-child) {
+  width: 32%;
+}
+.conversation :deep(.progress thead th) {
+  background-color: var(--vp-c-bg-soft);
+}
+.conversation :deep(.progress .major) {
+  background-color: var(--vp-c-brand-soft);
+}
+@media (max-width: 600px) {
+  .conversation :deep(.progress :is(th, td)) {
+    font-size: 13px;
+    line-height: 1.6;
+    padding: 9px 4px;
+  }
+  .conversation :deep(.progress .steps :is(th, td):first-child) {
+    width: 5.9em;
+    font-size: 12px;
+  }
+  .conversation :deep(.progress .steps :is(th, td):last-child) {
+    width: 29%;
+  }
 }
 </style>

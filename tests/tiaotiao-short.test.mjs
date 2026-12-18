@@ -47,23 +47,37 @@ test('missing or damaged abridged text never returns a different article', async
     assert.equal(res.status, 503)
     assert.equal(await res.text(), '')
   }
-  assert.equal(keys.length, 2)
-  assert.equal(keys[0], keys[1])
-  assert.match(keys[0], /^tiaotiao-short\/[a-f0-9]{64}$/)
+  // Only a missing edition can try the previously approved short edition.
+  assert.equal(keys.length, 3)
+  assert.equal(keys[0], keys[2])
+  assert.notEqual(keys[0], keys[1])
+  for (const key of keys) assert.match(key, /^tiaotiao-short\/[a-f0-9]{64}$/)
 })
 
-test('all three archive entries are distinct and the new page contains only a login shell', async () => {
+test('only the two journals remain in the archive and the new page contains only a login shell', async () => {
   const { groups } = await collectSiteNavigation()
   const { items } = groups.find((group) => group.id === 'archive')
-  for (const href of [
-    path,
-    '/archiving/2026/12/18/symbiosis-guide',
-    '/archiving/2026/12/15/tiaotiao',
-  ]) {
+  assert.ok(!items.some((item) => item.href.endsWith('/symbiosis-guide')))
+  for (const href of [path, '/archiving/2026/12/15/tiaotiao']) {
     assert.equal(items.filter((item) => item.href === href).length, 1)
   }
   const page = await readFile(new URL('../docs' + path + '.md', import.meta.url), 'utf8')
   assert.match(page, /<TiaotiaoJournal abridged \/>/)
   assert.match(page, /noindex, noarchive/)
   assert.doesNotMatch(page, /class="turn |data:image\/|id="part-\d+"/)
+})
+
+test('the retired article has no public page, reader link or server function', async () => {
+  const readerSource = await readFile(
+    new URL('../docs/.vitepress/theme/components/TiaotiaoJournal.vue', import.meta.url),
+    'utf8',
+  )
+  assert.doesNotMatch(readerSource, /symbiosis-guide|guidePath/)
+  assert.match(readerSource, /:href="abridgedPath"/)
+  for (const file of [
+    'docs/archiving/2026/12/18/symbiosis-guide.md',
+    'netlify/functions/symbiosis-guide.mjs',
+  ]) {
+    await assert.rejects(readFile(new URL('../' + file, import.meta.url)), { code: 'ENOENT' })
+  }
 })
