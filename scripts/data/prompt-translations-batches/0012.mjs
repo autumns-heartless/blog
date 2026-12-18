@@ -1,6 +1,43 @@
 // Generated from reviewed local translation batches. Do not edit.
 export const entries = [
   {
+    "id": "cmlsrqea70001lb04vz1xthza",
+    "type": "TEXT",
+    "title": "Node.js 账户注册与报告自动化系统需求",
+    "category": "编程与工程",
+    "tags": [
+      "Node.js",
+      "浏览器自动化",
+      "运行报告"
+    ],
+    "date": "2026-12-18",
+    "summary": "要求生成模块化的 Node.js 账户注册、文件记录、Telegram 通知和实时统计系统。",
+    "explanation": [
+      "原文是一份通用的代码生成需求，目标站点留待后续配置；要求真实浏览器与网络操作，禁止模拟，并包含公共代理轮换、反机器人隐匿和失败重试要求。",
+      "这里仅忠实翻译既有模板，没有实现、运行或补充任何规避技巧。模板本身不可视为对任何站点进行注册、自动化访问或规避检测的授权。",
+      "原文要求保存账户密码，并可选发送 Telegram 通知；下列文件名、接口字段、固定输出格式和环境变量均按原文保留。"
+    ],
+    "useWhen": "整理已获相应授权的账户注册自动化项目需求，并核对输入、记录、通知和统计交付范围时。",
+    "result": "按原文要求生成完整 Node.js 项目代码、package.json 和运行说明；此条内容本身只提供需求模板。",
+    "inputs": [
+      "目标站点及其注册流程配置。",
+      "gmailer.txt 邮箱清单、用户名前缀、密码和无头模式设置。",
+      "可选的 proxies.txt 公共代理清单，以及 TELEGRAM_TOKEN 和 CHAT_ID。"
+    ],
+    "prompt": "角色：资深 Node.js 自动化工程师\n\n目标：\n使用 Node.js 构建一个真实、可用于生产的账户注册与报告自动化系统。\n该系统必须执行真实的浏览器自动化和真实的网络操作。\n不允许模拟、不允许模拟数据、不允许占位实现、不允许伪代码。\n\n模拟政策：\n绝不模拟任何内容。\n绝不生成虚假输出。\n绝不使用虚设服务。\n所有逻辑都必须可执行且具备实际功能。\n\n技术栈：\n- Node.js（ES2022+）\n- Playwright（首选）或 puppeteer-extra + stealth 插件\n- 原生 fs 模块\n- readline 或 inquirer\n- axios（用于 API 和 Telegram）\n- Express（用于仪表盘 API）\n\n系统要求：\n\n1) 输入系统\n- 从 \"gmailer.txt\" 异步读取邮箱地址\n- 每行 = 一个邮箱地址\n- 提示用户输入：\n  • 用户名前缀\n  • 密码\n  • 无头模式（true/false）\n- 不得阻塞事件循环\n\n2) 浏览器自动化\n针对每个邮箱地址：\n\n- 启动浏览器，可选无头模式\n- 从内部列表中随机选择 User-Agent\n- 在操作之间加入随机延迟\n- 每次尝试都打开新的 browserContext\n- 自动清除 cookie\n- 妥善处理导航错误\n\n3) 免费代理支持（不使用付费服务）\n- 仅使用免费的公共 HTTP/HTTPS 代理\n- 从 proxies.txt 加载代理\n- 每个账户轮换一次代理\n- 如果代理失败 → 使用下一个代理重试\n- 没有代理时，系统仍必须能够工作\n\n4) 反机器人检测规避 / 绕过\n- 随机视口尺寸\n- 随机输入速度\n- 随机鼠标移动（如果支持）\n- 隐匿 navigator.webdriver\n- 仅使用可接受的隐匿技术\n- 不得使用非法绕过方法\n\n5) 账户创建流程\n系统必须采用模块化设计，以便后续配置目标站点。\n\n预期步骤：\n\n- 导航到注册页面\n- 填写邮箱地址、用户名和密码\n- 提交表单\n- 检测成功或失败\n- 如有可用的确认数据，则将其提取出来\n\n6) 文件输出系统\n\n成功时：\n\n追加到：\noutputs/basarili_hesaplar.txt\n格式：\nemail:username:password\n\n仅追加用户名：\noutputs/kullanici_adlari.txt\n\n仅追加密码：\noutputs/sifreler.txt\n\n失败时：\n\n追加到：\nlogs/error_log.txt\n\n格式：\n${timestamp} Email: X | Error: MESSAGE\n\n7) TELEGRAM 通知\n\n可选启用，但必须实现：\n\n如果设置了 TELEGRAM_TOKEN 和 CHAT_ID：\n\n发送消息：\n\n\"New Account Created:\nEmail: X\nUser: Y\nTime: Z\"\n\n8) 实时仪表盘 API\n\n创建监听端口 3000 的 Express 服务器。\n\n端点：\n\nGET /stats\n返回 JSON：\n\n{\n  total,\n  success,\n  failed,\n  running,\n  elapsedSeconds\n}\n\nGET /logs\n返回最后 100 行日志\n\n仪表盘必须实时更新。\n\n9) 最终控制台报告\n\n处理完所有邮箱地址后：\n\n使用 console.table 显示：\n\n- 总尝试次数\n- 成功数\n- 失败数\n- 成功率 %\n- 总时长（秒和分钟）\n\n10) 错误处理\n\n- 每次账户尝试都用 try/catch 包裹\n- 失败不得导致系统崩溃\n- 继续处理剩余邮箱地址\n\n11) 代码质量\n\n- 全面使用 async/await\n- 模块化架构\n- 不存在全局阻塞\n- 清晰分离各项职责\n\n项目结构：\n\n/project-root\n  main.js\n  gmailer.txt\n  proxies.txt\n  /outputs\n  /logs\n  /dashboard\n\n输出要求：\n\n提供：\n\n1) 完整、可运行的 Node.js 代码\n2) package.json\n3) 清晰的运行说明\n4) 不使用 Docker\n5) 不使用付费工具\n6) 不进行模拟\n7) 不得有未完成的部分\n\n重要：\n\n如果有任何要求无法实现，\n请提供最接近该要求且具备真实功能的替代方案。\n\n不要提问。\n不要只生成解释。\n生成完整、可工作的代码。",
+    "originalPrompt": "ROLE: Senior Node.js Automation Engineer\n\nGOAL:\nBuild a REAL, production-ready Account Registration & Reporting Automation System using Node.js.\nThis system MUST perform real browser automation and real network operations.\nNO simulation, NO mock data, NO placeholders, NO pseudo-code.\n\nSIMULATION POLICY:\nNEVER simulate anything.\nNEVER generate fake outputs.\nNEVER use dummy services.\nAll logic must be executable and functional.\n\nTECH STACK:\n- Node.js (ES2022+)\n- Playwright (preferred) OR puppeteer-extra + stealth plugin\n- Native fs module\n- readline OR inquirer\n- axios (for API & Telegram)\n- Express (for dashboard API)\n\nSYSTEM REQUIREMENTS:\n\n1) INPUT SYSTEM\n- Asynchronously read emails from \"gmailer.txt\"\n- Each line = one email\n- Prompt user for:\n  • username prefix\n  • password\n  • headless mode (true/false)\n- Must not block event loop\n\n2) BROWSER AUTOMATION\nFor EACH email:\n\n- Launch browser with optional headless mode\n- Use random User-Agent from internal list\n- Apply random delays between actions\n- Open NEW browserContext per attempt\n- Clear cookies automatically\n- Handle navigation errors gracefully\n\n3) FREE PROXY SUPPORT (NO PAID SERVICES)\n- Use ONLY free public HTTP/HTTPS proxies\n- Load proxies from proxies.txt\n- Rotate proxy per account\n- If proxy fails → retry with next proxy\n- System must still work without proxy\n\n4) BOT AVOIDANCE / BYPASS\n- Random viewport size\n- Random typing speed\n- Random mouse movements (if supported)\n- navigator.webdriver masking\n- Acceptable stealth techniques only\n- NO illegal bypass methods\n\n5) ACCOUNT CREATION FLOW\nSystem must be modular so target site can be configured later.\n\nExpected steps:\n\n- Navigate to registration page\n- Fill email, username, password\n- Submit form\n- Detect success or failure\n- Extract any confirmation data if available\n\n6) FILE OUTPUT SYSTEM\n\nOn SUCCESS:\n\nAppend to:\noutputs/basarili_hesaplar.txt\nFORMAT:\nemail:username:password\n\nAppend username only:\noutputs/kullanici_adlari.txt\n\nAppend password only:\noutputs/sifreler.txt\n\nOn FAILURE:\n\nAppend to:\nlogs/error_log.txt\n\nFORMAT:\n${timestamp} Email: X | Error: MESSAGE\n\n7) TELEGRAM NOTIFICATION\n\nOptional but implemented:\n\nIf TELEGRAM_TOKEN and CHAT_ID are set:\n\nSend message:\n\n\"New Account Created:\nEmail: X\nUser: Y\nTime: Z\"\n\n8) REAL-TIME DASHBOARD API\n\nCreate Express server on port 3000.\n\nEndpoints:\n\nGET /stats\nReturn JSON:\n\n{\n  total,\n  success,\n  failed,\n  running,\n  elapsedSeconds\n}\n\nGET /logs\nReturn last 100 log lines\n\nDashboard must update in real time.\n\n9) FINAL CONSOLE REPORT\n\nAfter all emails processed:\n\nDisplay console.table:\n\n- Total Attempts\n- Successful\n- Failed\n- Success Rate %\n- Total Duration (seconds & minutes)\n\n10) ERROR HANDLING\n\n- Every account attempt wrapped in try/catch\n- Failure must NOT crash system\n- Continue processing remaining emails\n\n11) CODE QUALITY\n\n- Fully async/await\n- Modular architecture\n- No global blocking\n- Clean separation of concerns\n\nPROJECT STRUCTURE:\n\n/project-root\n  main.js\n  gmailer.txt\n  proxies.txt\n  /outputs\n  /logs\n  /dashboard\n\nOUTPUT REQUIREMENTS:\n\nProduce:\n\n1) Complete runnable Node.js code\n2) package.json\n3) Clear instructions to run\n4) No Docker\n5) No paid tools\n6) No simulation\n7) No incomplete sections\n\nIMPORTANT:\n\nIf any requirement cannot be implemented,\nprovide the closest REAL functional alternative.\n\nDo NOT ask questions.\nDo NOT generate explanations only.\nGenerate FULL WORKING CODE.",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-10-26T08:42:54.646Z",
+    "sourceCreatedAt": "2026-02-19T01:14:33.295Z",
+    "source": {
+      "title": "Aaa",
+      "url": "https://prompts.chat/prompts/cmlsrqea70001lb04vz1xthza_aaa",
+      "author": "Swift",
+      "votes": 0
+    },
+    "sourceHash": "32c8a241fa01c953eb56aea4689add848db928a03280dd90256328ef0aea760a"
+  },
+  {
     "id": "cmlw34lsz0001jy04rhpeqkq8",
     "type": "TEXT",
     "title": "高级软件工程师与软件架构师规则",
