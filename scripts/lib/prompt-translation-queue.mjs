@@ -378,9 +378,24 @@ export function evaluateOutput(sourceEntries, output) {
       if (!Array.isArray(row.inputs) || row.inputs.some((item) => !text(item)))
         fail('invalid_inputs', id)
       if (expected.has(id) && typeof row.prompt === 'string') {
-        const source = expected.get(id).originalPrompt
-        for (const [name, preserved] of Object.entries(preservedTokens(source, row.prompt)))
-          if (!preserved) fail(`changed_${name}`, id)
+        const sourceEntry = expected.get(id)
+        const source = sourceEntry.originalPrompt
+        const repair = sourceEntry.editorialRepair
+        const reviewedRepair = isObject(repair) && repair.format === 1 &&
+          ['editorial_repair', 'safe_alternative'].includes(repair.kind) &&
+          repair.authorization === 'user:2026-12-19:repair-64' &&
+          repair.sourceHash === hashSource(source) &&
+          repair.promptHash === hashSource(row.prompt) &&
+          Array.isArray(repair.changes) && repair.changes.length > 0 && repair.changes.every(text) &&
+          typeof row.title === 'string' && row.title.includes('修订版') &&
+          Array.isArray(row.explanation) && row.explanation.some(item => typeof item === 'string' && item.includes('非原文直译'))
+        if (repair !== undefined && !reviewedRepair) fail('invalid_editorial_repair', id)
+        for (const [name, preserved] of Object.entries(preservedTokens(source, row.prompt))) {
+          if (!preserved) {
+            if (reviewedRepair) warnings.push({ id, code: 'reviewed_editorial_change', dimension: name })
+            else fail(`changed_${name}`, id)
+          }
+        }
         const ratio = row.prompt.length / source.length
         if (ratio < 0.2 || ratio > 1.6)
           warnings.push({

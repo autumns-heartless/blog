@@ -5,6 +5,7 @@ import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 import matter from 'gray-matter'
+import { articles } from '../docs/articles/catalog.mjs'
 
 const root = new URL('../', import.meta.url)
 const file = (name) => new URL(name, root)
@@ -125,7 +126,11 @@ test('共生计划从第一篇进入，两篇共享侧栏，保留登录限制�
 
 test('文章目录按主题保留旧栏目全部文章入口，原地址能够找到页面', async () => {
   const hub = await readFile(file('docs/articles/index.md'), 'utf8')
-  const paths = [...hub.matchAll(/\]\((\/[^)]+)\)/g)].map((match) => match[1])
+  assert.match(hub, /import ArticleBookshelf from '\.\/ArticleBookshelf\.vue'/)
+  assert.match(hub, /<ArticleBookshelf\s*\/>/)
+  const bookshelf = await readFile(file('docs/articles/ArticleBookshelf.vue'), 'utf8')
+  assert.match(bookshelf, /import \{ articles, categories, filterArticles \} from '\.\/catalog\.mjs'/)
+  const paths = articles.map((article) => article.url)
   assert.equal(paths.length, 35)
   assert.equal(new Set(paths).size, paths.length)
   assert.ok(paths.includes('/optimization/'))
