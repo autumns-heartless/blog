@@ -9,6 +9,8 @@
     "build": "node scripts/site-navigation-catalog.mjs && vitepress build docs",
     "preview": "vitepress preview docs --port 8730",
     "test:steam": "node --test tests/steam-mostplayed.test.mjs",
+    "test:ai-resources": "node --test tests/ai-resources.test.mjs tests/ai-resources-ui.test.mjs tests/ai-resources-top100.test.mjs tests/ai-skills-discovery.test.mjs tests/ai-skill-directory.test.mjs tests/ai-resource-directory.test.mjs tests/ai-resource-portal-ui.test.mjs tests/linkly-directory.test.mjs",
+    "collect:ai-resources": "node scripts/collect-ai-resources.mjs",
     "test:loading": "node --test tests/private-loading.test.mjs",
     "test:performance": "node --test tests/performance.test.mjs",
     "test:journal": "node --test tests/optimization-journal.test.mjs tests/optimization-journal-ui.test.mjs",

@@ -3,6 +3,7 @@ import { defineConfig } from 'vitepress'
 import type { ThemeConfig } from './theme/types'
 import { head, nav, sidebar } from './configs'
 import { steamApiPlugin } from './plugins/steam-api'
+import { aiResourcesPlugin } from './plugins/ai-resources'
 import { tagQueryPlugin } from './plugins/tag-query'
 import { recentPlansPlugin } from './plugins/recent-plans'
 import { inspirationOceanPlugin } from './plugins/inspiration-ocean'
@@ -43,6 +44,8 @@ export default defineConfig<ThemeConfig>({
 
   lastUpdated: true,
   cleanUrls: true,
+  // Keep full-site rendering within the local build machine's memory budget.
+  buildConcurrency: 4,
 
   // 启用深色模式
   appearance: 'dark',
@@ -146,6 +149,7 @@ export default defineConfig<ThemeConfig>({
       siteNavigationPlugin(),
       optimizationJournalPlugin(),
       steamApiPlugin(),
+      aiResourcesPlugin(),
       MarkdownPreview(),
       // codeInspectorPlugin({ bundler: 'vite' }),
       pagefindPlugin({
