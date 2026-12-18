@@ -109,7 +109,12 @@ test('SSR 无需浏览器 API，输出用途、可展开原文和目录入口', 
   vm.runInNewContext(code, {
     module,
     exports: module.exports,
-    require: (id) => (id === './prompts.mjs' ? { prompts, filterPrompts } : require(id)),
+    require: (id) =>
+      id === './prompts.mjs'
+        ? { prompts, filterPrompts }
+        : id === 'vitepress'
+        ? { withBase: (path) => path }
+        : require(id),
     setTimeout,
     clearTimeout,
   })
@@ -145,7 +150,12 @@ test('真实组件交互：展开原文、复制全文、失败提示、搜索�
     vm.runInNewContext(code, {
       module,
       exports: module.exports,
-      require: (id) => (id === 'vue' ? vue : { prompts, filterPrompts }),
+      require: (id) =>
+        id === 'vue'
+          ? vue
+          : id === 'vitepress'
+          ? { withBase: (path) => path }
+          : { prompts, filterPrompts },
       navigator: dom.window.navigator,
       setTimeout,
       clearTimeout,

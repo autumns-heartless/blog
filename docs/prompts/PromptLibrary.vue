@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref } from 'vue'
+import { withBase } from 'vitepress'
 import { prompts, filterPrompts } from './prompts.mjs'
 
 const props = defineProps({
@@ -45,6 +46,16 @@ onUnmounted(() => {
 
 <template>
   <div class="prompt-library">
+    <nav class="prompt-libraries" aria-label="提示词内容分区">
+      <a :href="withBase('/prompts/')" aria-current="page">
+        我的精选
+        <span>收藏与原创</span>
+      </a>
+      <a :href="withBase('/prompts/explore/')">
+        提示词广场
+        <span>社区中文整理</span>
+      </a>
+    </nav>
     <header class="prompt-hero">
       <div class="prompt-intro">
         <p class="prompt-section-label">
@@ -236,6 +247,33 @@ onUnmounted(() => {
   margin: 0 auto;
   padding: 66px 32px 40px;
   color: var(--vp-c-text-1);
+}
+.prompt-libraries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 36px;
+}
+.prompt-libraries a {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 136px;
+  padding: 14px 18px;
+  border: 1px solid var(--prompt-line);
+  border-radius: 8px;
+  color: var(--vp-c-text-1);
+  font-size: 15px;
+  font-weight: 600;
+}
+.prompt-libraries a[aria-current='page'] {
+  color: var(--prompt-blue);
+  background: var(--prompt-soft);
+}
+.prompt-libraries span {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--vp-c-text-2);
 }
 :global(.dark .prompt-library) {
   --prompt-blue: #9abaff;
