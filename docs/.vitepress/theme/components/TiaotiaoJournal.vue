@@ -5,11 +5,13 @@ import { initAuth0, login } from '../utils/auth/auth'
 const state = ref<'loading' | 'login' | 'reading' | 'error'>('loading')
 const body = ref('')
 const chapters = ref<string[]>([])
-const { guide } = defineProps<{ guide?: boolean }>()
+const { guide, abridged } = defineProps<{ guide?: boolean; abridged?: boolean }>()
 const transcriptPath = '/archiving/2026/12/15/tiaotiao'
 const guidePath = '/archiving/2026/12/18/symbiosis-guide'
-const productionUrl = 'https://qtmyx.netlify.app' + (guide ? guidePath : transcriptPath)
-const endpoint = guide ? '/.netlify/functions/symbiosis-guide' : '/.netlify/functions/tiaotiao'
+const abridgedPath = '/archiving/2026/12/18/tiaotiao-short'
+const path = abridged ? abridgedPath : guide ? guidePath : transcriptPath
+const productionUrl = 'https://qtmyx.netlify.app' + path
+const endpoint = '/.netlify/functions/' + path.split('/').pop()
 const staticMirror = ref(false)
 let attempt = 0
 
@@ -106,17 +108,33 @@ onBeforeUnmount(() => {
   <article class="journal" data-pagefind-ignore>
     <div class="date">
       {{
-        guide ? '2026 年 12 月 18 日　/　共生计划' : '2026 年 12 月 15–18 日　/　对话手记 · 第一版'
+        abridged
+          ? '2026 年 12 月 15–18 日'
+          : guide
+          ? '2026 年 12 月 18 日　/　共生计划'
+          : '2026 年 12 月 15–18 日　/　对话手记 · 第一版'
       }}
     </div>
     <h1 id="journal-top">
-      {{ guide ? '共生计划 · 我想和 AI 一起成长' : '共生计划 · 跳跳的诞生' }}
+      {{
+        abridged
+          ? '共生计划 · 对话手记（精简版）'
+          : guide
+          ? '共生计划 · 我想和 AI 一起成长'
+          : '共生计划 · 跳跳的诞生'
+      }}
     </h1>
     <div v-if="staticMirror" class="gate">
       <a :href="productionUrl">前往博客主站登录阅读 →</a>
     </div>
     <template v-else-if="state === 'reading'">
-      <template v-if="!guide && chapters.length > 9">
+      <template v-if="abridged">
+        <div class="shortcuts">
+          <a :href="'#part-' + chapters.length">直接看计划进度 ↓</a>
+          <a :href="transcriptPath">读完整手记 →</a>
+        </div>
+      </template>
+      <template v-else-if="!guide && chapters.length > 9">
         <p class="intro">
           对话按北京时间排列。过程记录可以展开，截图和文字已遮去部分身份及项目细节。
           早期设想和后来的修正都保留在原处。
@@ -139,7 +157,7 @@ onBeforeUnmount(() => {
           <a :href="guidePath">我想和 AI 一起成长 →</a>
         </div>
       </template>
-      <details class="directory" :open="!guide && chapters.length <= 9">
+      <details class="directory" :open="!guide && !abridged && chapters.length <= 9">
         <summary>全部目录 · {{ chapters.length }} 章</summary>
         <nav aria-label="对话目录">
           <a v-for="(chapter, index) in chapters" :key="chapter" :href="'#part-' + (index + 1)">
