@@ -236,6 +236,19 @@ test('natural-language placeholder defaults preserve apostrophes and separate bo
   }
 })
 
+test('Chinese punctuation delimits URLs without relaxing URL equality', () => {
+  const source = sourceEntry('a', { originalPrompt: 'See https://example.com/guide.' })
+  for (const prompt of [
+    '参阅（https://example.com/guide）',
+    '参阅【https://example.com/guide】',
+    '参阅“https://example.com/guide”',
+  ]) {
+    assert.equal(evaluateOutput([source], [translated('a', { prompt })]).ok, true)
+    const result = evaluateOutput([source], [translated('a', { prompt: prompt.replace('/guide', '/other') })])
+    assert.ok(result.errors.some(error => error.code === 'changed_urls'))
+  }
+})
+
 test('extreme length is a review warning, never a shortening failure', () => {
   const source = sourceEntry('a', { originalPrompt: 'Explain this subject. '.repeat(100) })
   const result = evaluateOutput([source], [translated('a', { prompt: '请解释主题。' })])
