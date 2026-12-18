@@ -1,5 +1,5 @@
 ---
-title: 共生计划 · 对话手记（精简版）
+title: 共生计划 · 完整建设进度表
 date: '2026/12/18'
 tags:
   - 随笔
@@ -21,4 +21,4 @@ head:
 import TiaotiaoJournal from '../../../../.vitepress/theme/components/TiaotiaoJournal.vue'
 </script>
 
-<TiaotiaoJournal abridged />
+<TiaotiaoJournal progress />

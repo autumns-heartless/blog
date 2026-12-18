@@ -5,10 +5,10 @@ import { initAuth0, login } from '../utils/auth/auth'
 const state = ref<'loading' | 'login' | 'reading' | 'error'>('loading')
 const body = ref('')
 const chapters = ref<string[]>([])
-const { abridged } = defineProps<{ abridged?: boolean }>()
+const { progress } = defineProps<{ progress?: boolean }>()
 const transcriptPath = '/archiving/2026/12/15/tiaotiao'
-const abridgedPath = '/archiving/2026/12/18/tiaotiao-short'
-const path = abridged ? abridgedPath : transcriptPath
+const progressPath = '/archiving/2026/12/18/tiaotiao-short'
+const path = progress ? progressPath : transcriptPath
 const productionUrl = 'https://qtmyx.netlify.app' + path
 const endpoint = '/.netlify/functions/' + path.split('/').pop()
 const staticMirror = ref(false)
@@ -45,12 +45,15 @@ async function load() {
     if (!response.ok) throw new Error()
     const html = await response.text()
     if (current !== attempt) return
-    if (!html.startsWith('<h2 id="part-1">')) throw new Error()
-    // Derive the directory only after login, including when reading the previous edition.
-    chapters.value = Array.from(
-      html.matchAll(/<h2 id="part-\d+">\d+　([^<]+)<\/h2>/g),
-      ([, title]) => title,
-    )
+    if (progress) {
+      if (!html.startsWith('<div class="progress">')) throw new Error()
+    } else {
+      if (!html.startsWith('<h2 id="part-1">')) throw new Error()
+      chapters.value = Array.from(
+        html.matchAll(/<h2 id="part-\d+">\d+　([^<]+)<\/h2>/g),
+        ([, title]) => title,
+      )
+    }
     body.value = html
     state.value = 'reading'
     await nextTick()
@@ -105,23 +108,15 @@ onBeforeUnmount(() => {
 
 <template>
   <article class="journal" data-pagefind-ignore>
-    <div class="date">
-      {{ abridged ? '2026 年 12 月 15–18 日' : '2026 年 12 月 15–18 日　/　对话手记 · 第一版' }}
-    </div>
-    <h1 id="journal-top">
-      {{ abridged ? '共生计划 · 对话手记（精简版）' : '共生计划 · 跳跳的诞生' }}
+    <div v-if="!progress" class="date">2026 年 12 月 15–18 日　/　对话手记 · 第一版</div>
+    <h1 :id="progress ? 'part-9' : 'journal-top'">
+      {{ progress ? '共生计划 · 完整建设进度表' : '共生计划 · 跳跳的诞生' }}
     </h1>
     <div v-if="staticMirror" class="gate">
       <a :href="productionUrl">前往博客主站登录阅读 →</a>
     </div>
     <template v-else-if="state === 'reading'">
-      <template v-if="abridged">
-        <div class="shortcuts">
-          <a :href="'#part-' + chapters.length">直接看计划进度 ↓</a>
-          <a :href="transcriptPath">读完整手记 →</a>
-        </div>
-      </template>
-      <template v-else-if="chapters.length > 9">
+      <template v-if="!progress && chapters.length > 9">
         <p class="intro">
           对话按北京时间排列。过程记录可以展开，截图和文字已遮去部分身份及项目细节。
           早期设想和后来的修正都保留在原处。
@@ -141,10 +136,10 @@ onBeforeUnmount(() => {
             第一版附记
           </a>
           <a v-if="chapters.length > 44" href="#part-45">从续篇读起 →</a>
-          <a :href="abridgedPath">读精简版与计划进度 →</a>
+          <a :href="progressPath">查看完整建设进度表 →</a>
         </div>
       </template>
-      <details class="directory" :open="!abridged && chapters.length <= 9">
+      <details v-if="!progress" class="directory" :open="chapters.length <= 9">
         <summary>全部目录 · {{ chapters.length }} 章</summary>
         <nav aria-label="对话目录">
           <a v-for="(chapter, index) in chapters" :key="chapter" :href="'#part-' + (index + 1)">
@@ -153,13 +148,13 @@ onBeforeUnmount(() => {
           </a>
         </nav>
       </details>
-      <!-- The server checks the exact digest of the offline-rendered transcript. -->
+      <!-- The server checks the exact digest of the offline-rendered document. -->
       <div class="conversation" v-html="body"></div>
-      <a href="#journal-top">回到目录 ↑</a>
+      <a v-if="!progress" href="#journal-top">回到目录 ↑</a>
     </template>
     <div v-else class="gate" role="status">
       <template v-if="state === 'login'">
-        <p>这篇对话手记仅对已登录的读者开放。</p>
+        <p>{{ progress ? '这份进度表' : '这篇对话手记' }}仅对已登录的读者开放。</p>
         <button type="button" @click="signIn">登录后阅读</button>
       </template>
       <template v-else-if="state === 'error'">
@@ -287,7 +282,7 @@ onBeforeUnmount(() => {
   font-size: 14px;
   color: var(--vp-c-text-2);
 }
-#journal-top,
+.journal > h1,
 .conversation :deep(h2) {
   scroll-margin-top: 92px;
 }

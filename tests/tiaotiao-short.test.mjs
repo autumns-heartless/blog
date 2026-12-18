@@ -9,7 +9,7 @@ const endpoint = 'https://example.org/.netlify/functions/tiaotiao-short'
 const signedIn = () => Response.json({ sub: 'reader' })
 const reader = () => new Request(endpoint, { headers: { Authorization: 'Bearer fixture' } })
 
-test('the abridged journal rejects anonymous, invalid and unapproved requests before storage', async () => {
+test('the progress page rejects anonymous, invalid and unapproved requests before storage', async () => {
   let opened = false
   for (const [req, auth, status] of [
     [new Request(endpoint), signedIn, 401],
@@ -31,7 +31,7 @@ test('the abridged journal rejects anonymous, invalid and unapproved requests be
   assert.equal(opened, false)
 })
 
-test('missing or damaged abridged text never returns a different article', async () => {
+test('missing or damaged progress data never falls back to the old conversations', async () => {
   const keys = []
   for (const value of [null, 'corrupt']) {
     const res = await journal(
@@ -47,14 +47,12 @@ test('missing or damaged abridged text never returns a different article', async
     assert.equal(res.status, 503)
     assert.equal(await res.text(), '')
   }
-  // Only a missing edition can try the previously approved short edition.
-  assert.equal(keys.length, 3)
-  assert.equal(keys[0], keys[2])
-  assert.notEqual(keys[0], keys[1])
+  assert.equal(keys.length, 2)
+  assert.equal(keys[0], keys[1])
   for (const key of keys) assert.match(key, /^tiaotiao-short\/[a-f0-9]{64}$/)
 })
 
-test('only the two journals remain in the archive and the new page contains only a login shell', async () => {
+test('only the journal and progress page remain in the archive and the new page contains only a login shell', async () => {
   const { groups } = await collectSiteNavigation()
   const { items } = groups.find((group) => group.id === 'archive')
   assert.ok(!items.some((item) => item.href.endsWith('/symbiosis-guide')))
@@ -62,7 +60,8 @@ test('only the two journals remain in the archive and the new page contains only
     assert.equal(items.filter((item) => item.href === href).length, 1)
   }
   const page = await readFile(new URL('../docs' + path + '.md', import.meta.url), 'utf8')
-  assert.match(page, /<TiaotiaoJournal abridged \/>/)
+  assert.match(page, /^title: 共生计划 · 完整建设进度表$/m)
+  assert.match(page, /<TiaotiaoJournal progress \/>/)
   assert.match(page, /noindex, noarchive/)
   assert.doesNotMatch(page, /class="turn |data:image\/|id="part-\d+"/)
 })
@@ -73,7 +72,9 @@ test('the retired article has no public page, reader link or server function', a
     'utf8',
   )
   assert.doesNotMatch(readerSource, /symbiosis-guide|guidePath/)
-  assert.match(readerSource, /:href="abridgedPath"/)
+  assert.match(readerSource, /:href="progressPath"/)
+  assert.doesNotMatch(readerSource, /对话手记（精简版）|读完整手记|直接看计划进度/)
+  assert.match(readerSource, /<details v-if="!progress" class="directory"/)
   for (const file of [
     'docs/archiving/2026/12/18/symbiosis-guide.md',
     'netlify/functions/symbiosis-guide.mjs',
