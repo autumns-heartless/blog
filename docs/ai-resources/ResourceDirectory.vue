@@ -3,16 +3,24 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 const props = defineProps<{ source: string }>()
 const label = computed(() =>
-  props.source === 'linkly' ? 'Linkly AI' : props.source === 'skillsmp' ? 'SkillsMP' : 'SkillHub',
+  props.source === 'agentskillshub'
+    ? 'AgentSkillsHub'
+    : props.source === 'linkly'
+    ? 'Linkly AI'
+    : props.source === 'skillsmp'
+    ? 'SkillsMP'
+    : 'SkillHub',
 )
 const site = computed(() =>
-  props.source === 'linkly'
+  props.source === 'agentskillshub'
+    ? 'https://agentskillshub.top/?tab=explore'
+    : props.source === 'linkly'
     ? 'https://linkly.ai/zh/skills'
     : props.source === 'skillsmp'
     ? 'https://skillsmp.com/zh/categories'
     : 'https://skillhub.cn/skills?category=dev-programming&sortBy=stars',
 )
-const category = ref(props.source === 'linkly' ? '全部' : '前端开发')
+const category = ref(['linkly', 'agentskillshub'].includes(props.source) ? '全部' : '前端开发')
 const categories = [
   '全部',
   '前端开发',
@@ -118,7 +126,9 @@ onBeforeUnmount(() => {
     </header>
     <p class="directory-explainer">
       {{
-        source === 'linkly'
+        source === 'agentskillshub'
+          ? '原站按仓库收录 Skill、MCP 与工具。这里展示公开索引，中文用途由本站整理；仓库条目需核实独立 SKILL.md 后才进入本站 Skill 榜。'
+          : source === 'linkly'
           ? 'Linkly 综合榜 Top 100，按 WIS 综合评分排序；它不是 GitHub Star。保留原站名次，主题筛选使用原站大类。'
           : source === 'skillsmp'
           ? '按主题搜索 Skill，显示所属仓库 Star；搜索主题不等于本站的职业分类。'
@@ -133,13 +143,13 @@ onBeforeUnmount(() => {
         </select>
       </label>
       <label class="query-field">
-        搜索 Skill
+        {{ source === 'agentskillshub' ? '搜索工具仓库' : '搜索 Skill' }}
         <input v-model="query" maxlength="80" type="search" placeholder="输入名称或用途" />
       </label>
       <button type="submit" :disabled="busy">{{ busy ? '正在读取' : '搜索' }}</button>
     </form>
     <div class="directory-reading-bar">
-      <span>保留来源排序与评分</span>
+      <span>{{ source === 'agentskillshub' ? '按来源仓库 Star 排序' : '保留来源排序与评分' }}</span>
       <div class="directory-view-toggle" role="group" aria-label="目录显示方式">
         <button type="button" :aria-pressed="layout === 'list'" @click="layout = 'list'">
           列表
@@ -174,8 +184,11 @@ onBeforeUnmount(() => {
         </time>
       </div>
       <p v-if="result.notice" class="source-notice" role="status">{{ result.notice }}</p>
+      <p v-if="source === 'agentskillshub' && result.sourceUpdatedAt" class="source-notice">
+        原站索引更新于 {{ date.format(new Date(result.sourceUpdatedAt)) }}
+      </p>
       <div v-if="!result.items.length" class="directory-state">
-        <h2>没有找到相关 Skill</h2>
+        <h2>{{ source === 'agentskillshub' ? '没有找到相关工具仓库' : '没有找到相关 Skill' }}</h2>
         <p>试试其他主题或关键词，也可以直接打开原站。</p>
       </div>
       <div v-else class="directory-grid" :class="`directory-${layout}`">
@@ -234,6 +247,24 @@ onBeforeUnmount(() => {
           Linkly AI / best-skills
         </a>
         · CC BY 4.0。用途说明可能经过中文归纳，筛选与分页由本站提供。
+      </p>
+      <p v-if="source === 'agentskillshub'" class="source-notice">
+        来源：
+        <a :href="site" target="_blank" rel="noopener noreferrer">AgentSkillsHub / Jason Zhu</a>
+        。 仅使用
+        <a href="https://agentskillshub.top/openapi.json" target="_blank" rel="noopener noreferrer">
+          公开 API 文档
+        </a>
+        标注为
+        <a
+          href="https://creativecommons.org/licenses/by/4.0/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          CC BY 4.0
+        </a>
+        的静态元数据；中文归纳、筛选与分页由本站提供。
+        <a href="/ai-resources/data-sources">使用范围与许可说明</a>
       </p>
     </template>
   </section>
