@@ -5,7 +5,11 @@ import { initAuth0, login } from '../utils/auth/auth'
 const state = ref<'loading' | 'login' | 'reading' | 'error'>('loading')
 const body = ref('')
 const chapters = ref<string[]>([])
-const productionUrl = 'https://qtmyx.netlify.app/archiving/2026/12/15/tiaotiao'
+const { guide } = defineProps<{ guide?: boolean }>()
+const transcriptPath = '/archiving/2026/12/15/tiaotiao'
+const guidePath = '/archiving/2026/12/18/symbiosis-guide'
+const productionUrl = 'https://qtmyx.netlify.app' + (guide ? guidePath : transcriptPath)
+const endpoint = guide ? '/.netlify/functions/symbiosis-guide' : '/.netlify/functions/tiaotiao'
 const staticMirror = ref(false)
 let attempt = 0
 
@@ -27,7 +31,7 @@ async function load() {
     }
     const token = await auth.getTokenSilently()
     if (current !== attempt) return
-    const response = await fetch('/.netlify/functions/tiaotiao', {
+    const response = await fetch(endpoint, {
       headers: { Authorization: 'Bearer ' + token },
       cache: 'no-store',
       redirect: 'error',
@@ -100,13 +104,28 @@ onBeforeUnmount(() => {
 
 <template>
   <article class="journal" data-pagefind-ignore>
-    <div class="date">2026 年 12 月 15–18 日　/　对话手记 · 第一版</div>
-    <h1 id="journal-top">共生计划 · 跳跳的诞生</h1>
+    <div class="date">
+      {{
+        guide
+          ? '2026 年 12 月 18 日　/　实践指南 · 第一版'
+          : '2026 年 12 月 15–18 日　/　对话手记 · 第一版'
+      }}
+    </div>
+    <h1 id="journal-top">
+      {{ guide ? '共生计划使用手册：让下一次对话接得上' : '共生计划 · 跳跳的诞生' }}
+    </h1>
     <div v-if="staticMirror" class="gate">
       <a :href="productionUrl">前往博客主站登录阅读 →</a>
     </div>
     <template v-else-if="state === 'reading'">
-      <template v-if="chapters.length > 9">
+      <p v-if="guide" class="intro">
+        想直接动手，可以从
+        <a href="#part-3">第一次试用</a>
+        开始。想知道这些约定从何而来，可以读
+        <a :href="transcriptPath">《跳跳的诞生》</a>
+        。
+      </p>
+      <template v-else-if="chapters.length > 9">
         <p class="intro">
           对话按北京时间排列。过程记录可以展开，截图和文字已遮去部分身份及项目细节。
           早期设想和后来的修正都保留在原处。
@@ -126,6 +145,7 @@ onBeforeUnmount(() => {
             第一版附记
           </a>
           <a v-if="chapters.length > 44" href="#part-45">从续篇读起 →</a>
+          <a :href="guidePath">共生计划使用手册 →</a>
         </div>
       </template>
       <details class="directory" :open="chapters.length <= 9">
@@ -138,16 +158,16 @@ onBeforeUnmount(() => {
         </nav>
       </details>
       <!-- The server checks the exact digest of the offline-rendered transcript. -->
-      <div class="conversation" v-html="body"></div>
+      <div class="conversation" :class="{ handbook: guide }" v-html="body"></div>
       <a href="#journal-top">回到目录 ↑</a>
     </template>
     <div v-else class="gate" role="status">
       <template v-if="state === 'login'">
-        <p>这篇对话手记仅对已登录的读者开放。</p>
+        <p>这篇{{ guide ? '使用手册' : '对话手记' }}仅对已登录的读者开放。</p>
         <button type="button" @click="signIn">登录后阅读</button>
       </template>
       <template v-else-if="state === 'error'">
-        <p>暂时无法读取手记，请稍后再试。</p>
+        <p>暂时无法读取文章，请稍后再试。</p>
         <button type="button" @click="load">重新加载</button>
         <button type="button" @click="signIn">重新登录</button>
       </template>
@@ -191,6 +211,24 @@ onBeforeUnmount(() => {
 }
 .intro {
   color: var(--vp-c-text-2);
+}
+.handbook :deep(blockquote) {
+  margin: 20px 0;
+  padding: 14px 20px;
+  background: var(--vp-c-bg-soft);
+  border-left: 3px solid var(--vp-c-brand-1);
+  border-radius: 0 10px 10px 0;
+}
+.handbook :deep(blockquote p) {
+  color: var(--vp-c-text-1);
+  margin: 4px 0;
+  line-height: 1.85;
+}
+.handbook :deep(h3) {
+  margin-top: 28px;
+}
+.handbook :deep(p) {
+  line-height: 1.9;
 }
 .shortcuts {
   display: flex;
