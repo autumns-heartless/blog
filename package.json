@@ -24,7 +24,8 @@
     "prepare": "husky install",
     "format": "prettier --write .",
     "deploy": "gh-pages -d dist -m deploy",
-    "deploy:build": "npm run build && npm run deploy"
+    "deploy:build": "npm run build && npm run deploy",
+    "test:articles": "node --test tests/article-bookshelf.test.mjs"
   },
   "repository": {
     "type": "git",
