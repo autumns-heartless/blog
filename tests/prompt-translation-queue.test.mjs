@@ -218,6 +218,24 @@ test('variable and URL counts and unique numeric tokens must survive', () => {
   )
 })
 
+test('natural-language placeholder defaults preserve apostrophes and separate boundaries', () => {
+  const worries = "${worries:our daughter's nap time}"
+  const special = "${special:children's fever medicine}"
+  const source = sourceEntry('a', {
+    originalPrompt: `Worries: ${worries}\nSpecial needs: ${special}`,
+  })
+  const prompt = `担心的事项：${worries}\n特殊需求：${special}`
+  assert.equal(evaluateOutput([source], [translated('a', { prompt })]).ok, true)
+  for (const changed of [
+    prompt.replace("daughter's", "son's"),
+    prompt.replace(special, ''),
+    `${prompt} ${special}`,
+  ]) {
+    const result = evaluateOutput([source], [translated('a', { prompt: changed })])
+    assert.ok(result.errors.some((error) => error.code === 'changed_variables'))
+  }
+})
+
 test('extreme length is a review warning, never a shortening failure', () => {
   const source = sourceEntry('a', { originalPrompt: 'Explain this subject. '.repeat(100) })
   const result = evaluateOutput([source], [translated('a', { prompt: '请解释主题。' })])

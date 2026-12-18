@@ -263,6 +263,7 @@ function variableTokens(value) {
         index = end + 1
       }
     } else if (value.startsWith('${', index)) {
+      const proseDefault = /^\$\{[\p{L}_][\p{L}\p{N}_-]*:/u.test(value.slice(index))
       let depth = 1,
         quote = '',
         end = index + 2
@@ -271,6 +272,13 @@ function variableTokens(value) {
         if (quote) {
           if (character === '\\') end++
           else if (character === quote) quote = ''
+        } else if (
+          character === "'" &&
+          proseDefault &&
+          /[\p{L}\p{N}]/u.test(value[end - 1])
+        ) {
+          // A possessive or contraction in a named prose default is not a JS string opener.
+          continue
         } else if (character === '"' || character === "'" || character === '`') quote = character
         else if (character === '{') depth++
         else if (character === '}' && --depth === 0) break
