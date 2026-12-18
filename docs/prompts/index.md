@@ -11,7 +11,10 @@ editLink: false
 ---
 
 <script setup>
+import SiteAccessGate from '../.vitepress/theme/components/SiteAccessGate.vue'
 import PromptLibrary from './PromptLibrary.vue'
 </script>
 
-<PromptLibrary />
+<SiteAccessGate permission="prompts:read">
+  <PromptLibrary />
+</SiteAccessGate>

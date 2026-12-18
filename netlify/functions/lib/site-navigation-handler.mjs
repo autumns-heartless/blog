@@ -1,9 +1,13 @@
+import { getRequestAccess } from '../../lib/site-auth.mjs'
+import { filterNavigation } from '../../lib/site-route-permissions.mjs'
+
 const headers = {
   'Content-Type': 'application/json; charset=utf-8',
   'Cache-Control': 'private, no-store',
   'Netlify-CDN-Cache-Control': 'no-store',
   'X-Content-Type-Options': 'nosniff',
-  Vary: 'Authorization',
+  Vary: 'Cookie, Authorization',
+  'CDN-Cache-Control': 'no-store',
 }
 const reply = (status, body) => new Response(JSON.stringify(body), { status, headers })
 export function validCatalog(value) {
@@ -23,26 +27,33 @@ export function validCatalog(value) {
     )
   )
 }
-export function createSiteNavigationHandler({ domain, loadCatalog, userInfo = fetch }) {
+export function createSiteNavigationHandler({
+  domain,
+  loadCatalog,
+  userInfo = fetch,
+  getAccess = getRequestAccess,
+  validate = validCatalog,
+}) {
   return async (request) => {
     if (request.method !== 'GET') return reply(405, { error: 'method_not_allowed' })
-    const authorization = request.headers.get('Authorization')
-    if (!/^Bearer [^\s]+$/i.test(authorization || ''))
-      return reply(401, { error: 'login_required' })
     try {
-      const response = await userInfo(`https://${domain}/userinfo`, {
-        headers: { Authorization: authorization },
-        redirect: 'error',
-        signal: AbortSignal.timeout(8000),
+      const access = await getAccess(request, {
+        domain,
+        userInfo,
+        resource: 'site-navigation:read',
       })
-      if ([401, 403].includes(response.status)) return reply(401, { error: 'login_required' })
-      if (!response.ok) return reply(503, { error: 'temporarily_unavailable' })
-      const identity = await response.json()
-      if (typeof identity.sub !== 'string' || !identity.sub.trim())
-        return reply(401, { error: 'login_required' })
+      if (access.status !== 200)
+        return reply(access.status, {
+          error:
+            access.status === 403
+              ? 'permission_denied'
+              : access.status === 401
+              ? 'login_required'
+              : 'temporarily_unavailable',
+        })
       const catalog = await loadCatalog()
-      if (!validCatalog(catalog)) return reply(503, { error: 'temporarily_unavailable' })
-      return reply(200, catalog)
+      if (!validate(catalog)) return reply(503, { error: 'temporarily_unavailable' })
+      return reply(200, filterNavigation(catalog, access))
     } catch {
       return reply(503, { error: 'temporarily_unavailable' })
     }

@@ -74,7 +74,7 @@ test('有效登录即可读取近期规划，不限定邮箱', async () => {
     const response = await handler(request())
     assert.equal(response.status, 200)
     assert.deepEqual(await response.json(), { items: ['private fixture'] })
-    assert.equal(response.headers.get('Vary'), 'Authorization')
+    assert.equal(response.headers.get('Vary'), 'Cookie, Authorization')
   }
 })
 
@@ -125,11 +125,16 @@ test('近期规划静态页面不含正文，SSR 不请求登录或内容', asyn
     require: (name) => {
       if (name === 'vue') return vue
       return {
-        initAuth0: async () => {
+        ensureSession: async () => {
           authCalls++
           throw new Error()
         },
-        login: async () => {},
+        openSiteLogin: () => {},
+        canAccess: () => false,
+        siteSession: { status: 'checking', role: 'guest', permissions: [] },
+        authFetch: () => {
+          throw new Error('SSR must not request content')
+        },
       }
     },
   })

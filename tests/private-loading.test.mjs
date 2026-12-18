@@ -85,12 +85,11 @@ async function collectionHarness({ fetch, authenticated = true, tokenError } = {
     unmounted = []
   const events = new Map()
   let foreground = 0
-  const auth = {
-    isAuthenticated: async () => authenticated,
-    getTokenSilently: async () => {
-      if (tokenError) throw tokenError
-      return 'test-only-token'
-    },
+  const session = {
+    status: authenticated ? 'authenticated' : 'guest',
+    role: authenticated ? 'owner' : 'guest',
+    permissions: authenticated ? ['favorites:read'] : [],
+    error: '',
   }
   const globals = {
     ...time,
@@ -120,7 +119,15 @@ async function collectionHarness({ fetch, authenticated = true, tokenError } = {
         onMounted: (fn) => mounted.push(fn),
         onBeforeUnmount: (fn) => unmounted.push(fn),
       },
-      '../utils/auth/auth': { initAuth0: async () => auth, login: async () => {} },
+      './useSiteSession': {
+        siteSession: session,
+        ensureSession: async () => {
+          if (tokenError) throw tokenError
+        },
+        canAccess: (permission) => session.permissions.includes(permission),
+        openSiteLogin() {},
+        authFetch: (...args) => fetch(...args, time),
+      },
       '../utils/pageReady': {
         beginPageLoad() {
           foreground++
@@ -146,6 +153,7 @@ async function collectionHarness({ fetch, authenticated = true, tokenError } = {
     mounted,
     unmounted,
     events,
+    session,
     get foreground() {
       return foreground
     },
@@ -239,8 +247,9 @@ test('真正失效的登录进入 guest；服务异常和损坏的数据保留�
   for (const status of [401, 403, 503]) {
     const h = await collectionHarness({ fetch: () => new Response(null, { status }) })
     await h.page.load()
-    assert.equal(h.page.state.value, status === 503 ? 'error' : 'guest')
+    assert.equal(h.page.state.value, status === 401 ? 'guest' : 'error')
     assert.equal(h.foreground, 0)
+    if (status === 403) assert.match(h.page.errorMessage.value, /没有.*权限/)
   }
   const h = await collectionHarness({ fetch: () => Response.json({ wrong: true }) })
   await h.page.load()
@@ -375,4 +384,37 @@ test('可选功能等待页面及前台数据加载结束，并吞掉可选功�
   await time.tick(1000)
   assert.equal(started, 1)
   assert.equal(warnings.length, 1)
+})
+
+test('统一会话撤销权限立即清正文和下载，旧响应不能恢复内容', async () => {
+  let release
+  let signal
+  const h = await collectionHarness({
+    fetch: (_url, init) => {
+      signal = init.signal
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () =>
+          new Promise((resolve) => {
+            release = resolve
+          }),
+      })
+    },
+  })
+  h.mounted.forEach((fn) => fn())
+  await flush()
+  assert.equal(h.page.state.value, 'loading')
+  h.session.permissions = []
+  h.session.status = 'guest'
+  h.events.get('site-session-changed')()
+  assert.equal(h.page.data.value, undefined)
+  assert.equal(signal.aborted, true)
+  release(payload)
+  await flush()
+  assert.equal(h.page.data.value, undefined)
+  assert.equal(h.page.state.value, 'guest')
+  h.unmounted.forEach((fn) => fn())
+  assert.equal(h.foreground, 0)
+  assert.equal(h.time.size, 0)
 })

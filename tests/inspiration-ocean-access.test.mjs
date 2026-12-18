@@ -54,7 +54,7 @@ async function configuredEndpoint(userInfo, data = fixture) {
 function assertNoCache(response) {
   assert.equal(response.headers.get('Cache-Control'), 'private, no-store')
   assert.equal(response.headers.get('Netlify-CDN-Cache-Control'), 'no-store')
-  assert.equal(response.headers.get('Vary'), 'Authorization')
+  assert.equal(response.headers.get('Vary'), 'Cookie, Authorization')
 }
 
 test('inspiration endpoint denies anonymous, malformed and rejected tokens without loading messages', async () => {

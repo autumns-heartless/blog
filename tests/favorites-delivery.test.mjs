@@ -165,7 +165,7 @@ test('摘要与封面按当前清单引用授权读取，不可读任意存储�
   )
 })
 
-test('缓存限定在已认证身份和不可变目录，身份过期会重新验证且不复用拒绝结果', async () => {
+test('缓存仅复用不可变目录，每次重新检查身份且不复用拒绝结果', async () => {
   const bundle = buildFavoritesDelivery(input())
   let now = 0,
     identities = 0,
@@ -185,16 +185,16 @@ test('缓存限定在已认证身份和不可变目录，身份过期会重新�
   const run = () => favorites(req('favorites'), store, identity, bundle.version, runtime)
   assert.equal((await run()).status, 200)
   assert.equal((await run()).status, 200)
-  assert.equal(identities, 1)
+  assert.equal(identities, 2)
   assert.equal(reads, 1)
   now = 15001
   reject = true
   assert.equal((await run()).status, 401)
-  assert.equal(identities, 2)
+  assert.equal(identities, 3)
   assert.equal(reads, 1)
   reject = false
   assert.equal((await run()).status, 200)
-  assert.equal(identities, 3)
+  assert.equal(identities, 4)
   now = 60001
   assert.equal((await run()).status, 200)
   assert.equal(reads, 2)

@@ -1,3 +1,10 @@
-## 概览
+---
+title: 私密文章
+privateArticle: true
+---
 
-<iframe src="https://relation-graph.com/#/demo/list" class="w-full h-[100vh]"></iframe>
+<script setup>
+import PrivateArticle from '../.vitepress/theme/components/PrivateArticle.vue'
+</script>
+
+<PrivateArticle article="relationgraph/overview.md" />

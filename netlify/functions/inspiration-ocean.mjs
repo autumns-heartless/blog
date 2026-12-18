@@ -5,5 +5,6 @@ import { createRecentPlansHandler } from './lib/recent-plans-handler.mjs'
 // Reuse the same login check and no-store response policy as recent plans.
 export default createRecentPlansHandler({
   domain: authConfig.domain,
+  resource: 'inspiration:read',
   loadPlans: async () => content,
 })

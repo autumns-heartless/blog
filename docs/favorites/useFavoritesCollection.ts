@@ -1,5 +1,11 @@
 import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
-import { initAuth0, login } from '../.vitepress/theme/utils/auth/auth'
+import {
+  authFetch,
+  canAccess,
+  ensureSession,
+  openSiteLogin,
+  siteSession,
+} from '../.vitepress/theme/composables/useSiteSession'
 import { beginPageLoad } from '../.vitepress/theme/utils/pageReady'
 import { clearFavoritesCache, createFavoritesClient, favoritesQuery } from './favorites-client.js'
 import { defaultFilters } from './collection.js'
@@ -33,16 +39,11 @@ export function useFavoritesCollection() {
   let lastQuery = readFavoritesView()
   let activeQuery = ''
   const client = createFavoritesClient({
+    fetchImpl: authFetch,
     getCredentials: async () => {
-      const auth = await initAuth0()
-      if (!(await auth.isAuthenticated())) return null
-      const before = await auth.getUser()
-      const token = await auth.getTokenSilently()
-      const user = await auth.getUser()
-      if (!user?.sub) return null
-      if (before?.sub !== user.sub)
-        throw Object.assign(new Error('账号已经切换，请重试。'), { code: 'account_changed' })
-      return { sub: user.sub, token }
+      await ensureSession()
+      if (!canAccess('favorites:read')) return null
+      return { sub: 'site:' + siteSession.role + ':' + siteSession.revision, cookie: true }
     },
     onStage() {
       if (!data.value) state.value = 'loading'
@@ -72,6 +73,20 @@ export function useFavoritesCollection() {
       if (current === attempt) slow.value = true
     }, 8000)
     try {
+      await ensureSession()
+      if (current !== attempt) return
+      if (!canAccess('favorites:read')) {
+        data.value = undefined
+        state.value =
+          siteSession.status === 'authenticated' || siteSession.status === 'error'
+            ? 'error'
+            : 'guest'
+        errorMessage.value =
+          siteSession.status === 'authenticated'
+            ? '当前身份没有收藏的访问权限。'
+            : siteSession.error
+        return
+      }
       const result = await client.list(query, { signal: controller.signal, bypassCache: force })
       if (current !== attempt || controller.signal.aborted) return
       if (
@@ -132,6 +147,10 @@ export function useFavoritesCollection() {
     data.value = undefined
     clearFavoritesCache()
   }
+  function sessionChanged() {
+    clear()
+    void load(lastQuery, true)
+  }
   function storage(event: StorageEvent) {
     if (!event.key || event.key.startsWith('@@auth0spa')) {
       clear()
@@ -144,7 +163,7 @@ export function useFavoritesCollection() {
   async function signIn() {
     clear()
     try {
-      await login()
+      openSiteLogin()
     } catch {
       state.value = 'error'
       errorMessage.value = '暂时无法连接登录服务，请重试。'
@@ -155,6 +174,7 @@ export function useFavoritesCollection() {
       state.value = 'mirror'
       return
     }
+    window.addEventListener('site-session-changed', sessionChanged)
     window.addEventListener('pagehide', clear)
     window.addEventListener('pageshow', restore)
     window.addEventListener('storage', storage)
@@ -164,6 +184,7 @@ export function useFavoritesCollection() {
     attempt++
     request?.abort()
     client.dispose()
+    window.removeEventListener('site-session-changed', sessionChanged)
     window.removeEventListener('pagehide', clear)
     window.removeEventListener('pageshow', restore)
     window.removeEventListener('storage', storage)

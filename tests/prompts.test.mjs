@@ -4,7 +4,8 @@ import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import vm from 'node:vm'
 import { JSDOM } from 'jsdom'
-import { prompts, filterPrompts } from '../docs/prompts/prompts.mjs'
+import { filterPrompts } from '../docs/prompts/prompts.mjs'
+import { prompts } from '../.private/personal-prompts/content.mjs'
 
 const require = createRequire(import.meta.url)
 const { parse, compileScript, compileStyle } = require('vue/compiler-sfc')
@@ -93,7 +94,7 @@ test('深色主题变量编译到组件本身，移动布局与减少动画规�
   assert.match(style.code, /prefers-reduced-motion/)
 })
 
-test('SSR 无需浏览器 API，输出用途、可展开原文和目录入口', async () => {
+test('SSR 默认不含私密正文，显式注入数据仍可输出原有展示', async () => {
   const vue = await import('vue')
   const { renderToString } = await import('vue/server-renderer')
   const script = compileScript(descriptor, {
@@ -111,14 +112,26 @@ test('SSR 无需浏览器 API，输出用途、可展开原文和目录入口', 
     exports: module.exports,
     require: (id) =>
       id === './prompts.mjs'
-        ? { prompts, filterPrompts }
+        ? { filterPrompts }
+        : id.includes('useSiteSession')
+        ? {
+            siteSession: vue.reactive({ revision: 0 }),
+            canAccess: () => true,
+            ensureSession: async () => {},
+            refreshSession: async () => {},
+            authFetch: async () => {
+              throw Error('fixture must not fetch')
+            },
+          }
         : id === 'vitepress'
         ? { withBase: (path) => path }
         : require(id),
     setTimeout,
     clearTimeout,
   })
-  const html = await renderToString(vue.createSSRApp(module.exports.default))
+  const publicHtml = await renderToString(vue.createSSRApp(module.exports.default))
+  assert.doesNotMatch(publicHtml, /agent-instruction-audit|各运行 3 次|给 AI 的说明书做一次减法/)
+  const html = await renderToString(vue.createSSRApp(module.exports.default, { entries: prompts }))
   assert.match(html, /给 AI 的说明书做一次减法/)
   assert.match(html, /它是用来干什么的/)
   assert.match(html, /id="agent-instruction-audit"/)
@@ -153,6 +166,16 @@ test('真实组件交互：展开原文、复制全文、失败提示、搜索�
       require: (id) =>
         id === 'vue'
           ? vue
+          : id.includes('useSiteSession')
+          ? {
+              siteSession: vue.reactive({ revision: 0 }),
+              canAccess: () => true,
+              ensureSession: async () => {},
+              refreshSession: async () => {},
+              authFetch: async () => {
+                throw Error('fixture must not fetch')
+              },
+            }
           : id === 'vitepress'
           ? { withBase: (path) => path }
           : { prompts, filterPrompts },
@@ -160,7 +183,7 @@ test('真实组件交互：展开原文、复制全文、失败提示、搜索�
       setTimeout,
       clearTimeout,
     })
-    app = vue.createApp(module.exports.default)
+    app = vue.createApp(module.exports.default, { entries: prompts })
     app.mount('#app')
     const flush = async () => {
       await new Promise((resolve) => setImmediate(resolve))
@@ -198,5 +221,71 @@ test('真实组件交互：展开原文、复制全文、失败提示、搜索�
     assert.equal(tag.getAttribute('aria-pressed'), 'false')
   } finally {
     app?.unmount()
+  }
+})
+
+test('受保护精选加载后可阅读，退出清空且旧响应不能回填', async () => {
+  const vue = require('vue')
+  const session = vue.reactive({ revision: 0, allowed: true })
+  const pending = []
+  const script = compileScript(descriptor, { id: 'prompts-session', inlineTemplate: true }).content
+  const { code } = await transformWithEsbuild(script, 'PromptLibrary.ts', {
+    loader: 'ts',
+    format: 'cjs',
+  })
+  const module = { exports: {} }
+  const flush = async () => {
+    await new Promise((resolve) => setImmediate(resolve))
+    await vue.nextTick()
+  }
+  vm.runInNewContext(code, {
+    module,
+    exports: module.exports,
+    require: (id) =>
+      id === 'vue'
+        ? vue
+        : id === 'vitepress'
+        ? { withBase: (path) => path }
+        : id.includes('useSiteSession')
+        ? {
+            siteSession: session,
+            canAccess: () => session.allowed,
+            ensureSession: async () => {},
+            refreshSession: async () => {},
+            authFetch: (url, options) =>
+              new Promise((resolve) => pending.push({ url, options, resolve })),
+          }
+        : { filterPrompts },
+    AbortController,
+    setTimeout,
+    clearTimeout,
+    navigator: dom.window.navigator,
+  })
+  const app = vue.createApp(module.exports.default)
+  try {
+    app.mount('#app')
+    await flush()
+    assert.equal(pending.length, 1)
+    assert.match(pending[0].url, /personal-prompts$/)
+    session.allowed = false
+    session.revision++
+    assert.equal(pending[0].options.signal.aborted, true)
+    pending[0].resolve({ ok: true, status: 200, json: async () => ({ entries: prompts }) })
+    await flush()
+    assert.equal(dom.window.document.querySelector('article'), null)
+    session.allowed = true
+    session.revision++
+    pending[1].resolve({ ok: true, status: 200, json: async () => ({ entries: prompts }) })
+    await flush()
+    assert.match(
+      dom.window.document.querySelector('article').textContent,
+      /给 AI 的说明书做一次减法/,
+    )
+    session.allowed = false
+    session.revision++
+    await flush()
+    assert.equal(dom.window.document.querySelector('article'), null)
+  } finally {
+    app.unmount()
   }
 })

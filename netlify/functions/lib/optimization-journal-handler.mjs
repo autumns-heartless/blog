@@ -1,3 +1,4 @@
+import { authorizeSiteRequest } from '../../lib/site-auth.mjs'
 import { parseJournal } from '../../lib/optimization-journal-schema.mjs'
 
 function reply(status, body) {
@@ -8,28 +9,32 @@ function reply(status, body) {
       'Cache-Control': 'private, no-store',
       'Netlify-CDN-Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
-      Vary: 'Authorization',
+      Vary: 'Cookie, Authorization',
+      'CDN-Cache-Control': 'no-store',
     },
   })
 }
 
-export function createOptimizationJournalHandler({ domain, loadJournal, userInfo = fetch }) {
+export function createOptimizationJournalHandler({
+  domain,
+  loadJournal,
+  userInfo = fetch,
+  resource = 'optimization:read',
+  authorize = authorizeSiteRequest,
+}) {
   return async (request) => {
     if (request.method !== 'GET') return reply(405, { error: 'method_not_allowed' })
-    const authorization = request.headers.get('Authorization')
-    if (!/^Bearer [^\s]+$/i.test(authorization || ''))
-      return reply(401, { error: 'login_required' })
     try {
-      const response = await userInfo(`https://${domain}/userinfo`, {
-        headers: { Authorization: authorization },
-        redirect: 'error',
-        signal: AbortSignal.timeout(8000),
-      })
-      if ([401, 403].includes(response.status)) return reply(401, { error: 'login_required' })
-      if (!response.ok) return reply(503, { error: 'temporarily_unavailable' })
-      const identity = await response.json()
-      if (typeof identity.sub !== 'string' || !identity.sub.trim())
-        return reply(401, { error: 'login_required' })
+      const status = await authorize(request, resource, { domain, userInfo })
+      if (status !== 200)
+        return reply(status, {
+          error:
+            status === 403
+              ? 'permission_denied'
+              : status === 401
+              ? 'login_required'
+              : 'temporarily_unavailable',
+        })
       return reply(200, parseJournal(await loadJournal()))
     } catch {
       return reply(503, { error: 'temporarily_unavailable' })

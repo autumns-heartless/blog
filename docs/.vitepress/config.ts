@@ -10,6 +10,7 @@ import { inspirationOceanPlugin } from './plugins/inspiration-ocean'
 import { siteNavigationPlugin } from './plugins/site-navigation'
 import { optimizationJournalPlugin } from './plugins/optimization-journal'
 import { deferPagefind } from './plugins/defer-pagefind'
+import { siteAuthPlugin } from './plugins/site-auth'
 
 /* RSS */
 import { genFeed, RSSSVG } from './genFeed.js'
@@ -143,6 +144,7 @@ export default defineConfig<ThemeConfig>({
       drop: ['debugger'], // 删除 debugger
     },
     plugins: [
+      siteAuthPlugin(),
       tagQueryPlugin(),
       recentPlansPlugin(),
       inspirationOceanPlugin(),

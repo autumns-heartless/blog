@@ -79,7 +79,7 @@ async function endpoint(userInfo, data = fixture) {
 function noCache(response) {
   assert.equal(response.headers.get('Cache-Control'), 'private, no-store')
   assert.equal(response.headers.get('Netlify-CDN-Cache-Control'), 'no-store')
-  assert.equal(response.headers.get('Vary'), 'Authorization')
+  assert.equal(response.headers.get('Vary'), 'Cookie, Authorization')
 }
 
 test('series endpoint denies anonymous, invalid and rejected identities before reading the series', async () => {

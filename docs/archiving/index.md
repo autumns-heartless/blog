@@ -6,8 +6,11 @@ lastUpdated: false
 sidebar: false
 prev: false
 next: false
+privateArticle: true
 ---
 
-<ClientOnly>
-  <Archive />
-</ClientOnly>
+<script setup>
+import PrivateArticle from '../.vitepress/theme/components/PrivateArticle.vue'
+</script>
+
+<PrivateArticle article="archiving/index.md" />

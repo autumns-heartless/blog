@@ -63,7 +63,7 @@ test('站内目录在匿名、无效身份和非 GET 请求下不读取任何条
     assert.equal(result.status, status)
     assert.match(result.headers.get('cache-control'), /private, no-store/)
     assert.equal(result.headers.get('netlify-cdn-cache-control'), 'no-store')
-    assert.equal(result.headers.get('vary'), 'Authorization')
+    assert.equal(result.headers.get('vary'), 'Cookie, Authorization')
     assert.doesNotMatch(await result.text(), /我的收藏夹|近期规划|\/favorites\//)
   }
   assert.equal(reads, 0)

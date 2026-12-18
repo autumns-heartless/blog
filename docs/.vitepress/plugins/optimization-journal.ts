@@ -27,6 +27,7 @@ export function optimizationJournalPlugin(): Plugin {
           const headers = new Headers()
           if (request.headers.authorization)
             headers.set('Authorization', request.headers.authorization)
+          if (request.headers.cookie) headers.set('Cookie', request.headers.cookie)
           const result = await handler(
             new Request('http://localhost' + (request.url || '/'), {
               method: request.method || 'GET',
