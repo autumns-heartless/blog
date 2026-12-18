@@ -49,9 +49,16 @@ test('导航、侧栏和首页只引用保留内容', async () => {
   const sidebar = await config('sidebar')
   assert.deepEqual(
     nav.map((item) => item.text),
-    ['站内导航', '文章', '灵感海洋', '关于我'],
+    ['站内导航', 'AI 工具榜', '提示词', '文章', '灵感海洋', '关于我'],
   )
-  assert.deepEqual(links(nav), ['/nav/', '/articles/', '/inspiration/', '/me/'])
+  assert.deepEqual(links(nav), [
+    '/nav/',
+    '/ai-resources/',
+    '/prompts/',
+    '/articles/',
+    '/inspiration/',
+    '/me/',
+  ])
   assert.deepEqual(links(sidebar['/workflow/']), ['/articles/', '/workflow/ai-build-optimization'])
   assert.deepEqual(links(sidebar['/efficiency/']).sort(), [
     '/articles/',
@@ -71,7 +78,7 @@ test('导航、侧栏和首页只引用保留内容', async () => {
   assert.equal(data.hero.actions, undefined)
   assert.deepEqual(
     data.features.map((item) => item.link),
-    ['/articles/', '/favorites/', '/install/', '/steam/', '/me/'],
+    ['/prompts/', '/articles/', '/favorites/', '/install/', '/steam/', '/me/'],
   )
   assert.equal(
     data.features.some((item) => ['Workflow', '提效工具', '其他成员'].includes(item.title)),
@@ -92,7 +99,7 @@ test('导航、侧栏和首页只引用保留内容', async () => {
 test('文章目录按主题保留旧栏目全部文章入口，原地址能够找到页面', async () => {
   const hub = await readFile(file('docs/articles/index.md'), 'utf8')
   const paths = [...hub.matchAll(/\]\((\/[^)]+)\)/g)].map((match) => match[1])
-  assert.equal(paths.length, 34)
+  assert.equal(paths.length, 35)
   assert.equal(new Set(paths).size, paths.length)
   assert.ok(paths.includes('/optimization/'))
   for (const pathname of paths) {

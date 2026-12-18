@@ -11,6 +11,7 @@ comment: false
 
 ## AI 与提示词
 
+- [提示词库：看懂用途，一键复制](/prompts/)
 - [AI 构建优化实践指南 V1](/workflow/ai-build-optimization)
 - [MoneyPrinterTurbo 短视频入门](/efficiency/moneyprinterturbo)
 - [OpenSpec 与 Codex 短链接实战](/efficiency/openspec)

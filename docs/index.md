@@ -13,6 +13,11 @@ hero:
     height: 640
     fetchpriority: high
 features:
+  - icon: ✳️
+    title: 提示词
+    details: 看懂用途，一键复制，把好用的 AI 提示词收在这里
+    link: /prompts/
+    linkText: 浏览提示词
   - icon: 📚
     title: 文章
     details: 按主题浏览 AI、前端开发、工程实践与工具使用文章

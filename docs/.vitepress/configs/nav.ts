@@ -3,6 +3,7 @@ import type { DefaultTheme } from 'vitepress'
 export const nav: DefaultTheme.Config['nav'] = [
   { text: '站内导航', link: '/nav/', activeMatch: '^/nav/' },
   { text: 'AI 工具榜', link: '/ai-resources/', activeMatch: '^/ai-resources/' },
+  { text: '提示词', link: '/prompts/', activeMatch: '^/prompts/' },
   {
     text: '文章',
     link: '/articles/',
