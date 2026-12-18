@@ -72,7 +72,11 @@ if (args.has('--seed')) {
 const maxSteps = args.has('--full') ? 100 : 1
 let retries = 0
 for (let step = 0; step < maxSteps; step++) {
-  const result = await syncStep(store, { fetch: sourceFetch, maxPages: 8, maxDurationMs: 20000 })
+  const result = await syncStep(store, {
+    fetch: sourceFetch,
+    maxPages: 8,
+    maxDurationMs: args.has('--full') ? 60000 : 20000,
+  })
   console.log(JSON.stringify(result))
   if (result.status === 'ready') break
   if (result.status === 'error' && result.retryable && args.has('--full') && retries < 3) {

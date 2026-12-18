@@ -362,6 +362,27 @@ test('source request receives a timeout limited by the remaining work budget', a
   assert.equal(await store.get('snapshot'), null)
 })
 
+test('local full sync can advance after slow storage setup without extending the scheduled budget', async () => {
+  async function attempt(maxDurationMs) {
+    const store = new MemoryStore()
+    let clock = 0
+    const originalGet = store.get.bind(store)
+    store.get = async (key) => {
+      if (key === 'translations') clock += 25000
+      return originalGet(key)
+    }
+    const { fetcher } = sourceServer([raw('slow-storage')])
+    return syncStep(store, {
+      fetch: fetcher,
+      now: () => clock,
+      maxPages: 1,
+      maxDurationMs,
+    })
+  }
+  assert.equal((await attempt(18000)).processedPages, 0)
+  assert.equal((await attempt(60000)).processedPages, 1)
+})
+
 test('lease overlap skips work and expired owner cannot commit after its lease is taken', async () => {
   const store = new MemoryStore()
   await store.setJSON('sync-lease', { token: 'other', expiresAt: 100000 })

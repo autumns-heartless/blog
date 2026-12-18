@@ -206,7 +206,9 @@ export async function syncStep(
   let progress
   let processedPages = 0
   const started = now()
-  const budget = Math.min(24000, Math.max(1000, maxDurationMs))
+  // The local CLI can tolerate slow remote storage startup. Scheduled callers
+  // retain their explicit short budget and independent request deadline.
+  const budget = Math.min(LEASE_MS / 2, Math.max(1000, maxDurationMs))
   const remainingMs = () => budget - (now() - started)
   const workLimit = Math.max(1, Math.min(maxPages, 1000))
   const publishedBefore = await store.getWithMetadata('snapshot', { type: 'json' })
