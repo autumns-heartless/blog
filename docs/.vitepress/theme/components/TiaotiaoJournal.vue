@@ -106,26 +106,17 @@ onBeforeUnmount(() => {
   <article class="journal" data-pagefind-ignore>
     <div class="date">
       {{
-        guide
-          ? '2026 年 12 月 18 日　/　实践指南 · 第一版'
-          : '2026 年 12 月 15–18 日　/　对话手记 · 第一版'
+        guide ? '2026 年 12 月 18 日　/　共生计划' : '2026 年 12 月 15–18 日　/　对话手记 · 第一版'
       }}
     </div>
     <h1 id="journal-top">
-      {{ guide ? '共生计划使用手册：让下一次对话接得上' : '共生计划 · 跳跳的诞生' }}
+      {{ guide ? '共生计划 · 我想和 AI 一起成长' : '共生计划 · 跳跳的诞生' }}
     </h1>
     <div v-if="staticMirror" class="gate">
       <a :href="productionUrl">前往博客主站登录阅读 →</a>
     </div>
     <template v-else-if="state === 'reading'">
-      <p v-if="guide" class="intro">
-        想直接动手，可以从
-        <a href="#part-3">第一次试用</a>
-        开始。想知道这些约定从何而来，可以读
-        <a :href="transcriptPath">《跳跳的诞生》</a>
-        。
-      </p>
-      <template v-else-if="chapters.length > 9">
+      <template v-if="!guide && chapters.length > 9">
         <p class="intro">
           对话按北京时间排列。过程记录可以展开，截图和文字已遮去部分身份及项目细节。
           早期设想和后来的修正都保留在原处。
@@ -145,10 +136,10 @@ onBeforeUnmount(() => {
             第一版附记
           </a>
           <a v-if="chapters.length > 44" href="#part-45">从续篇读起 →</a>
-          <a :href="guidePath">共生计划使用手册 →</a>
+          <a :href="guidePath">我想和 AI 一起成长 →</a>
         </div>
       </template>
-      <details class="directory" :open="chapters.length <= 9">
+      <details class="directory" :open="!guide && chapters.length <= 9">
         <summary>全部目录 · {{ chapters.length }} 章</summary>
         <nav aria-label="对话目录">
           <a v-for="(chapter, index) in chapters" :key="chapter" :href="'#part-' + (index + 1)">
@@ -159,11 +150,12 @@ onBeforeUnmount(() => {
       </details>
       <!-- The server checks the exact digest of the offline-rendered transcript. -->
       <div class="conversation" :class="{ handbook: guide }" v-html="body"></div>
+      <p v-if="guide"><a :href="transcriptPath">读当时的聊天记录《跳跳的诞生》 →</a></p>
       <a href="#journal-top">回到目录 ↑</a>
     </template>
     <div v-else class="gate" role="status">
       <template v-if="state === 'login'">
-        <p>这篇{{ guide ? '使用手册' : '对话手记' }}仅对已登录的读者开放。</p>
+        <p>这篇{{ guide ? '文章' : '对话手记' }}仅对已登录的读者开放。</p>
         <button type="button" @click="signIn">登录后阅读</button>
       </template>
       <template v-else-if="state === 'error'">

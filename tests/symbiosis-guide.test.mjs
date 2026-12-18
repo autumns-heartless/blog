@@ -45,7 +45,10 @@ test('a missing or damaged guide never falls back to the transcript', async () =
     assert.equal(res.status, 503)
     assert.equal(await res.text(), '')
   }
-  assert.equal(keys.length, 2)
+  // A missing edition may fall back to the old guide. A damaged one may not.
+  assert.equal(keys.length, 3)
+  assert.equal(keys[0], keys[2])
+  assert.notEqual(keys[0], keys[1])
   assert.ok(keys.every((key) => /^symbiosis-guide\/[a-f0-9]{64}$/.test(key)))
   const original = []
   await transcript(
