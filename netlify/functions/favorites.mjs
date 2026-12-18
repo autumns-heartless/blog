@@ -1,7 +1,7 @@
 import { getStore } from '@netlify/blobs'
 import { createDeliveryRuntime, deliverFavorites } from '../lib/favorites-delivery.mjs'
 
-export const digest = '7d546f8df42068362b6fac229475813e39dba968cf5f3b5622ba34df24a9f73e'
+export const digest = 'dbba31377039894a174e35135882a090a97ea5e67b5ec29b9edf4c061ae19ec1'
 
 export const favorites = (request, openStore, userInfo, version = digest, runtime) =>
   deliverFavorites(request, openStore, userInfo, version, runtime)
