@@ -1,0 +1,2 @@
+scripts/data/prompt-translations-batches.mjs text eol=lf
+scripts/data/prompt-translations-batches/*.mjs text eol=lf
