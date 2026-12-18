@@ -33,5 +33,13 @@ import { entries as batch_0031 } from './prompt-translations-batches/0031.mjs'
 import { entries as batch_0032 } from './prompt-translations-batches/0032.mjs'
 import { entries as batch_0033 } from './prompt-translations-batches/0033.mjs'
 import { entries as batch_0034 } from './prompt-translations-batches/0034.mjs'
+import { entries as batch_0035 } from './prompt-translations-batches/0035.mjs'
+import { entries as batch_0036 } from './prompt-translations-batches/0036.mjs'
+import { entries as batch_0037 } from './prompt-translations-batches/0037.mjs'
+import { entries as batch_0038 } from './prompt-translations-batches/0038.mjs'
+import { entries as batch_0039 } from './prompt-translations-batches/0039.mjs'
+import { entries as batch_0040 } from './prompt-translations-batches/0040.mjs'
+import { entries as batch_0041 } from './prompt-translations-batches/0041.mjs'
+import { entries as batch_0042 } from './prompt-translations-batches/0042.mjs'
 
-export const entries = [...new Map([...batch_0001, ...batch_0002, ...batch_0003, ...batch_0004, ...batch_0005, ...batch_0006, ...batch_0007, ...batch_0008, ...batch_0009, ...batch_0010, ...batch_0011, ...batch_0012, ...batch_0013, ...batch_0014, ...batch_0015, ...batch_0016, ...batch_0017, ...batch_0018, ...batch_0019, ...batch_0020, ...batch_0021, ...batch_0022, ...batch_0023, ...batch_0024, ...batch_0025, ...batch_0026, ...batch_0027, ...batch_0028, ...batch_0029, ...batch_0030, ...batch_0031, ...batch_0032, ...batch_0033, ...batch_0034].map((entry) => [entry.id, entry])).values()];
+export const entries = [...new Map([...batch_0001, ...batch_0002, ...batch_0003, ...batch_0004, ...batch_0005, ...batch_0006, ...batch_0007, ...batch_0008, ...batch_0009, ...batch_0010, ...batch_0011, ...batch_0012, ...batch_0013, ...batch_0014, ...batch_0015, ...batch_0016, ...batch_0017, ...batch_0018, ...batch_0019, ...batch_0020, ...batch_0021, ...batch_0022, ...batch_0023, ...batch_0024, ...batch_0025, ...batch_0026, ...batch_0027, ...batch_0028, ...batch_0029, ...batch_0030, ...batch_0031, ...batch_0032, ...batch_0033, ...batch_0034, ...batch_0035, ...batch_0036, ...batch_0037, ...batch_0038, ...batch_0039, ...batch_0040, ...batch_0041, ...batch_0042].map((entry) => [entry.id, entry])).values()];
