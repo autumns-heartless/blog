@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto'
 import { getStore } from '@netlify/blobs'
 import { authConfig } from '../../docs/.vitepress/theme/utils/auth/auth_config.js'
 
-const previous = 'd2f91af7d8c8b64eab9d1baeea48c607b74e1460f4a4181843ff4b302ed882a3'
-const digest = 'd814e838dfa43a7b0552f022b1c1931a85bbb29d04dab8970bf366029ff09ef7'
+const previous = 'd814e838dfa43a7b0552f022b1c1931a85bbb29d04dab8970bf366029ff09ef7'
+const digest = 'f136941963aa1a6c974c206096b64f3f7d4d4bc002d7e98cdb2a3e8969fb4e4c'
 const key = '2026-12-15/' + digest
 const matches = (html) => createHash('sha256').update(html).digest('hex') === digest
 

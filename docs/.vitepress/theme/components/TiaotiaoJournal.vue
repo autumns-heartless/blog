@@ -100,7 +100,7 @@ onBeforeUnmount(() => {
 
 <template>
   <article class="journal" data-pagefind-ignore>
-    <div class="date">2026 年 12 月 15–16 日　/　对话手记 · 第一版</div>
+    <div class="date">2026 年 12 月 15–18 日　/　对话手记 · 第一版</div>
     <h1 id="journal-top">共生计划 · 跳跳的诞生</h1>
     <div v-if="staticMirror" class="gate">
       <a :href="productionUrl">前往博客主站登录阅读 →</a>
@@ -108,13 +108,24 @@ onBeforeUnmount(() => {
     <template v-else-if="state === 'reading'">
       <template v-if="chapters.length > 9">
         <p class="intro">
-          两天的对话按北京时间排列。过程记录可以展开，截图和文字已遮去部分身份及项目细节。
+          对话按北京时间排列。过程记录可以展开，截图和文字已遮去部分身份及项目细节。
           早期设想和后来的修正都保留在原处。
         </p>
         <div class="shortcuts">
           <a href="#part-1">从头读</a>
-          <a :href="'#part-' + (chapters.length - 2)">两天的总账</a>
-          <a :href="'#part-' + chapters.length">接下来要做的事 →</a>
+          <a
+            v-if="chapters.includes('两天的总账')"
+            :href="'#part-' + (chapters.indexOf('两天的总账') + 1)"
+          >
+            两天的总账
+          </a>
+          <a
+            v-if="chapters.includes('接下来要做的事')"
+            :href="'#part-' + (chapters.indexOf('接下来要做的事') + 1)"
+          >
+            第一版附记
+          </a>
+          <a v-if="chapters.length > 44" href="#part-45">从续篇读起 →</a>
         </div>
       </template>
       <details class="directory" :open="chapters.length <= 9">
