@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { nextTick, onMounted, onBeforeUnmount, ref } from 'vue'
 import { initAuth0, login } from '../utils/auth/auth'
+import ProgressDialog from './ProgressDialog.vue'
 
+const reader = ref<InstanceType<typeof ProgressDialog>>()
 const state = ref<'loading' | 'login' | 'reading' | 'error'>('loading')
 const body = ref('')
 const chapters = ref<string[]>([])
@@ -149,7 +151,9 @@ onBeforeUnmount(() => {
         </nav>
       </details>
       <!-- The server checks the exact digest of the offline-rendered document. -->
-      <div class="conversation" v-html="body"></div>
+      <p v-if="progress" class="step-hint">点任意编号行看详情，按左右方向键切换步骤。</p>
+      <div class="conversation" @click="reader?.open($event)" v-html="body"></div>
+      <ProgressDialog v-if="progress" ref="reader" :transcript-path="transcriptPath" />
       <a v-if="!progress" href="#journal-top">回到目录 ↑</a>
     </template>
     <div v-else class="gate" role="status">
@@ -355,6 +359,26 @@ onBeforeUnmount(() => {
 }
 .conversation :deep(.progress .major) {
   background-color: var(--vp-c-brand-soft);
+}
+.step-hint {
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+}
+.conversation :deep(tr[data-detail]) {
+  cursor: pointer;
+}
+.conversation :deep(tr[data-detail]:is(:hover, :focus-within)) {
+  background-color: var(--vp-c-brand-soft);
+}
+.conversation :deep(tr[data-detail] button) {
+  display: block;
+  color: var(--vp-c-brand-1);
+  font: inherit;
+  max-width: 100%;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
 }
 @media (max-width: 600px) {
   .conversation :deep(.progress :is(th, td)) {

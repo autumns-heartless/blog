@@ -2,7 +2,7 @@ import { createJournal } from './lib/journal.mjs'
 
 const article = createJournal({
   prefix: 'tiaotiao-short/',
-  digest: 'cda26292c3d57051376bfc9b6f8ac5eb0aebf0171cf2caacf8bc1d92bc07e204',
+  digest: '506171efc1ca2d7f2d54ec2d61211ed51781dcf3584bdcf40ce2f2ef9a58408a',
 })
 
 export const journal = article.journal
