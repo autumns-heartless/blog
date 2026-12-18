@@ -25,7 +25,8 @@
     "format": "prettier --write .",
     "deploy": "gh-pages -d dist -m deploy",
     "deploy:build": "npm run build && npm run deploy",
-    "test:articles": "node --test tests/article-bookshelf.test.mjs"
+    "test:articles": "node --test tests/article-bookshelf.test.mjs",
+    "test:content-index": "node --test tests/content-catalog.test.mjs tests/content-index.test.mjs tests/content-tags.test.mjs tests/site-navigation.test.mjs tests/tag.test.mjs tests/tag-dev.test.mjs tests/word-cloud.test.mjs tests/article-bookshelf.test.mjs"
   },
   "repository": {
     "type": "git",
@@ -50,6 +51,7 @@
     "@mdit-vue/shared": "^0.12.1",
     "@mozilla/readability": "0.6.0",
     "@types/node": "^18.18.6",
+    "TagCloud": "2.5.0",
     "autoprefixer": "^10.4.17",
     "canvas-confetti": "^1.9.3",
     "cross-env": "^7.0.3",

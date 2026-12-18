@@ -8,7 +8,10 @@
   categories:
     - vue3
   tags:
-    - vue3
+    - Vue 3
+    - Vite
+    - 组合式 API
+    - 响应式
 ---
 
 <BackTop />

@@ -2,6 +2,11 @@
 title: AI 工具榜的数据来源与排名规则
 date: 2026/12/18
 comment: false
+tags:
+  - AI 工具
+  - Skill
+  - MCP
+  - 数据来源
 ---
 
 # AI 工具榜的数据来源与排名规则

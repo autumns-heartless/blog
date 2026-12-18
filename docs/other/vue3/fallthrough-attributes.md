@@ -7,7 +7,10 @@ duration: 8
 categories:
   - vue3
 tags:
-  - vue3
+  - Vue 3
+  - 属性透传
+  - 组件封装
+  - 组件继承
 ---
 
 <BackTop />

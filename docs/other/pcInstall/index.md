@@ -7,7 +7,11 @@
   categories:
     - 装机流程
   tags:
-    - 装机流程
+    - Windows
+    - 开发环境
+    - 软件安装
+    - VS Code
+    - 浏览器配置
 ---
 
 <BackTop />

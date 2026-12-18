@@ -23,7 +23,12 @@ export function validCatalog(value) {
     )
   )
 }
-export function createSiteNavigationHandler({ domain, loadCatalog, userInfo = fetch }) {
+export function createSiteNavigationHandler({
+  domain,
+  loadCatalog,
+  userInfo = fetch,
+  validate = validCatalog,
+}) {
   return async (request) => {
     if (request.method !== 'GET') return reply(405, { error: 'method_not_allowed' })
     const authorization = request.headers.get('Authorization')
@@ -41,7 +46,7 @@ export function createSiteNavigationHandler({ domain, loadCatalog, userInfo = fe
       if (typeof identity.sub !== 'string' || !identity.sub.trim())
         return reply(401, { error: 'login_required' })
       const catalog = await loadCatalog()
-      if (!validCatalog(catalog)) return reply(503, { error: 'temporarily_unavailable' })
+      if (!validate(catalog)) return reply(503, { error: 'temporarily_unavailable' })
       return reply(200, catalog)
     } catch {
       return reply(503, { error: 'temporarily_unavailable' })

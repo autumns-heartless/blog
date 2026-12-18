@@ -5,10 +5,11 @@ date: '2026/12/16'
 categories:
   - 工程实践
 tags:
-  - AI
+  - AI 编程
   - 前端工程化
   - 性能优化
   - Vite
+  - 构建优化
 ---
 
 <script setup>

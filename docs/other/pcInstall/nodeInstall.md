@@ -8,7 +8,11 @@
   categories:
     - 项目依赖
   tags:
-    - 项目依赖
+    - Node.js
+    - nvm
+    - Volta
+    - 包管理
+    - 开发环境
 ---
 
 <BackTop />

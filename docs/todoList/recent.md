@@ -10,6 +10,9 @@ head:
   - - meta
     - name: robots
       content: noindex, nofollow
+tags:
+  - 工作计划
+  - 个人规划
 ---
 
 <script setup>

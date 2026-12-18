@@ -6,8 +6,8 @@ categories:
   - 提效工具
 tags:
   - rae
-  - Codex
-  - Python
+  - 网页采集
+  - API 封装
   - FastAPI
   - Steam
 ---

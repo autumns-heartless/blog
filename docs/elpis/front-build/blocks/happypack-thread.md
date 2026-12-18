@@ -1,3 +1,11 @@
+---
+tags:
+  - Webpack
+  - 构建优化
+  - thread-loader
+  - HappyPack
+  - 多进程
+---
 # thread-loader、HappyPack 和 Worker 的大白话解释
 
 可以把 Webpack 打包想象成“翻译一叠文件”。

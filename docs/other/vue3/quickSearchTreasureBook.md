@@ -8,7 +8,10 @@
   categories:
     - vue3
   tags:
-    - vue3
+    - Vue 3
+    - API 速查
+    - 组合式 API
+    - TypeScript
 ---
 
 <BackTop />

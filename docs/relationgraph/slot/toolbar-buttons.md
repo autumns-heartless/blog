@@ -1,3 +1,10 @@
+---
+tags:
+  - RelationGraph
+  - Vue
+  - 插槽
+  - 工具栏
+---
 # 自定义工具栏按钮
 
 ## Vue2 版本

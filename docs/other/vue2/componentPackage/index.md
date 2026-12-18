@@ -1,5 +1,10 @@
 ---
 sidebar: false
+tags:
+  - Vue 2
+  - 组件封装
+  - 组件复用
+  - 组件通信
 ---
 
 <AuthGuard>

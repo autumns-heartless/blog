@@ -5,6 +5,8 @@ import { join, resolve } from 'node:path'
 import { createRequire } from 'node:module'
 import vm from 'node:vm'
 import test from 'node:test'
+import { JSDOM } from 'jsdom'
+import { articles } from '../docs/articles/catalog.mjs'
 import { collectSiteNavigation, writeSiteNavigation } from '../scripts/site-navigation-catalog.mjs'
 import { createSiteNavigationHandler } from '../netlify/functions/lib/site-navigation-handler.mjs'
 
@@ -120,6 +122,11 @@ test('目录生成保留真实入口、优先登录包装页，仅输出标题�
       'other/plain.md': '# [示例标题](https://example.test/)\nDO_NOT_COPY_ARTICLE_BODY',
       'archiving/2026/12/17/article.md': '---\ntitle: 归档条目\n---\nDO_NOT_COPY_ARCHIVE_BODY',
       'elpis/front-build/blocks/hmr.md': '# 热更新',
+      'prompts/index.md': '# 提示词',
+      'optimization/index.md': '# 博客进化日志',
+      'other/deploy/index.md': '# 部署文章的 index 路由',
+      'other/vue3/api.md': '# Vue 原文',
+      'other/vue3/api-index.md': '# Vue 阅读入口',
     }
     for (const [file, body] of Object.entries(fixtures)) {
       const target = join(root, 'docs', file)
@@ -135,7 +142,6 @@ test('目录生成保留真实入口、优先登录包装页，仅输出标题�
         '/todoList/recent',
         '/other/example-index',
         '/other/plain',
-        '/archiving/2026/12/17/article',
         '/elpis/front-build/blocks/hmr',
       ]),
     )
@@ -155,12 +161,18 @@ test('目录生成保留真实入口、优先登录包装页，仅输出标题�
   }
 })
 
-test('实际站内目录覆盖此前缺少入口的页面，且每个链接都对应现存文件', async () => {
+test('实际站内目录排除文章栏目已有入口，保留其余页面且链接有效', async () => {
   const generated = await collectSiteNavigation()
   const items = generated.groups.flatMap((group) => group.items)
   const links = new Set(items.map((item) => item.href))
   assert.equal(links.size, items.length)
+  const normalize = (url) => url.replace(/\/index$/, '/').replace(/\/$/, '')
+  const navigationRoutes = new Set([...links].map(normalize))
+  for (const article of articles)
+    assert.ok(!navigationRoutes.has(normalize(article.url)), `Duplicate article: ${article.url}`)
+  assert.ok(generated.groups.every((group) => group.items.length > 0))
   for (const required of [
+    '/articles/',
     '/favorites/',
     '/install/',
     '/install/share/',
@@ -168,8 +180,6 @@ test('实际站内目录覆盖此前缺少入口的页面，且每个链接都�
     '/inspiration/',
     '/todoList/',
     '/todoList/recent',
-    '/tag/',
-    '/archiving/',
     '/other/performance/optimization',
     '/other/pcInstall/pcinstall-index',
     '/other/pcInstall/company-index',
@@ -183,6 +193,15 @@ test('实际站内目录覆盖此前缺少入口的页面，且每个链接都�
     '/elpis/dynamic-components/index2',
   ])
     assert.ok(links.has(required), `Missing existing page: ${required}`)
+  for (const removed of [
+    '/tag/',
+    '/archiving/',
+    '/relationgraph/',
+    '/relationgraph/overview',
+    '/other/vue2/componentPackage/componentPackage0',
+    '/other/deploy/docker',
+  ])
+    assert.ok(!links.has(removed), `Moved to content index or article collection: ${removed}`)
   const docs = new URL('../docs/', import.meta.url)
   for (const href of links) {
     assert.doesNotMatch(href, /openSource|^\/nav\/|^\/callback$/)
@@ -280,4 +299,31 @@ test('登录导航显示站内分组，搜索只留下匹配入口，关注博�
   assert.match(filtered, /href="\/todoList\/recent"/)
   assert.doesNotMatch(filtered, /href="\/favorites\/"/)
   assert.match(filtered, /示例博客/)
+})
+
+test('去重后的真实目录同步更新入口数量、分类和搜索结果', async () => {
+  const catalog = await collectSiteNavigation()
+  const count = catalog.groups.reduce((sum, group) => sum + group.items.length, 0)
+  const html = await renderNavigation(catalog)
+  const document = new JSDOM(html).window.document
+  assert.match(html, new RegExp(`${count} 个入口`))
+  assert.doesNotMatch(html, /href="\/prompts\/"|href="\/optimization\/"|href="\/other\/deepseek\/"/)
+  for (const group of catalog.groups) {
+    assert.ok(html.includes(`id="site-${group.id}"`))
+    assert.ok(html.includes(`href="#site-${group.id}"`))
+    assert.equal(
+      document.getElementById(`site-${group.id}`).nextElementSibling.textContent,
+      String(group.items.length),
+    )
+  }
+  assert.deepEqual(
+    [...document.querySelectorAll('.site-navigation-toc a[href^="#site-"]')].map((link) =>
+      link.getAttribute('href').slice('#site-'.length),
+    ),
+    catalog.groups.map((group) => group.id),
+  )
+  const filtered = await renderNavigation(catalog, { query: 'Vue3 Api' })
+  assert.match(filtered, /没有找到对应页面/)
+  assert.doesNotMatch(filtered, /href="#site-/)
+  assert.match(filtered, /href="#关注博客"/)
 })

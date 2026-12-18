@@ -8,6 +8,7 @@ import { tagQueryPlugin } from './plugins/tag-query'
 import { recentPlansPlugin } from './plugins/recent-plans'
 import { inspirationOceanPlugin } from './plugins/inspiration-ocean'
 import { siteNavigationPlugin } from './plugins/site-navigation'
+import { contentIndexPlugin } from './plugins/content-index'
 import { optimizationJournalPlugin } from './plugins/optimization-journal'
 import { deferPagefind } from './plugins/defer-pagefind'
 
@@ -147,6 +148,7 @@ export default defineConfig<ThemeConfig>({
       recentPlansPlugin(),
       inspirationOceanPlugin(),
       siteNavigationPlugin(),
+      contentIndexPlugin(),
       optimizationJournalPlugin(),
       steamApiPlugin(),
       aiResourcesPlugin(),

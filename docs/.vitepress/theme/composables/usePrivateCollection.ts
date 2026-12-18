@@ -7,6 +7,7 @@ export function usePrivateCollection<T>(
     | '/.netlify/functions/favorites'
     | '/.netlify/functions/install'
     | '/.netlify/functions/site-navigation'
+    | '/.netlify/functions/content-index'
     | '/.netlify/functions/optimization-journal',
   parse: (value: any) => T,
 ) {

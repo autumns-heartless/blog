@@ -8,6 +8,10 @@
     - DeepSeek
   tags:
     - DeepSeek
+    - Ollama
+    - Docker
+    - Open WebUI
+    - 本地部署
 ---
 
 <script setup>

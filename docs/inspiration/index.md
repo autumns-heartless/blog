@@ -10,6 +10,9 @@ head:
   - - meta
     - name: robots
       content: noindex, nofollow
+tags:
+  - 灵感记录
+  - 知识管理
 ---
 
 <script setup>

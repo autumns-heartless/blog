@@ -1,3 +1,10 @@
+---
+tags:
+  - VS Code
+  - 编辑器配置
+  - 代码格式化
+  - 开发环境
+---
 # 自用 vscode-setting.json
 
 > 配置步骤如下

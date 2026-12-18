@@ -11,6 +11,11 @@ lastUpdated: false
 editLink: false
 prev: false
 next: false
+tags:
+  - AI 工具
+  - Skill
+  - MCP
+  - 开发工具
 ---
 
 <script setup>

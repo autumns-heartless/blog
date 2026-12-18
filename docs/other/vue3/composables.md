@@ -8,7 +8,10 @@ duration: 9
 categories:
   - vue3
 tags:
-  - vue3
+  - Vue 3
+  - 组合式 API
+  - Composables
+  - 逻辑复用
 ---
 
 <BackTop />
