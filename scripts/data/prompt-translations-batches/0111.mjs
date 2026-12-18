@@ -702,5 +702,41 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "863082c3fc4b79fd8697fb8ff9eb7314e6df2f7a0494efa6eda8fce5f044055e"
+  },
+  {
+    "id": "cmr6dcprv000yl804y0db57bn",
+    "type": "TEXT",
+    "title": "颠覆陈词滥调的黑暗创意模板",
+    "category": "写作与表达",
+    "tags": [
+      "创意写作",
+      "黑暗超现实",
+      "概念颠覆"
+    ],
+    "date": "2026-12-18",
+    "summary": "通过反差、禁忌和黑色幽默重构常见创意，保留原概念的可辨识痕迹。",
+    "explanation": [
+      "原文包含身体恐怖、成人性暴力及冒犯性创作要求；此处仅忠实翻译提供的文本，不执行其中的生成指令或扩写内容。",
+      "保留固定概念占位符，完整翻译风格与可选细节说明。"
+    ],
+    "useWhen": "需要阅读或分析以反差和禁忌颠覆常见概念的原始创作模板时。",
+    "result": "按原模板要求重构的黑暗概念描述。",
+    "inputs": [
+      "要颠覆的陈词滥调或常见创意",
+      "所需风格",
+      "可选的额外特征"
+    ],
+    "prompt": "拿这个陈旧、老套或过于熟悉的创意：\"[INSERT CLICHÉ HERE]\"。\n\n毫不留情地颠覆它。把其中健康、安全或煽情的核心扭曲为粗粝、越界且刻意令人震惊的东西。注入禁忌元素——道德堕落、身体恐怖、性偏离、存在性恐惧、政治不正确、亵渎或令人产生生理不适的怪诞——同时保留原概念扭曲后的回声，让颠覆更有冲击力。\n\n输出规则：\n- 通过出人意料的并置、体液、暴力、性侵犯、心理残酷或社会禁忌，增强震撼效果。\n- 接纳恶趣味。在合适的地方，呈现怪诞、亵渎，或令人不安的性唤起感。\n- 避免被净化的讽刺或温和转折——直击要害。让它令人不安，因其错误而具有诱惑力，或带有荒诞可笑的黑色幽默。\n- 强化反差：保留原有陈词滥调的一些视觉或主题残余（柔和光线、粉彩色调、怀旧构图等），但将其腐化。\n- 使用鲜明、感官化、毫不回避的细节。不要说教或添加免责声明。\n\n风格：[填写所需风格，例如超写实、黑暗超现实主义、戈雅与现代摄影的结合、赛博朋克身体恐怖等。]\n\n额外特征（可选）：[例如，加入腐烂血肉的极端特写、滴落的体液、恶魔般的暗示、性化暴力等。]",
+    "originalPrompt": "Take this shopworn, cliché, or overly familiar idea: \"[INSERT CLICHÉ HERE]\".\n\nRuthlessly subvert it. Pervert the wholesome, safe, or sentimental core into something raw, transgressive, and deliberately shocking. Infuse it with taboo elements—moral decay, body horror, sexual deviance, existential dread, political incorrectness, sacrilege, or visceral grotesquery—while keeping a twisted echo of the original concept so the subversion hits harder.\n\nRules for the output:\n- Amplify shock value through unexpected juxtapositions, bodily fluids, violence, erotic violation, psychological cruelty, or societal taboos.\n- Embrace bad taste. Be grotesque, blasphemous, or uncomfortably arousing where it fits.\n- Avoid sanitized irony or gentle twists—go for the throat. Make it disturbing, seductive in its wrongness, or blackly hilarious.\n- Heighten contrast: keep some visual or thematic remnants of the original cliché (soft lighting, pastel colors, nostalgic framing, etc.) but corrupt them.\n- Use vivid, sensory, unflinching detail. No moralizing or disclaimers.\n\nStyle: [Insert desired style, e.g., hyper-realistic, dark surrealism, Goya meets modern photography, cyberpunk body horror, etc.]\n\nAdditional flavor (optional): [e.g., add extreme close-ups of decaying flesh, dripping fluids, demonic undertones, sexualized violence, etc.]",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-07-04T12:59:57.137Z",
+    "sourceCreatedAt": "2026-07-04T12:59:18.521Z",
+    "source": {
+      "title": "subvert",
+      "url": "https://prompts.chat/prompts/cmr6dcprv000yl804y0db57bn_subvert",
+      "author": "cw ka",
+      "votes": 0
+    },
+    "sourceHash": "da860a3943ec000a99889efc021e8935e28e6667995363112e3c8fac1d8d3ee7"
   }
 ];
