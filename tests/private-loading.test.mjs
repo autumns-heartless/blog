@@ -259,14 +259,16 @@ test('收藏错误页面不把网络错误引导为重新登录，下载时显�
   for (const state of ['error', 'guest', 'loading']) {
     const component = await evaluate(source, 'FavoritesAccess.ts', {
       vue,
-      '../.vitepress/theme/composables/usePrivateCollection': {
-        usePrivateCollection: () => ({
+      './useFavoritesCollection': {
+        useFavoritesCollection: () => ({
           data: vue.ref(),
           state: vue.ref(state),
           slow: vue.ref(true),
+          refreshing: vue.ref(false),
           errorMessage: vue.ref('数据下载超时，请稍后重试。'),
           signIn() {},
           load() {},
+          asset() {},
         }),
       },
       './Favorites.vue': { default: { render: () => null } },

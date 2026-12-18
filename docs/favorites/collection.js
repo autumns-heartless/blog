@@ -116,6 +116,7 @@ export function collectedAt(item) {
 }
 
 export function hasSummary(item) {
+  if (item.hasSummary === true && /^[a-f0-9]{64}$/.test(item.detailRef || '')) return true
   const summary = item.aiSummary
   if (summary?.format === 'adaptive-v1')
     return !!(
@@ -197,6 +198,7 @@ export function filterFavorites(items, options = {}) {
       if (value === null || value < Number(f.heatMin)) return false
     }
     const text = [
+      item.searchText,
       item.name,
       item.category,
       item.summary,

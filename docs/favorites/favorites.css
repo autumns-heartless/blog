@@ -11,6 +11,19 @@
   color: var(--ink);
   line-height: 1.65;
 }
+.collection-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 38px;
+  margin: 4px 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.collection-status button {
+  color: var(--accent);
+  text-decoration: underline;
+}
 .dark .collection {
   --accent: #adc4ff;
   --tint: #2b3550;

@@ -1,36 +1,22 @@
 <script setup lang="ts">
-import { usePrivateCollection } from '../.vitepress/theme/composables/usePrivateCollection'
 import Favorites from './Favorites.vue'
-import type { Collection } from './types'
-import { initAuth0 } from '../.vitepress/theme/utils/auth/auth'
-
-async function loadBackup(ref: string) {
-  if (!/^[a-f0-9]{64}$/.test(ref)) throw new Error('无效的备份标识')
-  const auth = await initAuth0()
-  if (!(await auth.isAuthenticated())) throw new Error('请重新登录后阅读备份')
-  const token = await auth.getTokenSilently()
-  const response = await fetch('/.netlify/functions/favorite-backup?ref=' + ref, {
-    headers: { Authorization: 'Bearer ' + token },
-    cache: 'no-store',
-    redirect: 'error',
-    signal: AbortSignal.timeout(30000),
-  })
-  if (!response.ok) throw new Error('暂时无法读取备份，请稍后重试')
-  return response.json()
-}
-
-const { data, state, slow, errorMessage, signIn, load } = usePrivateCollection<Collection>(
-  '/.netlify/functions/favorites',
-  (result) => {
-    if (!Array.isArray(result?.favorites) || !result.tip) throw new Error()
-    return result
-  },
-)
+import { useFavoritesCollection } from './useFavoritesCollection'
+const { data, state, slow, refreshing, errorMessage, signIn, load, asset } =
+  useFavoritesCollection()
 </script>
 
 <template>
   <div data-pagefind-ignore>
-    <Favorites v-if="data" v-bind="data" :load-backup="loadBackup" />
+    <Favorites
+      v-if="data"
+      v-bind="data"
+      :loading="refreshing"
+      :load-error="errorMessage"
+      :load-detail="(ref, version, signal) => asset('detail', ref, version, signal)"
+      :load-cover="(ref, version, signal) => asset('cover', ref, version, signal)"
+      @query="load"
+      @retry="load(undefined, true)"
+    />
     <main v-else class="favorites-gate">
       <svg viewBox="0 0 48 48" width="52" height="52" fill="none" aria-hidden="true">
         <path fill="#4169d5" d="M3 12a4 4 0 0 1 4-4h12l5 5h17a4 4 0 0 1 4 4v20H3Z" />
@@ -53,7 +39,7 @@ const { data, state, slow, errorMessage, signIn, load } = usePrivateCollection<C
         </template>
         <template v-else-if="state === 'error'">
           <p>{{ errorMessage || '暂时无法读取收藏夹，请稍后再试。' }}</p>
-          <button type="button" @click="load">重新加载</button>
+          <button type="button" @click="load(undefined, true)">重新加载</button>
         </template>
         <p v-else-if="state === 'loading'">
           {{ slow ? '收藏数据下载较慢，请稍候…' : '正在加载收藏夹…' }}

@@ -32,6 +32,10 @@ export interface Favorite {
   }
   note: string
   cover?: string
+  coverRef?: string
+  detailRef?: string
+  hasSummary?: boolean
+  summaryMeta?: { sourceKind?: string; basis?: 'full-text' | 'partial-text' }
   sourceCheck?: { httpStatus: number; checkedAt: string }
   coverSource?: {
     kind:
@@ -77,4 +81,15 @@ export interface Favorite {
 export interface Collection {
   tip: { intro: string; command: string; description: string }
   favorites: Favorite[]
+  schemaVersion?: number
+  version?: string
+  total?: number
+  pagination?: { page: number; pages: number; total: number; pageSize: number }
+  facets?: {
+    categories: string[]
+    tags: string[]
+    platforms: string[]
+    authors: string[]
+    metrics: string[]
+  }
 }

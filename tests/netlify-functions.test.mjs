@@ -11,7 +11,13 @@ test('云函数离开项目 node_modules 后可启动，且登录保护仍生效
   const dir = await mkdtemp(join(tmpdir(), 'blog-functions-'))
   try {
     const names = await buildNetlifyFunctions(dir)
-    assert.ok(names.includes('favorites.mjs') && names.includes('favorite-backup.mjs'))
+    for (const name of [
+      'favorites.mjs',
+      'favorite-backup.mjs',
+      'favorite-cover.mjs',
+      'favorite-detail.mjs',
+    ])
+      assert.ok(names.includes(name), 'Missing function: ' + name)
     await writeFile(
       join(dir, 'check.mjs'),
       `
@@ -19,6 +25,8 @@ test('云函数离开项目 node_modules 后可启动，且登录保护仍生效
       import { readdir } from 'node:fs/promises'
       import favorites from './favorites.mjs'
       import backup from './favorite-backup.mjs'
+      import cover from './favorite-cover.mjs'
+      import detail from './favorite-detail.mjs'
       for (const name of await readdir(new URL('./', import.meta.url))) {
         if (name.endsWith('.mjs') && name !== 'check.mjs') await import('./' + name)
       }
@@ -26,6 +34,10 @@ test('云函数离开项目 node_modules 后可启动，且登录保护仍生效
       assert.equal(a.status, 401)
       const b = await backup(new Request('https://example.invalid/.netlify/functions/favorite-backup?ref=' + 'a'.repeat(64)))
       assert.equal(b.status, 401)
+      for (const [name, handler] of [['favorite-cover', cover], ['favorite-detail', detail]]) {
+        const response = await handler(new Request('https://example.invalid/.netlify/functions/' + name + '?ref=' + 'a'.repeat(64)))
+        assert.equal(response.status, 401)
+      }
       console.log('Independent function startup and guest protection passed')
     `,
     )

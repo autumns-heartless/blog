@@ -26,9 +26,23 @@ import {
 } from './collection'
 import type { Collection, Favorite } from './types'
 import FavoritesGuide from './FavoritesGuide.vue'
+import FavoriteCover from './FavoriteCover.vue'
+const emit = defineEmits(['query', 'retry'])
 const props = defineProps({
   favorites: { type: Array as PropType<Collection['favorites']>, required: true },
   tip: { type: Object as PropType<Collection['tip']>, required: true },
+  version: String,
+  total: Number,
+  pagination: Object as PropType<NonNullable<Collection['pagination']>>,
+  facets: Object as PropType<NonNullable<Collection['facets']>>,
+  loading: Boolean,
+  loadError: String,
+  loadDetail: Function as PropType<
+    (ref: string, version: string, signal: AbortSignal) => Promise<Partial<Favorite>>
+  >,
+  loadCover: Function as PropType<
+    (ref: string, version: string, signal: AbortSignal) => Promise<Blob>
+  >,
   loadBackup: {
     type: Function as PropType<(ref: string) => Promise<NonNullable<Favorite['backup']>>>,
     default: undefined,
@@ -50,14 +64,31 @@ let previousOverflow = ''
 const failedCovers = reactive<Record<string, boolean>>({})
 const unique = (values: string[]) =>
   [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-CN'))
-const categories = computed(() => unique(props.favorites.map((item) => item.category)))
-const tags = computed(() => unique(props.favorites.flatMap((item) => item.tags || [])))
-const platforms = computed(() => unique(props.favorites.map(platformFor)))
+const categories = computed(
+  () => props.facets?.categories || unique(props.favorites.map((item) => item.category)),
+)
+const tags = computed(
+  () => props.facets?.tags || unique(props.favorites.flatMap((item) => item.tags || [])),
+)
+const platforms = computed(
+  () => props.facets?.platforms || unique(props.favorites.map(platformFor)),
+)
 const filtered = computed(() => filterFavorites(props.favorites, filters))
-const result = computed(() => paginateFavorites(filtered.value, page.value, size.value))
+const result = computed(() =>
+  props.pagination
+    ? { ...props.pagination, items: props.favorites }
+    : paginateFavorites(filtered.value, page.value, size.value),
+)
 const active = computed(() => props.favorites.find((item) => item.id === activeId.value))
-const summary = computed(() =>
-  active.value && hasSummary(active.value) ? active.value.aiSummary : undefined,
+const loadedDetail = ref<Partial<Favorite>>()
+const summaryLoading = ref(false),
+  summaryError = ref('')
+let summaryRequest: AbortController | undefined
+let summaryAttempt = 0
+const summary = computed(
+  () =>
+    loadedDetail.value?.aiSummary ||
+    (active.value && hasSummary(active.value) ? active.value.aiSummary : undefined),
 )
 const copyState = ref<'idle' | 'copying' | 'success' | 'error'>('idle')
 const shortDate = (value?: string) =>
@@ -78,7 +109,7 @@ const metricLabels: Record<string, string> = {
   views: '阅读 / 播放',
   comments: '评论',
 }
-const supportedMetrics = computed(() => availableMetrics(props.favorites))
+const supportedMetrics = computed(() => props.facets?.metrics || availableMetrics(props.favorites))
 const sortOptions = computed(() => ({
   'collected-desc': '最近收藏',
   'collected-asc': '最早收藏',
@@ -130,7 +161,9 @@ function clearFilter(key: string) {
   if (key in labels) filters[key] = ''
 }
 function changePage(value: number) {
-  page.value = paginateFavorites(filtered.value, value, size.value).page
+  page.value = props.pagination
+    ? Math.min(props.pagination.pages, Math.max(1, Math.trunc(Number(value)) || 1))
+    : paginateFavorites(filtered.value, value, size.value).page
   jump.value = page.value
   nextTick(() => listTop.value?.scrollIntoView({ block: 'start' }))
 }
@@ -139,6 +172,9 @@ function openSummary(item: Favorite, event: MouseEvent) {
   opener = event.currentTarget as HTMLElement
   activeId.value = item.id
   copyState.value = 'idle'
+  loadedDetail.value = undefined
+  summaryError.value = ''
+  if (item.detailRef && props.loadDetail && props.version) void fetchSummary(item)
   nextTick(() => {
     if (!dialog.value?.open) {
       previousOverflow = document.body.style.overflow
@@ -147,7 +183,31 @@ function openSummary(item: Favorite, event: MouseEvent) {
     }
   })
 }
+async function fetchSummary(item = active.value) {
+  if (!item?.detailRef || !props.loadDetail || !props.version) return
+  summaryRequest?.abort()
+  const request = new AbortController()
+  summaryRequest = request
+  const attempt = ++summaryAttempt
+  summaryLoading.value = true
+  summaryError.value = ''
+  try {
+    const detail = await props.loadDetail(item.detailRef, props.version, request.signal)
+    if (attempt === summaryAttempt && !request.signal.aborted && activeId.value === item.id)
+      loadedDetail.value = detail
+  } catch (error: any) {
+    if (attempt === summaryAttempt && error?.name !== 'AbortError')
+      summaryError.value = error?.message || '总结加载失败，请重试。'
+  } finally {
+    if (attempt === summaryAttempt) summaryLoading.value = false
+  }
+}
 function closeSummary() {
+  summaryAttempt++
+  summaryRequest?.abort()
+  loadedDetail.value = undefined
+  summaryLoading.value = false
+  summaryError.value = ''
   dialog.value?.close()
   activeId.value = ''
   copyState.value = 'idle'
@@ -215,19 +275,46 @@ function backdropClose(event: MouseEvent) {
   )
     closeSummary()
 }
+let queryTimer: ReturnType<typeof setTimeout> | undefined
+function sendQuery(delay = 0) {
+  if (!ready.value || !props.pagination) return
+  clearTimeout(queryTimer)
+  queryTimer = setTimeout(
+    () => emit('query', { ...filters, page: page.value, pageSize: size.value }),
+    delay,
+  )
+}
+watch(
+  () => filters.query,
+  () => sendQuery(250),
+)
+watch(
+  () => props.version,
+  () => {
+    if (activeId.value) closeSummary()
+  },
+)
+watch(active, (item) => {
+  if (activeId.value && !item) closeSummary()
+})
 watch(filters, () => {
   if (ready.value) {
     page.value = 1
     persistView()
+    sendQuery(250)
   }
 })
 watch(size, () => {
   if (ready.value) {
     page.value = 1
     persistView()
+    sendQuery(250)
   }
 })
-watch(page, persistView)
+watch(page, () => {
+  persistView()
+  sendQuery(250)
+})
 watch(supportedMetrics, normalizeMetricFilters)
 watch(
   () => result.value.page,
@@ -255,8 +342,12 @@ onMounted(async () => {
   await nextTick()
   ready.value = true
   jump.value = result.value.page
+  sendQuery()
 })
 onBeforeUnmount(() => {
+  clearTimeout(queryTimer)
+  summaryRequest?.abort()
+  summaryAttempt++
   persistView()
   if (activeId.value) document.body.style.overflow = previousOverflow
 })
@@ -269,7 +360,7 @@ onBeforeUnmount(() => {
         <div class="title-row">
           <h1>
             我的收藏夹
-            <span class="collection-count">{{ favorites.length }}</span>
+            <span class="collection-count">{{ total ?? favorites.length }}</span>
           </h1>
           <FavoritesGuide />
         </div>
@@ -378,7 +469,14 @@ onBeforeUnmount(() => {
         </select>
       </label>
     </div>
-    <section v-if="result.total" class="shelf" aria-label="收藏内容">
+    <div v-if="loading || loadError" class="collection-status" role="status">
+      <span v-if="loading">正在更新收藏…</span>
+      <template v-else>
+        <span>{{ loadError }}</span>
+        <button type="button" @click="emit('retry')">重新加载</button>
+      </template>
+    </div>
+    <section v-if="result.total" class="shelf" :aria-busy="loading" aria-label="收藏内容">
       <article v-for="item in result.items" :key="item.id" class="favorite-card">
         <div class="cover-frame" :data-cover-kind="item.coverSource?.kind || 'missing'">
           <span
@@ -390,8 +488,14 @@ onBeforeUnmount(() => {
           >
             404
           </span>
+          <FavoriteCover
+            v-if="item.coverRef && version && loadCover"
+            :image-ref="item.coverRef"
+            :version="version"
+            :load="loadCover"
+          />
           <img
-            v-if="coverSource(item)"
+            v-else-if="coverSource(item)"
             class="cover"
             :src="coverSource(item)"
             alt=""
@@ -402,7 +506,7 @@ onBeforeUnmount(() => {
           />
           <span v-else class="cover-unavailable">暂无封面</span>
           <span
-            v-if="coverSource(item) && item.coverSource?.kind === 'topic-photo'"
+            v-if="(item.coverRef || coverSource(item)) && item.coverSource?.kind === 'topic-photo'"
             class="cover-caption"
           >
             主题配图
@@ -463,7 +567,9 @@ onBeforeUnmount(() => {
           </div>
           <p class="summary-basis">
             {{
-              hasSummary(item) ? '总结依据：' + summarySourceLabel(item.aiSummary) : '总结待补充'
+              hasSummary(item)
+                ? '总结依据：' + summarySourceLabel(item.aiSummary || item.summaryMeta)
+                : '总结待补充'
             }}
           </p>
         </div>
@@ -479,7 +585,7 @@ onBeforeUnmount(() => {
             :disabled="!hasSummary(item)"
             :title="
               hasSummary(item)
-                ? '查看总结，依据：' + summarySourceLabel(item.aiSummary)
+                ? '查看总结，依据：' + summarySourceLabel(item.aiSummary || item.summaryMeta)
                 : '暂未获取可用于总结的内容'
             "
             @click="openSummary(item, $event)"
@@ -648,7 +754,12 @@ onBeforeUnmount(() => {
           </button>
         </header>
         <div class="dialog-content">
-          <template v-if="summary">
+          <p v-if="summaryLoading" id="summary-description" role="status">正在加载总结…</p>
+          <div v-else-if="summaryError" id="summary-description" role="alert">
+            <p>{{ summaryError }}</p>
+            <button type="button" @click="fetchSummary()">重试加载总结</button>
+          </div>
+          <template v-else-if="summary">
             <p id="summary-description" class="summary-description">
               基于已获取的{{ summarySourceLabel(summary) }}整理
               <span v-if="summary.sourceKind && summary.basis === 'partial-text'">
@@ -715,7 +826,10 @@ onBeforeUnmount(() => {
         </div>
         <footer class="dialog-footer">
           <div class="summary-copy">
-            <button :disabled="copyState === 'copying'" @click="copySummary">
+            <button
+              :disabled="!summary || summaryLoading || copyState === 'copying'"
+              @click="copySummary"
+            >
               {{ copyState === 'copying' ? '正在复制' : '复制总结' }}
             </button>
             <span role="status" aria-live="polite">

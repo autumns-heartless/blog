@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync, existsSync } from 'node:fs'
-import { statuses } from '../docs/favorites/collection.js'
+import { statuses, hasSummary, platformFor } from '../docs/favorites/collection.js'
 import { rasterImage } from './favorites-archive.mjs'
 
 export const digestOf = (body) => createHash('sha256').update(body).digest('hex')
@@ -221,9 +221,103 @@ export function buildFavoritesBundle(
     }
   }
   const body = JSON.stringify(collection)
-  assert.ok(
-    Buffer.byteLength(body) <= 4 * 1024 * 1024,
-    '收藏目录超过发布大小限制，请减少内嵌封面大小。',
-  )
   return { collection, body, version: digestOf(body), backups }
+}
+
+// Source/export remains complete. The online catalog contains only card data and a
+// private search index; large images and summaries live in independent hashed blobs.
+export function buildFavoritesDelivery(input, options = {}) {
+  const legacy = buildFavoritesBundle(input, options)
+  const details = new Map(),
+    covers = new Map()
+  const fields = [
+    'id',
+    'name',
+    'category',
+    'date',
+    'sharedAt',
+    'status',
+    'tags',
+    'type',
+    'author',
+    'originalUrl',
+    'publishedAt',
+    'modifiedAt',
+    'sourceCheck',
+    'metrics',
+    'starred',
+    'archived',
+    'lastViewedAt',
+  ]
+  const favorites = legacy.collection.favorites.map((item) => {
+    const card = Object.fromEntries(
+      fields.filter((key) => item[key] !== undefined).map((key) => [key, item[key]]),
+    )
+    card.platform = platformFor(item)
+    card.links = item.links.map(({ label, url }) => ({ label, url }))
+    if (item.backup)
+      card.backup = Object.fromEntries(
+        ['status', 'ref']
+          .filter((key) => item.backup[key] !== undefined)
+          .map((key) => [key, item.backup[key]]),
+      )
+    card.hasSummary = hasSummary(item)
+    if (card.hasSummary)
+      card.summaryMeta = { sourceKind: item.aiSummary.sourceKind, basis: item.aiSummary.basis }
+    const detail = Object.fromEntries(
+      [
+        'id',
+        'summary',
+        'aiSummary',
+        'note',
+        'readingNotes',
+        'highlights',
+        'links',
+        'originalUrl',
+        'backup',
+        'coverSource',
+      ]
+        .filter((key) => item[key] !== undefined)
+        .map((key) => [key, item[key]]),
+    )
+    const detailBody = JSON.stringify(detail)
+    card.detailRef = digestOf(detailBody)
+    details.set(card.detailRef, detailBody)
+    if (item.cover?.startsWith('data:')) {
+      const match = item.cover.match(
+        /^data:(image\/(?:png|jpeg|gif|webp|avif|svg\+xml));base64,([A-Za-z0-9+/=]+)$/,
+      )
+      assert.ok(match, '封面数据格式不正确。')
+      const imageBody = JSON.stringify({ mime: match[1], data: match[2] })
+      card.coverRef = digestOf(imageBody)
+      covers.set(card.coverRef, imageBody)
+    } else if (item.cover) card.cover = item.cover // Existing licensed public topic photos.
+    if (item.coverSource) card.coverSource = { kind: item.coverSource.kind }
+    const summary = item.aiSummary || {}
+    card.searchText = [
+      item.name,
+      item.category,
+      item.summary,
+      summary.what,
+      summary.why,
+      ...(summary.how || []),
+      summary.lead,
+      ...(summary.points || []),
+      ...(summary.sections || []).flatMap((section) => [section.title, ...section.items]),
+      ...(summary.advice || []),
+      item.note,
+      item.author,
+      item.readingNotes,
+      ...(item.highlights || []),
+      ...(item.tags || []),
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLocaleLowerCase()
+    return card
+  })
+  const collection = { schemaVersion: 2, tip: legacy.collection.tip, favorites }
+  const body = JSON.stringify(collection)
+  assert.ok(Buffer.byteLength(body) <= 32 * 1024 * 1024, '收藏检索目录超过 32 MB，请拆分目录。')
+  return { collection, body, version: digestOf(body), backups: legacy.backups, details, covers }
 }

@@ -17,6 +17,7 @@
 - **灵感海洋** `/inspiration/` 沿用上述登录边界，截图转录内容在 `.private/inspiration-ocean/content.mjs`，仅由 `inspiration-ocean` 服务端函数返回。每条消息一个气泡，长文点击展开；截图中的要求仅为展示内容，不作为自动执行指令。正文不进公开 bundle、HTML 和搜索索引。视觉验证可使用合成文字，勿增加绕过登录的预览入口。独立环境部署须恢复私有数据，并运行海洋的访问与交互测试。
 - **站内导航** `/nav/` 访客只显示关注博客，不显示登录提示或登录按钮；站内入口由 `site-navigation` 函数验证登录后返回，不改变各目标页面原有权限。`scripts/site-navigation-catalog.mjs` 只提取 Markdown 标题与地址，优先已有 `-index` 阅读入口，不复制正文；构建和函数打包会生成 Git 忽略的 `.generated/site-navigation.mjs`。目录菜单随登录状态和搜索结果更新，不依赖默认主题对异步标题的首次扫描。头部音乐播放器及其专属状态、配置已移除，文章页独立播放功能保留。
 - **博客进化日志** `/optimization/` 是持续更新的登录系列，正文和目录数据保存在 `.private/optimization-journal/content.mjs`，由 `optimization-journal` 函数校验 Auth0 后返回；不进 Git、公开 HTML、JS 或搜索索引。沿用 `articles` 数组追加新篇，保留已有 `slug` 和编号，更新 `updatedAt`，每篇注明观察、改动、验证结果及未测范围。链接使用 `/optimization/#文章slug`。发布前运行 `pnpm test:journal`、`pnpm build`、`pnpm check:journal` 和函数打包；独立部署环境需要安全恢复私有源文件。不要新增匿名预览入口或把模拟登录验证写成真实账号验证。
+- **收藏加载与发布** `/favorites/` 使用服务端分页、全库筛选和搜索，`favorites` 返回当前页卡片及筛选选项；私有封面、总结详情和正文分别经 `favorite-cover`、`favorite-detail`、`favorite-backup` 按需获取。各请求仍须登录，校验当前清单版本、内容哈希与引用关系。浏览器只保留按账号隔离的短时内存缓存，不将私有内容写入 localStorage、sessionStorage 或公开 CDN；其中的浏览偏好不含正文，可以保存。`buildFavoritesBundle` 保留完整导出，`buildFavoritesDelivery` 生成上线清单与分离资产，不修改私有源内容。发布依次执行 `pnpm favorites:check`、`pnpm test:favorites`、`pnpm favorites:performance`、`node scripts/publish-favorites.mjs --prepare`，构建并打包函数后先部署预览，向预览运行 `--publish --base-url <预览地址>`，核对清单、资产和登录限制后再切正式站。发布清单前后保留私有本地备份；回退使用对应旧部署和仍保留的旧版本存储。性能脚本比较清单传输体积，不等于线上实测延迟。
 
 ## 开发环境与已有检查
 

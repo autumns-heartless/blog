@@ -64,6 +64,10 @@ test('收藏时间、热度按数据显隐、分页及可复制的纯文本总�
     .content.replace(/import \{ withBase \} from 'vitepress'/, 'const withBase = (value) => value')
     .replace("from './collection'", "from '../../docs/favorites/collection.js'")
     .replace("from './FavoritesGuide.vue'", "from './guide-" + process.pid + ".mjs'")
+    .replace(
+      "import FavoriteCover from './FavoriteCover.vue'",
+      "const FavoriteCover = { template: '<span />' }",
+    )
   const dir = new URL('../.tmp/favorites-ui-tests/', import.meta.url)
   await mkdir(dir, { recursive: true })
   const moduleFile = new URL('component-' + process.pid + '.mjs', dir)
@@ -80,7 +84,7 @@ test('收藏时间、热度按数据显隐、分页及可复制的纯文本总�
       target: 'es2022',
     })
     await writeFile(moduleFile, code)
-    const { createApp, nextTick } = await import('vue')
+    const { createApp, nextTick, reactive, h } = await import('vue')
     const { default: Favorites } = await import(moduleFile.href)
     const favorites = Array.from({ length: 31 }, (_, index) => ({
       id: 'ui-' + index,
@@ -420,6 +424,67 @@ test('收藏时间、热度按数据显隐、分页及可复制的纯文本总�
     app.unmount()
     app = undefined
     assert.equal(document.body.style.overflow, '', '离开页面后应恢复页面滚动')
+
+    // The server only sends one page; filtering must go back to it, never hide
+    // an item simply because its title does not match the current typed text.
+    sessionStorage.removeItem('favorites:browse:v3')
+    const queries = []
+    let detailCalls = 0,
+      resolveDetail
+    const serverProps = reactive({
+      favorites: [
+        {
+          ...favorites[0],
+          aiSummary: undefined,
+          hasSummary: true,
+          detailRef: 'a'.repeat(64),
+          summaryMeta: { sourceKind: 'article-text' },
+        },
+      ],
+      tip: props.tip,
+      version: 'b'.repeat(64),
+      total: 105,
+      pagination: { page: 1, pages: 9, total: 105, pageSize: 12 },
+      facets: {
+        categories: ['技术', '服务端分类'],
+        tags: ['前端', '服务端标签'],
+        platforms: ['GitHub'],
+        authors: [],
+        metrics: [],
+      },
+      onQuery: (value) => queries.push(value),
+      loadDetail: async () => {
+        detailCalls++
+        return new Promise((resolve) => {
+          resolveDetail = resolve
+        })
+      },
+    })
+    app = createApp({ setup: () => () => h(Favorites, serverProps) })
+    app.mount(document.querySelector('#app'))
+    await settle()
+    assert.match(document.querySelector('.collection-count').textContent, /105/)
+    assert.equal(detailCalls, 0, '首屏不下载总结')
+    await input('[aria-label="搜索收藏"]', '服务端查询')
+    assert.equal(document.querySelectorAll('.favorite-card').length, 1, '输入期间保留旧卡片')
+    await new Promise((resolve) => setTimeout(resolve, 280))
+    await settle()
+    assert.equal(queries.at(-1).query, '服务端查询')
+    assert.equal(queries.at(-1).page, 1)
+    await click('AI 总结：文章0')
+    assert.equal(detailCalls, 1)
+    assert.match(document.querySelector('.dialog-content').textContent, /正在加载/)
+    serverProps.favorites = []
+    await settle()
+    assert.equal(
+      document.querySelector('.summary-dialog').open,
+      false,
+      '翻页移除活动卡片时关闭弹窗',
+    )
+    assert.equal(document.body.style.overflow, '')
+    resolveDetail({ aiSummary: favorites[0].aiSummary })
+    await settle()
+    assert.equal(document.querySelector('.summary-dialog').open, false, '迟到总结不重新打开弹窗')
   } finally {
     app?.unmount()
     dom.window.close()
