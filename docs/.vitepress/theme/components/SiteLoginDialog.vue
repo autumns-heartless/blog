@@ -69,7 +69,7 @@ onBeforeUnmount(close)
           <h2 id="site-login-title">登录博客</h2>
           <button type="button" aria-label="关闭登录" @click="close">×</button>
         </div>
-        <p>登录后，按你的访问权限阅读私密内容。</p>
+        <p class="intro">选一种方式，继续阅读你的专属内容。</p>
         <div class="methods" aria-label="登录方式">
           <button
             type="button"
@@ -77,7 +77,7 @@ onBeforeUnmount(close)
             :aria-pressed="siteLogin.kind === 'friend'"
             @click="selectMethod('friend')"
           >
-            密友口令
+            密友登录
           </button>
           <button
             type="button"
@@ -85,7 +85,7 @@ onBeforeUnmount(close)
             :aria-pressed="siteLogin.kind === 'auth0'"
             @click="selectMethod('auth0')"
           >
-            站主 Auth0
+            站主登录
           </button>
         </div>
         <label v-if="siteLogin.kind === 'friend'">
@@ -97,29 +97,32 @@ onBeforeUnmount(close)
             autocomplete="current-password"
             maxlength="128"
             required
+            placeholder="请输入密友口令"
             :disabled="busy"
           />
         </label>
-        <p v-else>前往 Auth0 完成站主身份验证。</p>
+        <p v-else class="owner-hint">使用 Auth0 验证身份后，即可访问全站内容。</p>
         <p v-if="error" class="error" role="alert">{{ error }}</p>
         <button
           class="submit"
           type="submit"
           :disabled="busy || (siteLogin.kind === 'friend' && !password)"
         >
-          {{ busy ? '正在登录…' : siteLogin.kind === 'friend' ? '登录' : '前往 Auth0' }}
+          {{ busy ? '正在登录…' : siteLogin.kind === 'friend' ? '登录并继续' : '前往站主登录' }}
         </button>
+        <p class="session-hint">一次登录，全站通用。</p>
       </form>
     </dialog>
   </Teleport>
 </template>
 <style scoped>
 .site-login {
-  width: min(440px, calc(100vw - 32px));
+  width: min(420px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
+  margin: auto;
   overflow: auto;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 20px;
+  border-radius: 18px;
   padding: 28px;
   color: var(--vp-c-text-1);
   background: var(--vp-c-bg);
@@ -136,33 +139,59 @@ onBeforeUnmount(close)
   gap: 20px;
 }
 h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
   font-size: 22px;
+  line-height: 1.5;
   font-weight: 600;
 }
 p {
   margin: 16px 0;
   color: var(--vp-c-text-2);
   font-size: 14px;
+  line-height: 1.8;
 }
 .heading button {
-  padding: 4px 10px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--vp-c-text-2);
   font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+.heading button:hover {
+  background: var(--vp-c-default-soft);
+}
+.intro {
+  margin: 8px 0 0;
 }
 .methods {
   display: flex;
   gap: 8px;
   margin: 22px 0;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--vp-c-bg-soft);
 }
 .methods button {
   flex: 1;
-  border: 1px solid var(--vp-c-divider);
-  padding: 10px;
-  border-radius: 10px;
+  border: 1px solid transparent;
+  padding: 8px;
+  border-radius: 7px;
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
 }
 .methods [aria-pressed='true'] {
-  color: var(--vp-c-brand-1);
-  border-color: var(--vp-c-brand-1);
-  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-text-1);
+  border-color: var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  box-shadow: 0 1px 3px #0001;
 }
 label {
   display: grid;
@@ -170,22 +199,47 @@ label {
   font-size: 14px;
 }
 input {
+  width: 100%;
+  min-width: 0;
   padding: 12px;
   border: 1px solid var(--vp-c-divider);
   border-radius: 8px;
   background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-1);
+  font-size: 16px;
 }
 .submit {
   width: 100%;
   margin-top: 22px;
   padding: 12px;
   border-radius: 10px;
-  background: var(--vp-button-brand-bg);
-  color: var(--vp-button-brand-text);
+  background: var(--vp-c-text-1);
+  color: var(--vp-c-bg);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.submit:hover:not(:disabled) {
+  background: var(--vp-c-text-2);
+}
+.session-hint {
+  margin: 14px 0 0;
+  font-size: 12px;
+  text-align: center;
+}
+.owner-hint {
+  min-height: 78px;
+  margin: 0;
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--vp-c-bg-soft);
 }
 button:disabled {
   opacity: 0.55;
-  cursor: wait;
+  cursor: default;
+}
+.submit:disabled {
+  cursor: not-allowed;
 }
 button:focus-visible,
 input:focus-visible {
