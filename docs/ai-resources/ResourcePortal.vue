@@ -11,6 +11,7 @@ const tabs = [
   { key: 'skillsmp', label: 'SkillsMP', mark: 'S', caption: 'Skill 目录 · 仓库 Star' },
   { key: 'skillhub', label: 'SkillHub', mark: 'H', caption: 'Skill 目录 · 平台收藏' },
   { key: 'linkly', label: 'Linkly AI', mark: 'L', caption: '综合榜 · WIS 评分' },
+  { key: 'agentskillshub', label: 'AgentSkillsHub', mark: 'A', caption: '仓库目录 · 公开元数据' },
 ]
 onMounted(() => document.documentElement.classList.add('ai-resources-active'))
 onBeforeUnmount(() => document.documentElement.classList.remove('ai-resources-active'))
@@ -101,7 +102,7 @@ function reloadRadar() {
         </section>
         <KeepAlive>
           <ResourceDirectory
-            v-if="selected === 'skillsmp' || selected === 'skillhub' || selected === 'linkly'"
+            v-if="['skillsmp', 'skillhub', 'linkly', 'agentskillshub'].includes(selected)"
             :key="selected"
             :source="selected"
           />

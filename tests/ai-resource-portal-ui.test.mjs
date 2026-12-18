@@ -135,6 +135,23 @@ test('same-page source tabs, directory pagination, filters, explicit failure and
     await click('重新读取')
     assert.equal(document.querySelectorAll('.directory-card').length, 1)
     app.unmount()
+    app = vue.createApp(Directory, { source: 'agentskillshub' })
+    app.mount('#app')
+    await flush()
+    assert.equal(calls.at(-1).searchParams.get('source'), 'agentskillshub')
+    assert.equal(calls.at(-1).searchParams.get('category'), '全部')
+    assert.match(document.querySelector('h2').textContent, /AgentSkillsHub 目录/)
+    assert.match(document.querySelector('.directory-explainer').textContent, /独立 SKILL.md/)
+    assert.match(
+      document.querySelector('.directory-reading-bar').textContent,
+      /按来源仓库 Star 排序/,
+    )
+    assert.match(document.body.textContent, /Jason Zhu/)
+    assert.equal(
+      document.querySelector('.directory-header a').href,
+      'https://agentskillshub.top/?tab=explore',
+    )
+    app.unmount()
     const stub = { template: '<div class="stub">站点内容</div>' }
     const Portal = await compile('ResourcePortal', {
       './ResourceLeaderboard.vue': { __esModule: true, default: stub },
@@ -143,7 +160,7 @@ test('same-page source tabs, directory pagination, filters, explicit failure and
     app = vue.createApp(Portal)
     app.mount('#app')
     await flush()
-    assert.equal(document.querySelectorAll('.portal-tabs button').length, 5)
+    assert.equal(document.querySelectorAll('.portal-tabs button').length, 6)
     assert.equal(document.documentElement.classList.contains('ai-resources-active'), true)
     await click('专注阅读')
     assert.equal(document.querySelector('.resource-portal').classList.contains('is-focused'), true)
@@ -159,6 +176,9 @@ test('same-page source tabs, directory pagination, filters, explicit failure and
     assert.equal(document.querySelector('iframe'), null)
     await click('Linkly AI')
     assert.equal(button('Linkly AI').getAttribute('aria-pressed'), 'true')
+    assert.equal(document.querySelector('iframe'), null)
+    await click('AgentSkillsHub')
+    assert.equal(button('AgentSkillsHub').getAttribute('aria-pressed'), 'true')
     assert.equal(document.querySelector('iframe'), null)
     await click('本站榜单')
     assert.equal(button('本站榜单').getAttribute('aria-pressed'), 'true')

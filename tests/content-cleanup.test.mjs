@@ -136,7 +136,7 @@ test('文章目录按主题保留旧栏目全部文章入口，原地址能够�
     /import \{ articles, categories, filterArticles \} from '\.\/catalog\.mjs'/,
   )
   const paths = articles.map((article) => article.url)
-  assert.equal(paths.length, 35)
+  assert.equal(paths.length, 42)
   assert.equal(new Set(paths).size, paths.length)
   assert.ok(paths.includes('/optimization/'))
   for (const pathname of paths) {

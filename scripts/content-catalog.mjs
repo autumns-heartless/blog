@@ -29,8 +29,37 @@ const labels = {
   'other/homeApp/index.md': '装修之家电选择',
   'other/pcInstall/pcinstall-index.md': '电脑软件与插件',
   'other/pcInstall/company-index.md': '工作资料与 Office 预览',
+  'other/pcInstall/nodeInstall.md': 'Node.js 开发环境：nvm 与 Volta',
+  'elpis/dsl/index.md': 'Elpis DSL 配置设计',
+  'elpis/dsl/index1.md': 'Elpis Schema 与 DSL 实践',
+  'elpis/dynamic-components/index.md': 'Elpis 动态组件设计',
+  'elpis/dynamic-components/index2.md': 'Elpis 动态组件进阶',
+  'elpis/elpis-core/index.md': 'Elpis Core 服务端架构',
+  'elpis/front-build/index.md': 'Elpis 前端构建体系',
+  'elpis/front-build/blocks/splitChunks.md': 'Webpack 代码分割与 splitChunks',
 }
-const functionPages = new Set(Object.keys(labels))
+const functionPages = new Set([
+  'index.md',
+  'articles/index.md',
+  'favorites/index.md',
+  'install/index.md',
+  'install/share/index.md',
+  'steam/index.md',
+  'ai-resources/index.md',
+  'prompts/index.md',
+  'prompts/explore/index.md',
+  'inspiration/index.md',
+  'optimization/index.md',
+  'todoList/index.md',
+  'todoList/recent.md',
+  'me/index.md',
+  'me/money-index.md',
+  'me/resume/index.md',
+  'other/index.md',
+  'firework/index.md',
+  'test-index.md',
+  'other/homeApp/index.md',
+])
 const loginHeading = /^(?:恭喜.*(?:登[录陆]).*成功|登[录陆]成功|认证回调)$/
 const privateFeatures =
   /^(?:favorites|inspiration|optimization)(?:\/|$)|^todoList\/recent\.md$|^archiving\/2026\/12\/(?:15\/tiaotiao|18\/tiaotiao-short)\.md$/
@@ -182,9 +211,20 @@ export async function collectContentCatalog(root = projectRoot, options = {}) {
     })
   }
   const aliases = new Map()
+  const includedSources = new Map()
   for (const file of pages.keys()) {
     const wrapper = file.replace(/\.md$/, '-index.md')
     if (pages.has(wrapper)) aliases.set(file, wrapper)
+  }
+  // A page made entirely of one Markdown include is a reading wrapper, not a second article.
+  for (const page of pages.values()) {
+    const include = page.body.trim().match(/^<!--\s*@include:\s*([^#\s]+\.md)\s*-->$/)
+    if (!include || /^(?:https?:|\/)/.test(include[1])) continue
+    const source = posix.normalize(posix.join(posix.dirname(page.file), include[1]))
+    if (source !== page.file && pages.has(source) && !aliases.has(source)) {
+      aliases.set(source, page.file)
+      includedSources.set(page.file, source)
+    }
   }
   // Some reading shells are named explicitly rather than foo-index.md.
   for (const page of pages.values()) {
@@ -198,7 +238,7 @@ export async function collectContentCatalog(root = projectRoot, options = {}) {
   )
   const collections = articles.flatMap((book) => {
     const file = fileOf(book.url)
-    return file.endsWith('/index.md') && !functionPages.has(file)
+    return file.endsWith('/index.md') && !functionPages.has(file) && book.collection !== false
       ? [{ book, prefix: file.slice(0, -'index.md'.length) }]
       : []
   })
@@ -210,7 +250,11 @@ export async function collectContentCatalog(root = projectRoot, options = {}) {
   for (const page of pages.values()) {
     if (aliases.has(page.file)) continue
     const rawFile = page.file.replace(/-index\.md$/, '.md')
-    const underlying = rawFile !== page.file ? pages.get(rawFile) : undefined
+    const underlying = includedSources.has(page.file)
+      ? pages.get(includedSources.get(page.file))
+      : rawFile !== page.file
+      ? pages.get(rawFile)
+      : undefined
     const target = page.target ? pages.get(page.target) : undefined
     const metadata = underlying || (loginHeading.test(page.heading) ? target : null) || page
     const book = bookForFile.get(page.file)
@@ -247,11 +291,12 @@ export async function collectContentCatalog(root = projectRoot, options = {}) {
       )
     const collectionShell = loginHeading.test(page.heading) && !underlying
     const kind =
-      collectionShell || functionPages.has(page.file)
+      book?.contentKind ||
+      (collectionShell || functionPages.has(page.file)
         ? 'page'
         : page.file.startsWith('relationgraph/')
         ? 'example'
-        : 'article'
+        : 'article')
     const tags = Array.isArray(metadata.data.tags)
       ? [
           ...new Set(

@@ -29,11 +29,11 @@ test('public bookshelf totals include nested articles without exposing their met
 })
 
 test('article catalog keeps unique local routes and all six existing topics', async () => {
-  assert.equal(articles.length, 35)
+  assert.equal(articles.length, 42)
   assert.equal(new Set(articles.map((book) => book.url)).size, articles.length)
   assert.deepEqual(
     categories.map((group) => filterArticles(group.id).length),
-    [7, 14, 1, 3, 8, 2],
+    [7, 14, 1, 5, 13, 2],
   )
   for (const book of articles) {
     assert.ok(book.url.startsWith('/') && !book.url.startsWith('//'))
@@ -44,6 +44,31 @@ test('article catalog keeps unique local routes and all six existing topics', as
   assert.equal(filterArticles('', '  deepSEEK  ')[0].title, 'DeepSeek R1 本地部署')
   assert.equal(filterArticles('vue', 'deepseek').length, 0)
   assert.equal(filterArticles('', 'no-matching-book-123').length, 0)
+})
+
+test('Elpis includes every chapter and tools are assigned to reading entries', () => {
+  const elpis = catalog.books.find((book) => book.url === '/elpis/index')
+  const chapters = catalog.entries.filter((entry) => entry.href.startsWith('/elpis/'))
+  assert.equal(chapters.length, 10)
+  assert.equal(elpis.count, chapters.length)
+  assert.deepEqual(new Set(elpis.hrefs), new Set(chapters.map((entry) => entry.href)))
+  assert.equal(new Set(chapters.map((entry) => entry.title)).size, chapters.length)
+  for (const href of [
+    '/other/pcInstall/pcinstall-index',
+    '/other/pcInstall/company-index',
+    '/other/pcInstall/',
+    '/other/pcInstall/vscode-setting-json',
+    '/other/pcInstall/nodeInstall',
+    '/other/performance/optimization',
+  ]) {
+    const entry = catalog.entries.find((entry) => entry.href === href)
+    assert.equal(entry.kind, 'article', href)
+    assert.equal(entry.bookIds.length, 1, href)
+  }
+  const inspector = catalog.books.find((book) => book.url === '/other/codeInspector/index')
+  assert.ok(!inspector.hrefs.includes('/other/pcInstall/nodeInstall'))
+  assert.ok(!elpis.hrefs.includes('/elpis/front-build/FrontendBuildStudyGuide'))
+  assert.ok(elpis.hrefs.includes('/elpis/front-build/'))
 })
 
 test('bookshelf filtering, views, dialog, base paths and lifecycle work together', async () => {
@@ -133,8 +158,8 @@ test('bookshelf filtering, views, dialog, base paths and lifecycle work together
     app = vue.createApp(Shelf)
     app.mount('#app')
     await flush()
-    assert.equal(document.querySelectorAll('[data-book-id]').length, 35)
-    assert.match(document.querySelector('.intro-stats').textContent, /35\s*个合集入口/)
+    assert.equal(document.querySelectorAll('[data-book-id]').length, articles.length)
+    assert.match(document.querySelector('.intro-stats').textContent, /42\s*个合集入口/)
     assert.ok(document.querySelector('.intro-stats').textContent.includes(String(bookStats.total)))
     assert.match(document.querySelector('.shelf-caption').textContent, /篇文章 \/ 示例/)
     await click('[data-category="vue"]')
@@ -146,7 +171,7 @@ test('bookshelf filtering, views, dialog, base paths and lifecycle work together
     assert.equal(document.querySelectorAll('[data-book-id]').length, 0)
     await click('.empty button')
     assert.equal(input.value, '')
-    assert.equal(document.querySelectorAll('[data-book-id]').length, 35)
+    assert.equal(document.querySelectorAll('[data-book-id]').length, articles.length)
     await click('[aria-label="目录视图"]')
     assert.ok(document.querySelector('.library.index-view'))
     await click('[aria-label="书架视图"]')
@@ -211,7 +236,7 @@ test('bookshelf filtering, views, dialog, base paths and lifecycle work together
     for (const listener of media[1].listeners) listener()
     await flush()
     assert.ok(document.querySelectorAll('.rack').length > originalShelves)
-    assert.equal(document.querySelectorAll('[data-book-id]').length, 35)
+    assert.equal(document.querySelectorAll('[data-book-id]').length, articles.length)
     await click('[data-book-id="0"]')
     app.unmount()
     app = null

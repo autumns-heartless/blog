@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { usePrivateCollection } from '../.vitepress/theme/composables/usePrivateCollection'
 import { NAV_DATA } from './data'
+import { presentSiteEntry } from './site-entry-presentation.mjs'
 
 type Entry = { title: string; href: string }
 type Group = { id: string; title: string; items: Entry[] }
@@ -41,6 +42,9 @@ const count = computed(
   () => data.value?.groups.reduce((sum, group) => sum + group.items.length, 0) || 0,
 )
 const blogs = NAV_DATA[0]
+const visibleEntries = computed(() =>
+  visibleGroups.value.flatMap((group) => group.items).map(presentSiteEntry),
+)
 </script>
 
 <template>
@@ -48,8 +52,8 @@ const blogs = NAV_DATA[0]
     <div class="site-navigation-main">
       <section v-if="data" class="member-navigation" data-pagefind-ignore aria-label="站内内容">
         <div class="member-tools">
-          <p>
-            站内内容
+          <p id="站内入口">
+            站内入口
             <span>{{ count }} 个入口</span>
           </p>
           <label class="navigation-search">
@@ -60,23 +64,9 @@ const blogs = NAV_DATA[0]
         <div v-if="!visibleGroups.length" class="navigation-empty" role="status">
           没有找到对应页面，换个关键词试试。
         </div>
-        <details
-          v-for="group in visibleGroups"
-          :key="group.id"
-          class="navigation-group"
-          :open="group.id === 'everyday' || !!query.trim()"
-        >
-          <summary>
-            <h2 :id="'site-' + group.id">{{ group.title }}</h2>
-            <span>{{ group.items.length }}</span>
-          </summary>
-          <div class="navigation-entries">
-            <a v-for="item in group.items" :key="item.href" :href="item.href">
-              <span>{{ item.title }}</span>
-              <span class="entry-arrow" aria-hidden="true">↗</span>
-            </a>
-          </div>
-        </details>
+        <div class="navigation-entries">
+          <MNavLinks title="" :items="visibleEntries" />
+        </div>
       </section>
       <section class="followed-blogs" aria-label="关注博客">
         <MNavLinks :title="blogs.title" :items="blogs.items" />
@@ -84,9 +74,7 @@ const blogs = NAV_DATA[0]
     </div>
     <aside class="site-navigation-toc" aria-label="目录">
       <strong>目录</strong>
-      <a v-for="group in visibleGroups" :key="group.id" :href="'#site-' + group.id">
-        {{ group.title }}
-      </a>
+      <a v-if="visibleEntries.length" href="#站内入口">站内入口</a>
       <a href="#关注博客">关注博客</a>
     </aside>
   </div>
@@ -151,67 +139,6 @@ const blogs = NAV_DATA[0]
   border-radius: 8px;
   border: 1px solid var(--vp-c-divider);
   font-size: 14px;
-}
-.navigation-group {
-  border-bottom: 1px solid var(--vp-c-divider);
-}
-.navigation-group summary {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  cursor: pointer;
-  list-style: none;
-  padding: 18px 0;
-}
-.navigation-group summary::-webkit-details-marker {
-  display: none;
-}
-.navigation-group summary::after {
-  content: '+';
-  margin-left: auto;
-  font-size: 20px;
-  color: var(--vp-c-text-2);
-}
-.navigation-group[open] summary::after {
-  content: '−';
-}
-.navigation-group summary h2 {
-  border: 0;
-  margin: 0;
-  padding: 0;
-  font-size: 20px;
-  scroll-margin-top: 104px;
-}
-.navigation-group summary > span {
-  color: var(--vp-c-text-3);
-  font-size: 13px;
-}
-.navigation-entries {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  padding: 0 0 24px;
-}
-.navigation-entries a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  color: var(--vp-c-text-1);
-  text-decoration: none;
-  background: var(--vp-c-bg-soft);
-  padding: 14px 16px;
-  border-radius: 8px;
-  font-weight: 400;
-  font-size: 14px;
-}
-.navigation-entries a:hover {
-  color: var(--vp-c-brand-1);
-  background: var(--vp-c-default-soft);
-}
-.entry-arrow {
-  color: var(--vp-c-text-3);
-  flex-shrink: 0;
 }
 .navigation-empty {
   padding: 24px 0;

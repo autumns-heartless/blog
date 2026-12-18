@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { withBase } from 'vitepress'
 import { slugify } from '@mdit-vue/shared'
 
@@ -25,6 +25,13 @@ const svg = computed(() => {
   if (typeof props.icon === 'object') return props.icon.svg
   return ''
 })
+const imageFailed = ref(false)
+watch(
+  () => props.icon,
+  () => {
+    imageFailed.value = false
+  },
+)
 </script>
 
 <template>
@@ -34,12 +41,22 @@ const svg = computed(() => {
       <img src="/images/download.svg" class="download-svg" v-if="props.canDownLoad" />
       <div class="box-header">
         <div v-if="svg" class="icon" v-html="svg"></div>
-        <div v-else-if="icon && typeof icon === 'string'" class="icon">
-          <img
-            :src="withBase(icon)"
-            :alt="title"
-            onerror="this.parentElement.style.display='none'"
-          />
+        <div v-else-if="icon && typeof icon === 'string' && !imageFailed" class="icon">
+          <img :src="withBase(icon)" alt="" loading="lazy" @error="imageFailed = true" />
+        </div>
+        <div v-else class="icon" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M4 4h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v16h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4Z M12 5v16"
+            />
+          </svg>
         </div>
         <h5 v-if="title" :id="formatTitle" class="title">{{ title }}</h5>
       </div>
@@ -83,6 +100,7 @@ const svg = computed(() => {
   }
 
   .icon {
+    flex-shrink: 0;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -96,6 +114,9 @@ const svg = computed(() => {
     :deep(svg) {
       width: var(--m-nav-icon-size);
       fill: currentColor;
+    }
+    :deep(svg[fill='none']) {
+      fill: none;
     }
     :deep(img) {
       border-radius: 4px;

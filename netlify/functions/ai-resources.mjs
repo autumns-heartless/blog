@@ -14,6 +14,7 @@ const CYCLE_INTERVAL = 6 * 60 * 60_000
 const SOURCES = [
   { name: 'GitHub 公开 AI 生态仓库', url: 'https://docs.github.com/en/rest/search/search' },
   { name: 'SkillsMP 独立 Skill 目录', url: 'https://skillsmp.com' },
+  { name: 'AgentSkillsHub 公开仓库线索', url: 'https://agentskillshub.top/?tab=explore' },
   { name: 'SkillHub 分类与中文用途目录', url: 'https://skillhub.cn/skills' },
   { name: 'Vibe Coding 雷达精选线索', url: 'https://radar.lyihub.com/skills.html' },
   { name: 'skills.sh 热门 Skill 目录', url: 'https://skills.sh' },
