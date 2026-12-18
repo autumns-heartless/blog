@@ -91,7 +91,7 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: MouseEvent) => {
     </template>
 
     <template #nav-bar-content-after><SiteLoginButton /></template>
-    <template #nav-screen-content-after><SiteLoginButton /></template>
+    <template #nav-screen-content-after><SiteLoginButton mobile /></template>
 
     <template #home-hero-actions-after>
       <!-- 梅林宝宝 -->
