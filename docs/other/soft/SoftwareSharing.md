@@ -1,5 +1,10 @@
 ---
-title: 私密文章
+tags:
+  - 效率工具
+  - 截图录屏
+  - 远程连接
+  - 局域网共享
+title: '💻 软件分享'
 privateArticle: true
 ---
 

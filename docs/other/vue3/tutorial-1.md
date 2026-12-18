@@ -8,7 +8,10 @@ duration: 15
 categories:
   - vue3
 tags:
-  - vue3
+  - Vue 3
+  - 组合式 API
+  - 响应式
+  - 组件开发
 privateArticle: true
 ---
 

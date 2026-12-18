@@ -8,6 +8,10 @@ categories:
   - 学习
 tags:
   - Elpis
+  - Vue 3
+  - 动态组件
+  - Schema
+  - 组件注册
 aside: true
 editLink: false
 lastUpdated: false

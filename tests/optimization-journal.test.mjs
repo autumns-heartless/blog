@@ -33,14 +33,14 @@ const request = (auth, method = 'GET') =>
 const require = createRequire(import.meta.url)
 const { transformWithEsbuild } = createRequire(require.resolve('vitepress/package.json'))('vite')
 
-test('authenticated navigation includes the series entrance without serializing article content', async () => {
+test('the article catalog keeps the series entrance and site navigation does not duplicate it', async () => {
   const { collectSiteNavigation } = await import('../scripts/site-navigation-catalog.mjs')
+  const { articles } = await import('../docs/articles/catalog.mjs')
   const catalog = await collectSiteNavigation()
-  const entry = catalog.groups
-    .find((group) => group.id === 'everyday')
-    .items.find((item) => item.href === '/optimization/')
-  assert.deepEqual(entry, { title: '博客进化日志', href: '/optimization/' })
-  assert.deepEqual(Object.keys(entry).sort(), ['href', 'title'])
+  assert.ok(articles.some((article) => article.url === '/optimization/'))
+  assert.ok(
+    !catalog.groups.some((group) => group.items.some((item) => item.href === '/optimization/')),
+  )
 })
 
 async function endpoint(userInfo, data = fixture) {

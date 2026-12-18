@@ -7,6 +7,7 @@ export function usePrivateCollection<T>(
     | '/.netlify/functions/favorites'
     | '/.netlify/functions/install'
     | '/.netlify/functions/site-navigation'
+    | '/.netlify/functions/content-index'
     | '/.netlify/functions/optimization-journal',
   parse: (value: any) => T,
 ) {
@@ -15,6 +16,7 @@ export function usePrivateCollection<T>(
       '/.netlify/functions/favorites': 'favorites:read',
       '/.netlify/functions/install': 'install:read',
       '/.netlify/functions/site-navigation': 'site-navigation:read',
+      '/.netlify/functions/content-index': 'site-navigation:read',
       '/.netlify/functions/optimization-journal': 'optimization:read',
     } as const
   )[endpoint]

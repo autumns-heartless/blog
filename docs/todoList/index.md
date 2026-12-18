@@ -1,5 +1,11 @@
 ---
 layoutClass: todo-study-page
+tags:
+  - 学习计划
+  - 前端开发
+  - 全栈开发
+  - GIS
+  - AI
 ---
 
 <script setup>

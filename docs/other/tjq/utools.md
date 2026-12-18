@@ -7,7 +7,10 @@ duration: 6
 categories:
   - 电脑软件
 tags:
-  - 效率软件
+  - uTools
+  - 效率工具
+  - 应用启动器
+  - 插件工具箱
 ---
 
 <BackTop />

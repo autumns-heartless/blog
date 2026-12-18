@@ -79,7 +79,13 @@ async function evaluate(source, path, imports, globals = {}) {
   return module.exports
 }
 
-async function collectionHarness({ fetch, authenticated = true, tokenError } = {}) {
+async function collectionHarness({
+  fetch,
+  authenticated = true,
+  tokenError,
+  endpoint = '/.netlify/functions/favorites',
+  permissions,
+} = {}) {
   const time = clock()
   const mounted = [],
     unmounted = []
@@ -88,7 +94,7 @@ async function collectionHarness({ fetch, authenticated = true, tokenError } = {
   const session = {
     status: authenticated ? 'authenticated' : 'guest',
     role: authenticated ? 'owner' : 'guest',
-    permissions: authenticated ? ['favorites:read'] : [],
+    permissions: permissions || (authenticated ? ['favorites:read'] : []),
     error: '',
   }
   const globals = {
@@ -143,7 +149,7 @@ async function collectionHarness({ fetch, authenticated = true, tokenError } = {
     },
     globals,
   )
-  const page = usePrivateCollection('/.netlify/functions/favorites', (value) => {
+  const page = usePrivateCollection(endpoint, (value) => {
     if (!Array.isArray(value?.favorites)) throw new Error('Invalid collection')
     return value
   })
@@ -417,4 +423,80 @@ test('统一会话撤销权限立即清正文和下载，旧响应不能恢复�
   h.unmounted.forEach((fn) => fn())
   assert.equal(h.foreground, 0)
   assert.equal(h.time.size, 0)
+})
+
+test('内容索引使用站内导航权限，权限撤销清空归档数据且不继续请求', async () => {
+  let requests = 0
+  const h = await collectionHarness({
+    endpoint: '/.netlify/functions/content-index',
+    permissions: ['site-navigation:read'],
+    fetch: (url) => {
+      assert.equal(url, '/.netlify/functions/content-index')
+      requests++
+      return Response.json(payload)
+    },
+  })
+  h.mounted.forEach((fn) => fn())
+  await flush()
+  assert.ok(h.page.data.value)
+  assert.equal(requests, 1)
+  h.session.permissions = ['prompts:read']
+  h.events.get('site-session-changed')()
+  await flush()
+  assert.equal(h.page.data.value, undefined)
+  assert.match(h.page.errorMessage.value, /没有.*权限/)
+  assert.equal(requests, 1)
+  h.unmounted.forEach((fn) => fn())
+})
+
+test('内容索引开发代理转发Cookie及Authorization并保留查询参数', async () => {
+  let received, middleware
+  const plugin = await moduleAt(
+    'docs/.vitepress/plugins/content-index.ts',
+    {
+      '../theme/utils/auth/auth_config.js': { authConfig: { domain: 'auth.example.test' } },
+      '../../../scripts/content-catalog.mjs': { collectContentCatalog() {} },
+      '../../../netlify/functions/lib/content-index-handler.mjs': {
+        createContentIndexHandler: () => async (request) => {
+          received = request
+          return Response.json({ ok: true }, { headers: { 'Cache-Control': 'private, no-store' } })
+        },
+      },
+    },
+    { Headers, Request, Response },
+  )
+  plugin.contentIndexPlugin().configureServer({
+    middlewares: {
+      use(path, handle) {
+        assert.equal(path, '/.netlify/functions/content-index')
+        middleware = handle
+      },
+    },
+  })
+  const response = {
+    headers: {},
+    setHeader(name, value) {
+      this.headers[name] = value
+    },
+    end(body) {
+      this.body = body
+    },
+  }
+  await middleware(
+    {
+      method: 'GET',
+      url: '/?kind=article',
+      headers: { cookie: 'blog_session=test-only-cookie', authorization: 'Bearer test-only-token' },
+    },
+    response,
+  )
+  assert.equal(received.headers.get('Cookie'), 'blog_session=test-only-cookie')
+  assert.equal(received.headers.get('Authorization'), 'Bearer test-only-token')
+  assert.equal(new URL(received.url).searchParams.get('kind'), 'article')
+  assert.equal(response.statusCode, 200)
+  assert.equal(response.headers['cache-control'], 'private, no-store')
+  assert.deepEqual(JSON.parse(response.body), { ok: true })
+  const config = await readFile(new URL('docs/.vitepress/config.ts', root), 'utf8')
+  assert.match(config, /siteAuthPlugin\(\)/)
+  assert.match(config, /contentIndexPlugin\(\)/)
 })

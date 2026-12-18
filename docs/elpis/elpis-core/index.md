@@ -7,7 +7,11 @@ duration: 10
 categories:
   - 学习
 tags:
-  - 学习
+  - Elpis
+  - Node.js
+  - BFF
+  - 服务端架构
+  - 请求生命周期
 aside: true
 editLink: false
 lastUpdated: false

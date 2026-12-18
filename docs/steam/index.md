@@ -9,6 +9,10 @@ lastUpdated: false
 editLink: false
 prev: false
 next: false
+tags:
+  - Steam
+  - 游戏
+  - 数据榜单
 ---
 
 <script setup>

@@ -8,7 +8,10 @@ duration: 2
 categories:
   - 项目依赖
 tags:
-  - 项目依赖
+  - Code Inspector
+  - 源码定位
+  - 开发效率
+  - 前端工程化
 privateArticle: true
 ---
 

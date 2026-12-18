@@ -9,6 +9,10 @@ head:
   - - meta
     - name: robots
       content: noindex, nofollow, noarchive
+tags:
+  - 博客优化
+  - 经验复盘
+  - 工程实践
 ---
 
 <script setup>

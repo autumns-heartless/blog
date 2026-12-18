@@ -8,6 +8,10 @@ head:
   - - meta
     - name: robots
       content: noindex, noarchive
+tags:
+  - 收藏夹
+  - 知识管理
+  - 阅读
 ---
 
 <script setup>

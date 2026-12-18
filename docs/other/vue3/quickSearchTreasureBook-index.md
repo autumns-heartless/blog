@@ -1,5 +1,10 @@
 ---
 sidebar: false
+tags:
+  - Vue 3
+  - API 速查
+  - 组合式 API
+  - TypeScript
 ---
 
 <AuthGuard>

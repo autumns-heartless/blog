@@ -11,6 +11,14 @@ export const nav: DefaultTheme.Config['nav'] = [
     activeMatch: '^/(articles|workflow|efficiency|other|relationgraph)(/|$)',
   },
   {
+    text: '内容索引',
+    activeMatch: '^/(tag|archiving)/?(?:index(?:\\.html)?)?$',
+    items: [
+      { text: '标签浏览', link: '/tag/' },
+      { text: '时间归档', link: '/archiving/' },
+    ],
+  },
+  {
     text: symbiosis.text,
     link: symbiosis.items[0].link,
     activeMatch: `^(?:${symbiosis.items.map(({ link }) => link).join('|')})$`,

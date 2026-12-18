@@ -1,7 +1,7 @@
-import { readdir, readFile, mkdir, writeFile } from 'node:fs/promises'
-import { resolve, relative, dirname } from 'node:path'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { resolve, dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import matter from 'gray-matter'
+import { collectContentCatalog, writeContentCatalog } from './content-catalog.mjs'
 
 const projectRoot = fileURLToPath(new URL('../', import.meta.url))
 const groups = [
@@ -54,21 +54,6 @@ const everyday = new Set([
   'tag/index.md',
   'archiving/index.md',
 ])
-async function walk(directory) {
-  const entries = await readdir(directory, { withFileTypes: true })
-  const nested = await Promise.all(
-    entries
-      .filter((e) => !e.name.startsWith('.') && e.name !== 'public')
-      .map((e) =>
-        e.isDirectory()
-          ? walk(resolve(directory, e.name))
-          : e.name.endsWith('.md')
-          ? [resolve(directory, e.name)]
-          : [],
-      ),
-  )
-  return nested.flat()
-}
 function groupOf(file) {
   if (everyday.has(file)) return 'everyday'
   if (/^(workflow|efficiency|elpis)\//.test(file) || file.startsWith('other/deepseek/'))
@@ -80,30 +65,19 @@ function groupOf(file) {
   if (file.startsWith('archiving/')) return 'archive'
   return 'personal'
 }
-export async function collectSiteNavigation(root = projectRoot) {
-  const docs = resolve(root, 'docs')
-  const files = (await walk(docs)).map((file) => relative(docs, file).replaceAll('\\', '/')).sort()
-  const names = new Set(files)
+function navigationFromCatalog(catalog) {
   const result = groups.map(([id, title]) => ({ id, title, items: [] }))
-  for (const file of files) {
+  for (const entry of catalog.entries) {
     if (
-      ['index.md', 'callback.md', '404.md', 'wine/index.md', 'other/jwc/index.md'].includes(file) ||
-      file.startsWith('nav/') ||
-      file.startsWith('other/openSource/')
+      entry.bookIds.length ||
+      entry.href === '/' ||
+      /^\/(?:archiving|tag|nav)(?:\/|$)/.test(entry.href)
     )
       continue
-    // Existing -index pages are the intended login/reader entrances for these articles.
-    if (names.has(file.replace(/\.md$/, '-index.md'))) continue
-    const { data, content } = matter(await readFile(resolve(docs, file), 'utf8'))
-    const heading = content.match(/^#\s+(.+)$/m)?.[1]
-    const fallback = file.replace(/(?:\/index)?\.md$/, '').replaceAll('/', ' · ')
-    const title = String(labels[file] || data.title || heading || fallback)
-      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-      .replace(/<[^>]*>/g, '')
-      .replace(/[*`]/g, '')
-      .trim()
-    const href = '/' + file.replace(/\.md$/, '').replace(/(^|\/)index$/, '$1')
-    result.find((group) => group.id === groupOf(file)).items.push({ title, href })
+    const file = entry.href.slice(1) + (entry.href.endsWith('/') ? 'index.md' : '.md')
+    result
+      .find((group) => group.id === groupOf(file))
+      .items.push({ title: labels[file] || entry.title, href: entry.href })
   }
   for (const group of result)
     group.items.sort((a, b) => {
@@ -116,8 +90,12 @@ export async function collectSiteNavigation(root = projectRoot) {
     })
   return { groups: result.filter((group) => group.items.length) }
 }
+export async function collectSiteNavigation(root = projectRoot) {
+  return navigationFromCatalog(await collectContentCatalog(root))
+}
 export async function writeSiteNavigation(root = projectRoot) {
-  const catalog = await collectSiteNavigation(root)
+  const content = await writeContentCatalog(root)
+  const catalog = navigationFromCatalog(content)
   const destination = resolve(root, '.generated/site-navigation.mjs')
   await mkdir(dirname(destination), { recursive: true })
   await writeFile(destination, 'export default ' + JSON.stringify(catalog, null, 2) + '\n')

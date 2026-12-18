@@ -1,5 +1,10 @@
 ---
-title: 私密文章
+tags:
+  - VS Code
+  - 编辑器扩展
+  - 代码调试
+  - 开发效率
+title: 'VSCode 插件分享'
 privateArticle: true
 ---
 

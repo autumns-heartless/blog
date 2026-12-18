@@ -4,6 +4,11 @@ lastUpdated: false
 footer: false
 date: 2024/09/09
 title: LJRS述职
+tags:
+  - 工作述职
+  - 组件库
+  - 前端工程化
+  - 团队管理
 privateArticle: true
 ---
 

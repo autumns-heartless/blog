@@ -7,7 +7,7 @@ categories:
 tags:
   - MoneyPrinterTurbo
   - AI 视频
-  - 开源工具
+  - 短视频制作
   - Windows
 ---
 

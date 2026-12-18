@@ -8,8 +8,10 @@ categories:
   - 打包部署
   - VSCode插件
 tags:
-  - 打包部署
-  - VSCode插件
+  - VS Code
+  - SFTP
+  - 文件同步
+  - 部署
 privateArticle: true
 ---
 

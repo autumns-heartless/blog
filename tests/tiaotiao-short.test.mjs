@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { journal } from '../netlify/functions/tiaotiao-short.mjs'
 import { collectSiteNavigation } from '../scripts/site-navigation-catalog.mjs'
+import { collectContentCatalog } from '../scripts/content-catalog.mjs'
 
 const path = '/archiving/2026/12/18/tiaotiao-short'
 const endpoint = 'https://example.org/.netlify/functions/tiaotiao-short'
@@ -54,7 +55,8 @@ test('missing or damaged progress data never falls back to the old conversations
 
 test('only the journal and progress page remain in the archive and the new page contains only a login shell', async () => {
   const { groups } = await collectSiteNavigation()
-  const { items } = groups.find((group) => group.id === 'archive')
+  assert.ok(!groups.some((group) => group.id === 'archive'))
+  const { entries: items } = await collectContentCatalog()
   assert.ok(!items.some((item) => item.href.endsWith('/symbiosis-guide')))
   for (const href of [path, '/archiving/2026/12/15/tiaotiao']) {
     assert.equal(items.filter((item) => item.href === href).length, 1)

@@ -7,7 +7,10 @@ duration: 2
 categories:
   - vben
 tags:
-  - vben
+  - Vben Admin
+  - Vue 3
+  - 表格组件
+  - 表单组件
 privateArticle: true
 ---
 

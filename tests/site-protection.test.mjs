@@ -122,7 +122,7 @@ test('content index permission filtering preserves coherent counts and book link
   ], stats: {} }, { role: 'friend', permissions: ['site-navigation:read'] })
   assert.deepEqual(value.entries, [publicEntry])
   assert.deepEqual(value.books[0].hrefs, ['/steam/'])
-  assert.equal(value.books[0].count, 1)
+  assert.equal(value.books[0].count, 0)
   assert.deepEqual(value.stats, {total: 1, articles: 0, examples: 0, pages: 1, undated: 1})
   assert.equal(routePermission('/archiving/2026/12/15/tiaotiao'), 'journals:read')
 })

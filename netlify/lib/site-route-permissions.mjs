@@ -74,7 +74,7 @@ export function filterNavigation(catalog, access) {
       entries,
       books: catalog.books.map((book) => {
         const visibleHrefs = book.hrefs.filter((href) => hrefs.has(href))
-        return { ...book, hrefs: visibleHrefs, count: visibleHrefs.length }
+        return { ...book, hrefs: visibleHrefs, count: entries.filter((entry) => visibleHrefs.includes(entry.href) && entry.kind !== 'page').length }
       }),
       stats: {
         total: entries.length,

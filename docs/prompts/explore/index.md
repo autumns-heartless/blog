@@ -8,6 +8,10 @@ outline: false
 comment: false
 lastUpdated: false
 editLink: false
+tags:
+  - AI
+  - 提示词
+  - 社区资源
 ---
 
 <script setup>

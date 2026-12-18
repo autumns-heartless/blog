@@ -1,5 +1,10 @@
 ---
 sidebar: false
+tags:
+  - Vue 3
+  - 组合式 API
+  - 响应式
+  - 组件开发
 ---
 
 <AuthGuard>

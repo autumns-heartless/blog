@@ -1,5 +1,10 @@
 ---
 sidebar: false
+tags:
+  - 效率工具
+  - 截图录屏
+  - 远程连接
+  - 局域网共享
 ---
 
 <AuthGuard>

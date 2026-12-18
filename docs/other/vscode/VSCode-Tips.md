@@ -1,5 +1,10 @@
 ---
-title: 私密文章
+tags:
+  - VS Code
+  - 快捷键
+  - 代码片段
+  - 开发效率
+title: 'VSCode 小技巧'
 privateArticle: true
 ---
 

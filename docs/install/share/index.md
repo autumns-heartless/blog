@@ -5,6 +5,11 @@ layout: page
 comment: false
 sidebar: false
 date: 2026/12/15
+tags:
+  - Windows
+  - macOS
+  - 软件安装
+  - 开发环境
 ---
 
 <script setup>

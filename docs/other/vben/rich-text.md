@@ -7,7 +7,10 @@ duration: 4
 categories:
   - vben
 tags:
-  - vben
+  - Vben Admin
+  - 富文本编辑器
+  - 文件上传
+  - 视频上传
 ---
 
 # vben 框架 更改富文本上传视频

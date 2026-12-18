@@ -8,7 +8,10 @@
   categories:
     - 项目依赖
   tags:
-    - 项目依赖
+    - Code Inspector
+    - 插件配置
+    - 源码定位
+    - 前端工程化
 ---
 
 <BackTop />
