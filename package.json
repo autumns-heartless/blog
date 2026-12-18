@@ -27,7 +27,7 @@
     "deploy:build": "npm run build && npm run deploy",
     "test:articles": "node --test tests/article-bookshelf.test.mjs",
     "test:content-index": "node --test tests/content-catalog.test.mjs tests/content-index.test.mjs tests/content-tags.test.mjs tests/site-navigation.test.mjs tests/tag.test.mjs tests/tag-dev.test.mjs tests/word-cloud.test.mjs tests/article-bookshelf.test.mjs",
-    "test:access": "cross-env NODE_ENV=test node --test tests/site-auth.test.mjs tests/site-protection.test.mjs tests/site-session-ui.test.mjs tests/personal-prompts.test.mjs tests/private-articles.test.mjs tests/private-article-ui.test.mjs tests/private-build.test.mjs",
+    "test:access": "cross-env NODE_ENV=test node --test tests/site-auth.test.mjs tests/site-protection.test.mjs tests/site-session-ui.test.mjs tests/site-login-presentation.test.mjs tests/personal-prompts.test.mjs tests/private-articles.test.mjs tests/private-article-ui.test.mjs tests/private-build.test.mjs",
     "check:private-build": "node scripts/check-private-build.mjs"
   },
   "repository": {
