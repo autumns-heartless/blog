@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { prompts, filterPrompts } from '../docs/prompts/prompts.mjs'
 import { entries as externalPrompts } from '../scripts/data/prompt-translations.mjs'
 import { entries as trialPrompts } from '../scripts/data/prompt-translations-trial-100.mjs'
+import { evaluateOutput } from '../scripts/lib/prompt-translation-queue.mjs'
 
 const externalPromptCategories = [
   '编程与工程',
@@ -107,11 +108,18 @@ test('广场通过云端接口加载，前端源码不再引入本地提示词�
   assert.match(source, /prompt-catalog/)
 })
 
-test('设计提案保留先审阅后写代码的约束，所有翻译保留来源数字', () => {
+test('设计提案保留审阅约束，直译保留数字，编辑修订必须与批准内容一致', () => {
   const proposal = externalPrompts.find((entry) => entry.source.title.includes('Kickstart Prompt'))
   assert.match(proposal.prompt, /不要.*(?:编写|写|生成).*代码|(?:暂时|先).*不.*(?:编写|写).*代码/)
   assert.match(proposal.prompt, /字体|排版/)
   for (const entry of externalPrompts) {
+    if (entry.editorialRepair) {
+      const fields = ['id', 'title', 'category', 'tags', 'summary', 'explanation', 'useWhen', 'result', 'inputs', 'prompt']
+      const output = Object.fromEntries(fields.map((key) => [key, entry[key]]))
+      const result = evaluateOutput([entry], [output])
+      assert.equal(result.ok, true, `${entry.id}: ${JSON.stringify(result.errors)}`)
+      continue
+    }
     const significantNumbers = [...new Set(entry.originalPrompt.match(/\b\d+(?:\.\d+)?\b/g) || [])]
     for (const number of significantNumbers) {
       // Chinese list punctuation may replace English list punctuation, not values.
