@@ -292,10 +292,10 @@ function variableTokens(value) {
   return tokens
 }
 function preservedTokens(source, translated) {
-  const urls = /https?:\/\/[^\s<>"'`\[\]{}()（）【】「」『』“”‘’，。；！？、]+/g
+  const urls = /https?:\/\/[^\s<>"'`\[\]{}()（）【】「」『』“”‘’，。；：！？、]+/g
   const numbers = /[+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g
   const urlTokens = (value) =>
-    (value.match(urls) || []).map((token) => token.replace(/[.,;!]+$/, ''))
+    (value.match(urls) || []).map((token) => token.replace(/[.,;!:]+$/, ''))
   return {
     variables:
       canonical(tokenCounts(variableTokens(source))) ===

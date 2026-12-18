@@ -249,6 +249,16 @@ test('Chinese punctuation delimits URLs without relaxing URL equality', () => {
   }
 })
 
+test('URL sentence-ending colons are punctuation while ports and path colons remain significant', () => {
+  const source = sourceEntry('a', { originalPrompt: 'Source https://example.com:8443/a:b: instructions' })
+  const prompt = '来源 https://example.com:8443/a:b：说明'
+  assert.equal(evaluateOutput([source], [translated('a', { prompt })]).ok, true)
+  for (const changed of [prompt.replace('8443', '8444'), prompt.replace('/a:b', '/a:c')]) {
+    const result = evaluateOutput([source], [translated('a', { prompt: changed })])
+    assert.ok(result.errors.some(error => error.code === 'changed_urls'))
+  }
+})
+
 test('extreme length is a review warning, never a shortening failure', () => {
   const source = sourceEntry('a', { originalPrompt: 'Explain this subject. '.repeat(100) })
   const result = evaluateOutput([source], [translated('a', { prompt: '请解释主题。' })])
