@@ -5,6 +5,7 @@ import test from 'node:test'
 import vm from 'node:vm'
 import { JSDOM } from 'jsdom'
 import * as model from '../docs/ai-resources/resource-model.mjs'
+import { createResourceClient } from '../docs/ai-resources/resource-client.mjs'
 
 const require = createRequire(import.meta.url)
 const { transformWithEsbuild } = createRequire(require.resolve('vitepress/package.json'))('vite')
@@ -135,7 +136,7 @@ test('rendered board supports filtering, details, failed refresh retention, retr
   let fail = false
   const timers = new Map()
   let sequence = 0
-  vm.runInNewContext(code, {
+  const context = {
     module,
     exports: module.exports,
     window: dom.window,
@@ -150,16 +151,25 @@ test('rendered board supports filtering, details, failed refresh retention, retr
     },
     clearTimeout: (id) => timers.delete(id),
     fetch: async (url) => {
-      assert.equal(url, '/api/ai-resources')
+      assert.ok(['/api/ai-resources', '/api/ai-resources?cached=1'].includes(url))
       calls++
       if (fail) throw new Error('Network unavailable')
       return { ok: true, json: async () => snapshot() }
     },
-    require: (name) => (name === 'vue' ? vue : model),
-  })
+  }
+  const client = createResourceClient({ fetchImpl: context.fetch })
+  context.require = (name) =>
+    name === 'vue'
+      ? vue
+      : name === './resource-client.mjs'
+      ? { resourceClient: client }
+      : name === './ResourceSkeleton.vue'
+      ? { default: { template: '<div class="resource-skeleton"></div>' }, __esModule: true }
+      : model
+  vm.runInNewContext(code, context)
   const app = vue.createApp(module.exports.default)
   const flush = async () => {
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 20; i++) {
       await Promise.resolve()
       await vue.nextTick()
     }
@@ -175,7 +185,7 @@ test('rendered board supports filtering, details, failed refresh retention, retr
   try {
     app.mount('#app')
     await flush()
-    assert.equal(calls, 1)
+    assert.equal(calls, 2)
     assert.match(document.querySelector('.coverage-panel').textContent, /MCP 官方 Registry/)
     assert.match(document.querySelector('.coverage-panel').textContent, /采集尚未完成/)
     assert.match(document.querySelector('.update-controls').textContent, /每分钟/)
@@ -199,7 +209,7 @@ test('rendered board supports filtering, details, failed refresh retention, retr
     assert.equal(document.querySelectorAll('.resource-row').length, 1)
     await click('.view-toggle button', '卡片')
     assert.equal(document.querySelector('.resource-list').classList.contains('card-layout'), true)
-    assert.equal(calls, 1)
+    assert.equal(calls, 2)
     await click('.view-toggle button', '列表')
     assert.equal(document.querySelector('.resource-list').classList.contains('card-layout'), false)
     await click('.reader-trigger', '用途与使用入口')

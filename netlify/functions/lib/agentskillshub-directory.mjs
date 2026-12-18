@@ -1,6 +1,7 @@
 import { classifySkill } from './ai-skills-discovery.mjs'
 
 export const AGENTSKILLSHUB_INDEX_URL = 'https://agentskillshub.top/search-index.json'
+export const AGENTSKILLSHUB_META_URL = 'https://agentskillshub.top/search-index-meta.json'
 export const AGENTSKILLSHUB_URL = 'https://agentskillshub.top/?tab=explore'
 const CACHE_MS = 5 * 60_000
 const labels = {
@@ -55,9 +56,28 @@ export function createAgentSkillsHubDirectory({ fetch: fetcher, now }) {
   let cached
   let pending
   async function index() {
-    if (cached && now() - cached.time < CACHE_MS) return cached.data
+    if (cached && now() - cached.time < CACHE_MS) return cached
     if (!pending)
       pending = (async () => {
+        if (cached) {
+          const response = await fetcher(AGENTSKILLSHUB_META_URL, {
+            headers: { Accept: 'application/json' },
+            signal: AbortSignal.timeout(5000),
+          })
+          if (!response.ok) throw new Error('AgentSkillsHub 索引更新信息暂不可用')
+          const meta = await response.json()
+          if (
+            meta?.v !== 1 ||
+            !Number.isFinite(Date.parse(meta.generated_at)) ||
+            !Number.isSafeInteger(meta.count) ||
+            meta.count < 0
+          )
+            throw new Error('AgentSkillsHub 索引更新信息格式异常')
+          if (meta.generated_at === cached.data.generatedAt && meta.count === cached.sourceCount) {
+            cached.time = now()
+            return cached
+          }
+        }
         const response = await fetcher(AGENTSKILLSHUB_INDEX_URL, {
           headers: { Accept: 'application/json' },
           signal: AbortSignal.timeout(15000),
@@ -67,36 +87,54 @@ export function createAgentSkillsHubDirectory({ fetch: fetcher, now }) {
           throw new Error('AgentSkillsHub 索引超出读取范围')
         const body = await response.text()
         if (body.length > 64_000_000) throw new Error('AgentSkillsHub 索引超出读取范围')
-        const data = parseAgentSkillsHubIndex(JSON.parse(body))
-        cached = { time: now(), data }
-        return data
+        const payload = JSON.parse(body)
+        const data = parseAgentSkillsHubIndex(payload)
+        // Keep derived work only for the current index, shared by every page and query.
+        const rows = data.items
+          .sort(
+            (a, b) => (b.stars ?? -1) - (a.stars ?? -1) || a.repository.localeCompare(b.repository),
+          )
+          .map((item) => ({
+            item,
+            searchText: `${item.name} ${item.repository} ${item.description}`.toLocaleLowerCase(),
+          }))
+        cached = {
+          time: now(),
+          data,
+          sourceCount: payload.skills.length,
+          rows,
+          classifications: new Map(),
+        }
+        return cached
       })().finally(() => {
         pending = undefined
       })
     return pending
   }
+  function classification(entry, item) {
+    if (!entry.classifications.has(item.repository)) {
+      const { categories, explanationAvailable, summary } = classifySkill({
+        name: item.name,
+        description: item.description,
+      })
+      entry.classifications.set(item.repository, { categories, explanationAvailable, summary })
+    }
+    return entry.classifications.get(item.repository)
+  }
   return async ({ page, category, query }) => {
-    const data = await index()
+    const entry = await index()
     const keyword = query.toLocaleLowerCase()
-    const matching = data.items
-      .filter(
-        (item) =>
-          (!keyword ||
-            `${item.name} ${item.repository} ${item.description}`
-              .toLocaleLowerCase()
-              .includes(keyword)) &&
-          (category === '全部' ||
-            classifySkill({ name: item.name, description: item.description }).categories.includes(
-              category,
-            )),
-      )
-      .sort((a, b) => (b.stars ?? -1) - (a.stars ?? -1) || a.repository.localeCompare(b.repository))
+    const matching = entry.rows.filter(
+      ({ item, searchText }) =>
+        (!keyword || searchText.includes(keyword)) &&
+        (category === '全部' || classification(entry, item).categories.includes(category)),
+    )
     return {
       source: 'agentskillshub',
       label: 'AgentSkillsHub',
       sourceUrl: AGENTSKILLSHUB_URL,
-      items: matching.slice((page - 1) * 12, page * 12).map((item) => {
-        const classification = classifySkill({ name: item.name, description: item.description })
+      items: matching.slice((page - 1) * 12, page * 12).map(({ item }) => {
+        const classified = classification(entry, item)
         return {
           id: `agentskillshub:${item.repository.toLowerCase()}`,
           name: item.name,
@@ -104,11 +142,11 @@ export function createAgentSkillsHubDirectory({ fetch: fetcher, now }) {
           sourceUrl: item.sourceUrl,
           description: /[\u3400-\u9fff]/.test(item.description)
             ? item.description
-            : classification.explanationAvailable
-            ? classification.summary
+            : classified.explanationAvailable
+            ? classified.summary
             : '中文用途说明待补充，可展开查看仓库原始描述。',
           originalDescription: item.description,
-          categoryLabels: [labels[item.sourceCategory] || '工具仓库', ...classification.categories],
+          categoryLabels: [labels[item.sourceCategory] || '工具仓库', ...classified.categories],
           metricLabel: '原站记录的仓库 Star',
           metricValue: item.stars,
         }
@@ -116,7 +154,7 @@ export function createAgentSkillsHubDirectory({ fetch: fetcher, now }) {
       total: matching.length,
       page,
       hasNext: page * 12 < matching.length && page < 50,
-      sourceUpdatedAt: data.generatedAt,
+      sourceUpdatedAt: entry.data.generatedAt,
       fetchedAt: new Date(now()).toISOString(),
       stale: false,
       notice:

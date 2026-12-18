@@ -121,3 +121,115 @@ test('invalid or oversized index returns explicit failure without falling back t
     assert.equal(calls, 1)
   }
 })
+
+test('expired index checks lightweight metadata and downloads again only when the generation changes', async () => {
+  let time = 0
+  let generation = '2026-12-18T17:42:53.774Z'
+  const calls = []
+  const handler = createDirectoryHandler({
+    now: () => time,
+    fetch: async (url) => {
+      calls.push(url)
+      if (url.endsWith('/search-index-meta.json'))
+        return Response.json({ v: 1, generated_at: generation, count: 1, min_stars: 5 })
+      return Response.json({
+        ...payload([row({ n: time ? 'Updated' : 'Original' })]),
+        generated_at: generation,
+      })
+    },
+  })
+  assert.equal((await (await handler(request())).json()).items[0].name, 'Original')
+  time = 300001
+  const same = await (await handler(request('&q=Vue'))).json()
+  assert.equal(same.items[0].name, 'Original')
+  assert.equal(same.stale, false)
+  assert.deepEqual(calls, [
+    AGENTSKILLSHUB_INDEX_URL,
+    'https://agentskillshub.top/search-index-meta.json',
+  ])
+  time += 300001
+  generation = '2026-12-19T17:42:53.774Z'
+  const updated = await (await handler(request())).json()
+  assert.equal(updated.items[0].name, 'Updated')
+  assert.equal(updated.sourceUpdatedAt, generation)
+  assert.deepEqual(calls.slice(-2), [
+    'https://agentskillshub.top/search-index-meta.json',
+    AGENTSKILLSHUB_INDEX_URL,
+  ])
+})
+
+test('failed metadata checks never mark old contents fresh or silently refetch the full index', async () => {
+  for (const meta of [
+    new Response('', { status: 503 }),
+    Response.json({ v: 1, generated_at: 'bad', count: 1 }),
+  ]) {
+    let time = 0
+    const calls = []
+    const handler = createDirectoryHandler({
+      now: () => time,
+      fetch: async (url) => {
+        calls.push(url)
+        return url.endsWith('/search-index-meta.json')
+          ? meta.clone()
+          : Response.json(payload([row()]))
+      },
+    })
+    const original = await (await handler(request())).json()
+    time = 300001
+    const old = await (await handler(request())).json()
+    assert.equal(old.stale, true)
+    assert.equal(old.fetchedAt, original.fetchedAt)
+    assert.equal((await handler(request('&q=unseen'))).status, 502)
+    assert.equal(calls.filter((url) => url === AGENTSKILLSHUB_INDEX_URL).length, 1)
+  }
+})
+
+test('concurrent expiry checks share metadata requests and replacement invalidates derived categories and sorting', async () => {
+  let time = 0
+  let changed = false
+  let metadataCalls = 0
+  let downloads = 0
+  const handler = createDirectoryHandler({
+    now: () => time,
+    fetch: async (url) => {
+      if (url.endsWith('/search-index-meta.json')) {
+        metadataCalls++
+        await Promise.resolve()
+        return Response.json({ v: 1, generated_at: payload().generated_at, count: changed ? 2 : 1 })
+      }
+      downloads++
+      return Response.json(
+        payload(
+          changed
+            ? [
+                row({ n: 'helper', d: 'Generate unit tests using pytest', s: 1 }),
+                row({
+                  f: 'demo/new-helper',
+                  n: 'new helper',
+                  d: 'Generate unit tests using pytest',
+                  s: 20,
+                }),
+              ]
+            : [row({ n: 'helper' })],
+        ),
+      )
+    },
+  })
+  assert.equal((await (await handler(request('&category=前端开发'))).json()).total, 1)
+  time = 300001
+  changed = true
+  const responses = await Promise.all([
+    handler(request('&category=测试')),
+    handler(request('&q=pytest')),
+    handler(request('&category=前端开发')),
+  ])
+  const [testing, searched, frontend] = await Promise.all(
+    responses.map((response) => response.json()),
+  )
+  assert.equal(metadataCalls, 1)
+  assert.equal(downloads, 2)
+  assert.equal(testing.total, 2)
+  assert.equal(testing.items[0].name, 'new helper')
+  assert.equal(searched.total, 2)
+  assert.equal(frontend.total, 0)
+})

@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import vm from 'node:vm'
 import { JSDOM } from 'jsdom'
+import { createResourceClient } from '../docs/ai-resources/resource-client.mjs'
 
 const require = createRequire(import.meta.url)
 const { transformWithEsbuild } = createRequire(require.resolve('vitepress/package.json'))('vite')
@@ -32,10 +33,10 @@ test('same-page source tabs, directory pagination, filters, explicit failure and
       format: 'cjs',
     })
     const module = { exports: {} }
-    vm.runInNewContext(code, {
+    const context = {
       module,
       exports: module.exports,
-      require: (id) => (id === 'vue' ? vue : imports[id]),
+      window: dom.window,
       URL,
       URLSearchParams,
       AbortController,
@@ -70,7 +71,16 @@ test('same-page source tabs, directory pagination, filters, explicit failure and
           notice: '按来源平台收藏数排序',
         })
       },
-    })
+    }
+    const client = createResourceClient({ fetchImpl: context.fetch })
+    if (name !== 'ResourceSkeleton' && !imports['./ResourceSkeleton.vue'])
+      imports['./ResourceSkeleton.vue'] = {
+        default: await compile('ResourceSkeleton'),
+        __esModule: true,
+      }
+    context.require = (id) =>
+      id === 'vue' ? vue : id === './resource-client.mjs' ? { resourceClient: client } : imports[id]
+    vm.runInNewContext(code, context)
     return module.exports.default
   }
   const flush = async () => {
@@ -127,10 +137,10 @@ test('same-page source tabs, directory pagination, filters, explicit failure and
     assert.equal(calls.at(-1).searchParams.get('q'), 'PRD')
     assert.equal(calls.at(-1).searchParams.get('page'), '1')
     fail = true
-    await click('搜索')
+    await click('刷新')
     assert.match(document.body.textContent, /来源暂时不可用/)
-    assert.equal(document.querySelectorAll('.directory-card').length, 0)
-    assert.equal(document.querySelector('.error-state a').getAttribute('target'), '_blank')
+    assert.equal(document.querySelectorAll('.directory-card').length, 1)
+    assert.match(document.querySelector('.directory-feedback').textContent, /保留上次结果/)
     fail = false
     await click('重新读取')
     assert.equal(document.querySelectorAll('.directory-card').length, 1)
