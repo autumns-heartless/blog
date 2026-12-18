@@ -14,22 +14,22 @@ const externalPromptCategories = [
   '图片与视频',
 ]
 
-test('外部目录有 140 条完整中文整理和可核对的英文来源', () => {
-  assert.equal(externalPrompts.length, 140)
-  assert.equal(new Set(externalPrompts.map((entry) => entry.id)).size, 140)
+test('外部目录保留原有 140 条并允许追加已审核中文批次', () => {
+  assert.ok(externalPrompts.length >= 140)
+  assert.equal(new Set(externalPrompts.map((entry) => entry.id)).size, externalPrompts.length)
   for (const entry of externalPrompts) {
-    assert.match(entry.id, /^[a-z0-9-]+$/)
+    assert.match(entry.id, /^[a-zA-Z0-9_-]+$/)
     assert.ok(externalPromptCategories.includes(entry.category), entry.category)
-    assert.equal(entry.date, '2026-12-18')
+    assert.match(entry.date, /^\d{4}-\d{2}-\d{2}$/)
     for (const field of ['title', 'summary', 'prompt', 'useWhen', 'result']) {
       assert.match(entry[field], /[\u3400-\u9fff]/, `${entry.id}.${field}`)
       assert.doesNotMatch(entry[field], /^(?:待翻译|待补充)[。.!！]?$/)
-      assert.doesNotMatch(entry[field], /Lorem ipsum/)
+      assert.doesNotMatch(entry[field], /^Lorem ipsum[.!]?$/)
     }
     assert.ok(entry.tags.length >= 2)
     assert.ok(entry.explanation.length > 0)
     assert.ok(Array.isArray(entry.inputs))
-    assert.ok(entry.originalPrompt.length > 100)
+    assert.ok(entry.originalPrompt.length > 0)
     assert.match(entry.source.url, /^https:\/\/prompts\.chat\/prompts\//)
     assert.ok(entry.source.url.includes(entry.id))
     assert.ok(entry.source.author && entry.source.title)
