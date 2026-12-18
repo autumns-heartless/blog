@@ -4,8 +4,8 @@ date: '2026/12/15'
 tags:
   - 随笔
   - AI
-aside: false
-sidebar: false
+layoutClass: symbiosis-layout
+outline: false
 comment: false
 editLink: false
 lastUpdated: false

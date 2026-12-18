@@ -14,6 +14,29 @@
   }
 }
 
+/* 窄桌面也保留专栏的左右目录。 */
+@media (min-width: 960px) and (max-width: 1279px) {
+  .symbiosis-layout {
+    --vp-sidebar-width: 224px;
+    .VPDoc > .container {
+      display: flex;
+    }
+    .VPDoc .aside {
+      display: block;
+      flex: 0 0 192px;
+      padding-left: 12px;
+    }
+    .VPDoc .aside-container,
+    .VPDoc .aside-curtain {
+      width: 180px;
+    }
+    .VPDoc .container > .content {
+      min-width: 0;
+      padding-inline: 0 12px;
+    }
+  }
+}
+
 /* 按站点标题、访客数和侧栏占用后剩下的宽度切换导航。 */
 .VPNavBar .container > .content {
   min-width: 0;
@@ -71,6 +94,16 @@
   }
   .VPNavBar .VPNavBarHamburger {
     display: flex;
+  }
+}
+@media (min-width: 960px) {
+  @container blog-nav (620px < width <= 740px) {
+    .symbiosis-layout .VPNavBar .VPNavBarMenu {
+      display: flex;
+    }
+    .symbiosis-layout .VPNavBar .VPNavBarHamburger {
+      display: none;
+    }
   }
 }
 .VPNavBar .content-body:has(.player) {

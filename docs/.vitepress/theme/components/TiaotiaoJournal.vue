@@ -2,6 +2,7 @@
 import { nextTick, onMounted, onBeforeUnmount, ref } from 'vue'
 import { initAuth0, login } from '../utils/auth/auth'
 import ProgressDialog from './ProgressDialog.vue'
+import JournalOutline from './JournalOutline.vue'
 import { groupStages } from './progress-stages.mjs'
 
 const reader = ref<InstanceType<typeof ProgressDialog>>()
@@ -176,6 +177,9 @@ onBeforeUnmount(() => {
         v-html="body"
       ></div>
       <ProgressDialog v-if="progress" ref="reader" :transcript-path="transcriptPath" />
+      <Teleport v-if="conversation" to="#journal-outline">
+        <JournalOutline :article="conversation" />
+      </Teleport>
       <a v-if="!progress" href="#journal-top">回到目录 ↑</a>
     </template>
     <div v-else class="gate" role="status">

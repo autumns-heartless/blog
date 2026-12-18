@@ -1,4 +1,5 @@
 import type { DefaultTheme } from 'vitepress'
+import { symbiosis } from './symbiosis'
 
 export const nav: DefaultTheme.Config['nav'] = [
   { text: '站内导航', link: '/nav/', activeMatch: '^/nav/' },
@@ -8,6 +9,11 @@ export const nav: DefaultTheme.Config['nav'] = [
     text: '文章',
     link: '/articles/',
     activeMatch: '^/(articles|workflow|efficiency|other|relationgraph)(/|$)',
+  },
+  {
+    text: symbiosis.text,
+    link: symbiosis.items[0].link,
+    activeMatch: `^(?:${symbiosis.items.map(({ link }) => link).join('|')})$`,
   },
   { text: '灵感海洋', link: '/inspiration/', activeMatch: '^/inspiration/' },
   { text: '关于我', link: '/me/', activeMatch: '^/me/' },

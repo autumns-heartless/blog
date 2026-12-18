@@ -96,6 +96,10 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: MouseEvent) => {
       <NewFont />
     </template>
 
+    <template v-if="frontmatter.layoutClass === 'symbiosis-layout'" #aside-top>
+      <div id="journal-outline" data-pagefind-ignore></div>
+    </template>
+
     <template v-if="frontmatter.annotations" #doc-before>
       <ClientOnly>
         <HypothesisAnnotations />

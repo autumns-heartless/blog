@@ -1,6 +1,8 @@
 import type { DefaultTheme } from 'vitepress'
+import { symbiosis } from './symbiosis'
 
 export const sidebar: DefaultTheme.Config['sidebar'] = {
+  ...Object.fromEntries(symbiosis.items.map(({ link }) => [link + '.md', [symbiosis]])),
   '/workflow/': [
     {
       text: 'AI 构建优化实践指南 V1',

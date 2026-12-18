@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { readFile, readdir } from 'node:fs/promises'
 import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 import matter from 'gray-matter'
 
@@ -9,7 +10,7 @@ const root = new URL('../', import.meta.url)
 const file = (name) => new URL(name, root)
 const require = createRequire(import.meta.url)
 const viteRequire = createRequire(require.resolve('vitepress/package.json'))
-const { transformWithEsbuild } = viteRequire('vite')
+const { build } = createRequire(viteRequire.resolve('vite'))('esbuild')
 const efficiencyPages = [
   'moneyprinterturbo',
   'openspec',
@@ -20,8 +21,13 @@ const efficiencyPages = [
 ]
 
 async function config(name) {
-  const source = await readFile(file(`docs/.vitepress/configs/${name}.ts`), 'utf8')
-  const { code } = await transformWithEsbuild(source, `${name}.ts`, { loader: 'ts' })
+  const { outputFiles } = await build({
+    entryPoints: [fileURLToPath(file(`docs/.vitepress/configs/${name}.ts`))],
+    bundle: true,
+    format: 'esm',
+    write: false,
+  })
+  const code = outputFiles[0].text
   return (await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`))[name]
 }
 
@@ -49,13 +55,14 @@ test('导航、侧栏和首页只引用保留内容', async () => {
   const sidebar = await config('sidebar')
   assert.deepEqual(
     nav.map((item) => item.text),
-    ['站内导航', 'AI 工具榜', '提示词', '文章', '灵感海洋', '关于我'],
+    ['站内导航', 'AI 工具榜', '提示词', '文章', '共生计划', '灵感海洋', '关于我'],
   )
   assert.deepEqual(links(nav), [
     '/nav/',
     '/ai-resources/',
     '/prompts/',
     '/articles/',
+    '/archiving/2026/12/15/tiaotiao',
     '/inspiration/',
     '/me/',
   ])
@@ -94,6 +101,26 @@ test('导航、侧栏和首页只引用保留内容', async () => {
     assert.doesNotMatch(link, /\/efficiency\/(online-tools|bookmark-scripts)/)
     if (link.startsWith('/workflow/')) assert.equal(link, '/workflow/ai-build-optimization')
   }
+})
+
+test('共生计划从第一篇进入，两篇共享侧栏，保留登录限制与原地址', async () => {
+  const entry = (await config('nav')).find((item) => item.text === '共生计划')
+  const sidebar = await config('sidebar')
+  const pages = ['/archiving/2026/12/15/tiaotiao', '/archiving/2026/12/18/tiaotiao-short']
+  const active = new RegExp(entry.activeMatch)
+  assert.equal(entry.link, pages[0])
+  for (const path of pages) {
+    assert.match(path, active)
+    assert.deepEqual(links(sidebar[path + '.md']), pages)
+    const { data, content } = matter(await readFile(file('docs' + path + '.md'), 'utf8'))
+    assert.equal(data.layoutClass, 'symbiosis-layout')
+    assert.notEqual(data.sidebar, false)
+    assert.notEqual(data.aside, false)
+    assert.equal(data.outline, false)
+    assert.match(content, /<TiaotiaoJournal/)
+  }
+  assert.doesNotMatch(pages[0] + '-other', active)
+  assert.ok(!Object.keys(sidebar).includes('/archiving/'))
 })
 
 test('文章目录按主题保留旧栏目全部文章入口，原地址能够找到页面', async () => {
