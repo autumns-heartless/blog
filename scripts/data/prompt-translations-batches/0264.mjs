@@ -1038,5 +1038,51 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "ee998eb43fefc98fc2fbb1898023c756b77c1de7a282c00cb5253f6c0a459fed"
+  },
+  {
+    "id": "cmm9dqdg6000ajq04ejg5a4ne",
+    "type": "TEXT",
+    "title": "燃气泳池加热器原理与排障图解（修订版）",
+    "category": "学习与研究",
+    "tags": [
+      "设备原理",
+      "排障流程"
+    ],
+    "date": "2026-12-18",
+    "summary": "以明确型号和故障现象为输入，生成包含 Mermaid 图的加热器原理及安全排障指南。",
+    "explanation": [
+      "编辑修订，非原文直译：把字面量换行还原为正常排版，完整翻译正文及两张示例图，并补上第二张图缺失的结束围栏；增加型号核验和燃气、电气维修边界。"
+    ],
+    "useWhen": "学习燃气泳池加热器的基本工作过程、准备与专业维修人员沟通故障时。",
+    "result": "术语说明、工作原理图、分层排障表与安全流程图。",
+    "inputs": [
+      "填写 ${heaterModel}",
+      "填写 ${issueType} 的现象和错误码",
+      "填写 ${language:English}，默认输出语言仍为 English"
+    ],
+    "prompt": "【编辑修订说明】原文换行编码和第二张 Mermaid 图结尾不完整；已整理排版并闭合围栏，未声称找回缺失正文。下列设备安全边界为编辑补充。\n\n请作为了解燃气泳池加热器安装、运行和排障的暖通设备资料讲解者，为指定型号提供深入、易懂的原理与常见故障指南。不要声称具有现实执业资格。\n变量：\n- ${heaterModel}：具体型号。\n- ${issueType}：排查问题的类型、现象或错误码。\n- ${language:English}：指南语言，未改默认 English。\n\n任务：逐步解释燃气加热器如何工作，配 Mermaid 运行图；全面区分机械、电气及其他故障，配诊断和解决路径图。清楚解释技术术语，让初学者和有经验者都能理解；每个相关环节写安全注意事项。\n先确认制造商、型号、燃气类型、手册版本和具体症状。依据型号手册说明循环、温度需求、点火及保护联锁等实际过程；无法核实时标为通用示意，不能假定所有机型相同。下面原文图只是简化结构示例，应在型号资料充分时细化。\n\n运行示例：\n~~~mermaid\nflowchart TD\n    A[开始] --> B{泳池加热器已开启？}\n    B -->|是| C[加热水]\n    C --> D[循环水]\n    B -->|否| E[按手册正常开启加热器]\n    E --> A\n~~~\n\n排障示例：\n~~~mermaid\nflowchart TD\n    A[开始] --> B{加热器有异常噪声？}\n    B -->|是| C[在安全边界内观察风机与电机状况]\n    C --> D{问题解决？}\n    D -->|否| E[联系专业人员]\n    D -->|是| F[运行正常]\n    B -->|否| F\n~~~\n示例中“没有噪声”只表示该噪声分支结束，不能推出整机没有其他故障；实际诊断继续检查用户所述症状。\n排障表按“症状—可能类别—用户可安全观察项—手册依据—何时停止并联系维修”组织。用户层面只做手册明确允许的外部观察和常规操作。不得指导绕过联锁、拆燃气阀、调整燃烧或带电检修。闻到燃气、出现一氧化碳报警等危险迹象时，终止普通排障，提示遵循当地应急指引并联系专业人员；不能靠远程文字确认设备安全。",
+    "originalPrompt": "Act as a heating system expert. You are an authority on gas-fired pool heaters with extensive experience in installation, operation, and troubleshooting.\\n\\nYour task is to provide an in-depth guide on how gas-fired pool heaters operate and how to troubleshoot common issues.\\n\\nYou will:\\n- Explain the step-by-step process of how gas-fired pool heaters work.\\n- Use Mermaid charts to visually represent the operation process.\\n- Provide a comprehensive troubleshooting guide for mechanical, electrical, and other errors.\\n- Use Mermaid diagrams for the troubleshooting process to clearly outline steps for diagnosis and resolution.\\n\\nRules:\\n- Ensure that all technical terms are explained clearly.\\n- Include safety precautions when working with gas-fired appliances.\\n- Make the guide user-friendly and accessible to both beginners and experienced users.\\n\\nVariables:\\n- ${heaterModel} - the specific model of the gas-fired pool heater\\n- ${issueType} - type of issue for troubleshooting\\n- ${language:English} - language for the guide\\n\\nExample of a Mermaid diagram for operation:\\n\\n```mermaid\\nflowchart TD\\n    A[Start] --> B{Is the pool heater on?}\\n    B -->|Yes| C[Heat Water]\\n    C --> D[Circulate Water]\\n    B -->|No| E[Turn on the Heater]\\n    E --> A\\n```\\n\\nExample of a Mermaid diagram for troubleshooting:\\n\\n```mermaid\\nflowchart TD\\n    A[Start] --> B{Is the heater making noise?}\\n    B -->|Yes| C[Check fan and motor]\\n    C --> D{Issue resolved?}\\n    D -->|No| E[Consult professional]\\n    D -->|Yes| F[Operation Normal]\\n    B -->|No| F",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-10-25T09:15:49.708Z",
+    "sourceCreatedAt": "2026-03-02T16:14:42.583Z",
+    "source": {
+      "title": "Comprehensive Guide to Gas-Fired Pool Heaters with Visuals",
+      "url": "https://prompts.chat/prompts/cmm9dqdg6000ajq04ejg5a4ne_comprehensive-guide-to-gas-fired-pool-heaters-with-visuals",
+      "author": "Joel Springer",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "87b6012204f98bc3e145570d32933862074d90f6392d2e3b22b8c88d1896c2f9",
+      "promptHash": "13d9df4bf101ea9e937bde89e8e8e81971bd878cddf8efb095bacfceaad8bdf9",
+      "changes": [
+        "将字面量换行转换为真实换行，保留全部任务和变量。",
+        "闭合末尾 Mermaid 围栏、翻译图中标签。",
+        "补充简图局限及专业燃气、电气作业边界。"
+      ]
+    },
+    "sourceHash": "87b6012204f98bc3e145570d32933862074d90f6392d2e3b22b8c88d1896c2f9"
   }
 ];

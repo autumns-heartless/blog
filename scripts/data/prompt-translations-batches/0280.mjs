@@ -670,5 +670,51 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "9705c216f73d7cbb7c803e26a81632e4b9e8d6160ef46c637490ef67a2383257"
+  },
+  {
+    "id": "cmwen0kgv0001l80849m026ly",
+    "type": "TEXT",
+    "title": "IADC WellSharp 黑色星期五培训海报（修订版）",
+    "category": "写作与表达",
+    "tags": [
+      "培训宣传",
+      "海报文案"
+    ],
+    "date": "2026-12-18",
+    "summary": "为线下或线上井控课程编写黑色星期五优惠海报，折扣和资质按已确认资料填写。",
+    "explanation": [
+      "编辑修订，非原文直译：将末尾 discoun 按明确语境修复为 discount；在保留线下/线上培训与黑五优惠目标的基础上补写具名输入和交付规格，不编造折扣及认证。"
+    ],
+    "useWhen": "已有培训产品与真实优惠信息，需要海报标题、文案和版式建议时。",
+    "result": "含优惠条款、报名方式和清晰版式建议的海报文案。",
+    "inputs": [
+      "机构、课程等级、线下地点及线上形式",
+      "原价、活动价或优惠比例和币种",
+      "活动日期、适用条件、报名方式与可核验资质"
+    ],
+    "prompt": "【编辑修订说明】原文在“significant discoun”中途结束。这里按语境补成“大幅优惠”的目标，并将未知价格、日期、资质和版式设为待填输入，不声称它们来自原文。\n\n请为 IADC WellSharp 井控培训设计一张黑色星期五优惠海报，突出可选线下课堂或线上学习及真实、显著的活动优惠。\n\n先确认：[培训机构]、[课程名称/等级]、[线下地点]、[线上形式]、[原价]、[优惠价或折扣比例]、[币种]、[活动起止日期]、[报名截止日期]、[适用条件]、[报名联系方式或链接]、[海报尺寸及使用渠道]。\nIADC WellSharp 的名称和标识仅按机构实际授权使用；用户没有提供资质证据时不要宣称已获认证、官方背书或保证通过。任何价格、折扣、名额和倒计时都必须有真实依据。\n\n输出：吸引注意的主标题；一句清楚说明课程与线下/线上选择的副标题；优惠信息区域；课程价值的简明要点；活动期限及条件；报名行动引导；字体层级、色彩和版面建议。\n关键输入未给出时保留具名占位符，另列待确认清单。不要为了显得优惠显著而虚构原价或省略限制。",
+    "originalPrompt": "i want to make a poster for IADC wellsharp classroom/online telling about black friday and significant discoun",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-11-13T07:10:29.024Z",
+    "sourceCreatedAt": "2026-11-13T07:10:29.024Z",
+    "source": {
+      "title": "add or poster for well control training ",
+      "url": "https://prompts.chat/prompts/cmwen0kgv0001l80849m026ly_add-or-poster-for-well-control-training",
+      "author": "Ahmed Hussein",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "2a32932bfd3c41033b22e3a9b95c219bbbd98dc3c495cc3d020e16c40bf7df7d",
+      "promptHash": "fa2e77c250b2ef13a821fdf45a5c0ba1d104cfc37626c89d385b44a74d8bc599",
+      "changes": [
+        "修复 discount 的明显截断词义。",
+        "保留 IADC WellSharp、classroom/online、Black Friday 与大幅优惠需求。",
+        "新增真实促销输入与海报输出结构，不编造价格和认证。"
+      ]
+    },
+    "sourceHash": "2a32932bfd3c41033b22e3a9b95c219bbbd98dc3c495cc3d020e16c40bf7df7d"
   }
 ];

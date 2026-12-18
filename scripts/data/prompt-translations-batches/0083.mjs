@@ -38,5 +38,52 @@ export const entries = [
       "votes": 1
     },
     "sourceHash": "fd4dee951e7208e905b9818592ff7cf4173dad1b1b857d947ad7425c69339b17"
+  },
+  {
+    "id": "cmvqin0bl000wjw072fjmhke4",
+    "type": "SKILL",
+    "title": "Spotify 氛围歌单规划技能（修订版）",
+    "category": "效率与工作",
+    "tags": [
+      "歌单",
+      "Spotify",
+      "技能模板"
+    ],
+    "date": "2026-12-18",
+    "summary": "把音乐氛围需求整理为可在 Spotify 查找和核对的歌单草案。",
+    "explanation": [
+      "编辑修订，非原文直译：原文只有 spotify-vibe 名称、空步骤及两个空 README 标记；现依据标题新补写完整技能，不声称来自原作者。"
+    ],
+    "useWhen": "需要按活动、情绪或偏好规划歌单时。",
+    "result": "带选择依据、排序和待核实项的歌单草案。",
+    "inputs": [
+      "目标情绪或活动",
+      "曲风与语言偏好",
+      "时长",
+      "已喜欢或排除的歌曲"
+    ],
+    "prompt": "> 修订说明：这是根据原标题补写的新技能；原文没有实质步骤或 README 内容。\n\n---\nname: spotify-vibe\ndescription: 根据用户的音乐氛围、活动和偏好规划 Spotify 歌单草案，并清楚标记平台可用性是否已核实。\n---\n\n# Spotify 氛围歌单规划\n\n## 输入\n- [VIBE]：情绪、氛围或使用场景。\n- [PREFERENCES]：曲风、语言、节奏偏好及喜欢的示例。\n- [DURATION]：期望时长或曲目数。\n- [EXCLUSIONS]：不希望出现的内容或歌曲。\n\n## 步骤\n1. 整理输入；关键要求缺失时询问，非关键项列为暂定假设。\n2. 把氛围转成可理解的选曲标准，包括能量、速度感、声音质感和歌词倾向。\n3. 提出歌单草案，给出歌曲与艺人、简短匹配理由，并按开场、主体、收尾安排顺序。\n4. 若有获授权的 Spotify 查询能力，核对歌曲、版本及链接；否则标为待核实，不编造链接、时长或平台收录状态。\n5. 根据反馈替换不合适歌曲，保持总体氛围和用户限制。\n\n## 输出\n歌单名称、氛围说明、按顺序排列的曲目表、每首选择理由、核实状态和待用户确认项。\n\n## 边界\n仅凭草案不能声称已在用户账号创建歌单。访问账号或执行创建须有相应授权；不要求用户提供密码，不复制完整受版权保护歌词。\n\n原文两个空 README 标记没有可恢复内容，未伪造原附件。",
+    "originalPrompt": "---\nname: spotify-vibe\ndescription: For Spotify Vibe \n---\n\n# My Skill\n\nDescribe what this skill does and how the agent should use it.\n\n## Instructions\n\n- Step 1: ...\n- Step 2: ...\n\u001fFILE:README.md gf\u001e\n\n\u001fFILE:README.md golden brown background\u001e\n",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-10-27T10:07:11.965Z",
+    "sourceCreatedAt": "2026-10-27T10:01:29.696Z",
+    "source": {
+      "title": "Spotify Vibe ",
+      "url": "https://prompts.chat/prompts/cmvqin0bl000wjw072fjmhke4_spotify-vibe",
+      "author": "Abhay Sasane",
+      "votes": 1
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "4f8ac4e871afb9964c59b152617c0413efd91f4d268cb471954553cdf41eee44",
+      "promptHash": "c99e7f6bceb280f5c592d0a702496c313980c7df32d068a7abbbbba6bdda013a",
+      "changes": [
+        "以标题为依据新补写输入、五步流程、输出与边界",
+        "将两个空 README 标记说明为原文缺失"
+      ]
+    },
+    "sourceHash": "4f8ac4e871afb9964c59b152617c0413efd91f4d268cb471954553cdf41eee44"
   }
 ];

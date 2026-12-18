@@ -210,5 +210,48 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "1a84a16ef499e09969a7aa0bb76c6dc951697c6634fc5d34a4913395932e8d24"
+  },
+  {
+    "id": "cmv0859sx0001l6049kz9kqye",
+    "type": "SKILL",
+    "title": "钣金制造企业销售与营销策略技能（修订版）",
+    "category": "效率与工作",
+    "tags": [
+      "钣金制造",
+      "营销策略"
+    ],
+    "date": "2026-12-18",
+    "summary": "围绕自有钣金生产能力制定获客、业务开发和市场拓展计划。",
+    "explanation": [
+      "编辑修订，非原文直译：原文仅提供企业自有钣金制造设施及增长目标；新补写可执行流程，企业数据和预算均留待填写。"
+    ],
+    "useWhen": "钣金制造企业需要整理目标客户与获客计划时。",
+    "result": "客户细分、价值主张、渠道方案、跟进流程及执行清单。",
+    "inputs": [
+      "[服务地区]、[设备与工艺能力]、[产能及交期]、[认证与案例]、[目标行业]、[预算]、[现有渠道数据]。"
+    ],
+    "prompt": "【编辑修订·新补写技能】依据原文经营背景补写，未知经营事实不作假设。\n技能名称：sales-and-marketing-strategy\n背景：用户经营一家拥有内部钣金制造设施的企业，希望增加商机和营收，改善线索获取、业务开发及营销，扩大市场影响力。\n输入：[服务地区]、[设备与工艺能力]、[产能及交期]、[认证与案例]、[目标行业]、[预算]、[现有渠道数据]。\n步骤：\n1. 整理已知能力与约束，列出待补信息；未经核实不宣称具备某项认证或加工能力。\n2. 根据制造能力与地区筛选目标客户类型，说明采购场景、决策角色、需求匹配和筛选依据。\n3. 为各类客户提出价值主张，证据仅采用用户提供且可对外使用的案例与指标。\n4. 比较行业渠道、企业网站、展会、合作伙伴和合规商务联络等获客方式，标出成本假设与验证方法，不编造潜客名单或联系方式。\n5. 设计线索记录、资格判断、需求澄清、报价、跟进和复盘流程；编写不夸大产能、价格或交期的沟通草稿。\n6. 按 [计划周期] 输出负责人、动作、资源、衡量指标和优先级。没有基线时先收集数据，不编造转化率与收入预测。\n输出：能力摘要、客户细分表、价值主张、渠道计划、销售跟进清单、指标与待确认事项。\n边界：不擅自发送营销信息、购买名单或支出预算。",
+    "originalPrompt": "---\nname: sales-and-marketing-strategy\ndescription: I am the proprietor of a company with an in-house sheet metal manufacturing facility. I am looking for business opportunities to expand my operations and increase revenue. I am interested in lead generation, business development, and effective marketing strategies to connect with potential customers and grow my market presence.\n---\n\n# My Skill\n\nDescribe what this skill does and how the agent should use it.\n\n## Instructions\n\n- Step 1: ...\n- Step 2: ...",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-10-09T00:25:45.441Z",
+    "sourceCreatedAt": "2026-10-09T00:25:45.441Z",
+    "source": {
+      "title": "sales and marketing strategy",
+      "url": "https://prompts.chat/prompts/cmv0859sx0001l6049kz9kqye_sales-and-marketing-strategy",
+      "author": "Dhruvesha BB",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "fbe93945671c50237bd4ffa630cb66285c0d531efb6259e102257ccc75844b54",
+      "promptHash": "f705b7d9a2b439225a0a9a597eb026d28ec2b851070b8bc180c16a657e29bf7a",
+      "changes": [
+        "将空步骤补为基于制造能力的销售营销工作流。",
+        "增加用户输入和事实核实边界。"
+      ]
+    },
+    "sourceHash": "fbe93945671c50237bd4ffa630cb66285c0d531efb6259e102257ccc75844b54"
   }
 ];

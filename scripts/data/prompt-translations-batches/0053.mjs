@@ -581,5 +581,97 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "e3561d6a7c6ceb66a12d817fb9262ddcc6bdbe5d81f120358d8a90745162ee90"
+  },
+  {
+    "id": "cmuvhv6z90001mx054o3pf074",
+    "type": "TEXT",
+    "title": "企业项目管理与库存系统收尾（修订版）",
+    "category": "编程与工程",
+    "tags": [
+      "库存管理",
+      "工作流",
+      "React"
+    ],
+    "date": "2026-12-18",
+    "summary": "完善租户隔离、单据校验、物料映射和物流派送流程。",
+    "explanation": [
+      "编辑修订，非原文直译：将宣称11项但仅有5项的范围修正为已提供的5项；未捏造缺失6项。补充身份与租户隔离必须在可信服务端执行，保留原业务组合键要求。"
+    ],
+    "useWhen": "需要按已提供需求修订现有企业管理系统时。",
+    "result": "五项可验收功能变更与验证结果。",
+    "inputs": [
+      "现有仓库与数据模型",
+      "租户认证契约",
+      "SR／MTO／SIV单据及物流接口"
+    ],
+    "prompt": "> 编辑修订说明：原文声称11项，但实际只提供以下5项；本版本范围明确为5项，不编造缺失6项。补充了租户隔离必须在可信服务端执行的实施边界。\n\n担任优秀的全栈开发者和UI/UX专家。按以下5项已提供功能和修改要求，更新、重构并完成我们的企业项目管理与库存系统。使用React hooks落实清晰、一致的状态管理、严格验证、动态工作流和准确的条件渲染。\n\n## 1. 多租户、多项目登录隔离\n- 行为：使用公司名称、项目名称和密码的唯一组合实现多租户身份认证规则。\n- 逻辑：用户A用公司A和项目CC登录时，看到独立的数据集A；用户B用公司B和同名项目CC登录时，由于公司名称不同，必须视为完全独立的项目。防止使用相同项目名称的不同公司之间发生数据混用。\n- 补充实施边界：组合登录信息应映射到可信的租户／项目身份，密码经安全验证而不是明文存储。数据访问控制须在服务端执行，不能仅依靠前端状态或筛选实现隔离。\n\n## 2. Store页面“Request Received”菜单及列名\n- 页面路径：Store页面 → Request Received菜单 → View区域。\n- UI修改：显示物料Description（描述）；将Parameter列名改为“Unit”，将Note列名改为“Remark”。\n- 数据可见性：“Unit”和“Quantity (QTY)”数据必须在对应列中完整、清楚地显示，不得隐藏这些核心交易信息。\n- 表头品牌：将登录时输入的公司名称动态绑定到SR、PR及所有系统单据的表头布局。\n\n## 3. 单据字段验证与可选附件\n- 提交Store Requisition（SR）、Material Take-Off（MTO）或Store Issue Voucher（SIV）时，严格验证所有结构性表单字段，必须完整填写。\n- PDF上传严格为可选项，绝非必填；不附文件也应能成功提交表单。\n- 若用户选择附件，为上传的PDF提供“Click to View”查看链接、提交前移除文件的“Delete”按钮，以及可取消操作的有效“Back”返回按钮。\n\n## 4. MTO到Store的跨页流程与数据自动化\n- 通知与初始状态：MTO分派到项目订单后，在目标项目的MTO菜单显示红色通知徽标；菜单内部仅显示“Ready”和“View”两项。\n- 即时出库PDF：点击View打开弹窗，交易数据仅以“INST_OUT”PDF格式呈现；用户审阅后点击Ready。\n- 物料映射：点击Ready，通过动态下拉选择器自动将申请物料数据注入REF_OUT表格行。\n- SR状态：自动把SR页面的状态推进到“Ready to Issue”。\n\n## 5. SR“Ready to Issue”的物流与派送流程\n- 物流弹窗：SR页面的订单进入“Ready to Issue”状态后，点击对应View按钮打开专用物流派送表单。\n- 用户输入：操作员填写动态物流运输字段：“Receiver / Driver Name”“Dispatch Date”“Departure Time”以及车辆“Plate No”。\n- 数据路由：点击派送模块中的Send按钮，将物流数据打包，安全、直接地发送到Store页面的仓库终端。\n\n仅实现以上已知范围；对现有数据模型或接口中的缺口明确报告并列出待确认项，不将未提供的功能假定为原需求。验收时逐项检查状态、数据传递、附件可选性与跨租户隔离，并如实报告结果。",
+    "originalPrompt": "Act as an elite full-stack developer and UI/UX expert. Update, refactor, and finalize our corporate project management and inventory system with the following 11 comprehensive features and modifications. Ensure absolute state management using React hooks, strict validation, dynamic workflows, and high-fidelity conditional rendering.\n\n1. Multi-Tenant Multi-Project Login Isolation\n* Behavior: Implement a multi-tenant authentication rule based on a unique combination of Company Name, Project Name, and Password.\n* Logic: If user A logs in with Company A and Project CC, they must see distinct dataset A. If user B logs in with Company B and Project CC, the system must treat this as a completely separate unique project because the Company Names differ. Prevent data cross-contamination between different companies using identical project names.\n\n2. Store Request Received Menu UI & Column Labels\n* Page Workflow: On the Store Page -> Request Received Menu -> View section:\n* UI Updates: Display the item Description. Rename the column header Parameter to \"Unit\", and rename the column header Note to \"Remark\". \n* Data Visibility: Ensure the data for \"Unit\" and \"Quantity (QTY)\" MUST be fully visible and readable to the user under their respective columns. Do not hide these core transaction details.\n* Header Branding: Bind the Company Name entered at login dynamically to the header layout of the SR, PR, and all system documents.\n\n3. Document Fields Validation & Optional Attachments\n* Validation: When submitting a Store Requisition (SR), Material Take-Off (MTO), or Store Issue Voucher (SIV), enforce strict validation requiring all structural form input fields to be fully populated.\n* Attachment Engine: The PDF document upload action is strictly OPTIONAL (Not Mandatory). Users can successfully submit forms without an attachment. \n* File Operations: If they choose to attach a file, provide a Click to View link for uploaded PDFs, a Delete button to remove the selection before submission, and a functional Back navigation button to cancel operations.\n\n4. MTO-to-Store Cross-Page Workflow & Data Automation\n* Notification & Initial State: When an MTO is dispatched to a project order, trigger a Red Notification Badge on the targeted project's MTO Menu. Inside this menu, only display two options: Ready and View.\n* Instant Out PDF Action: Clicking View opens a modal showing the transaction data rendered purely as an \"INST_OUT\" PDF format. After review, the user clicks the Ready button.\n* Material Mapping: Clicking Ready must automatically inject the requested material data into the REF_OUT table row via a dynamic drop-down selector.\n* SR Status Progression: Automatically advance the status on the SR Page to \"Ready to Issue\".\n\n5. SR \"Ready to Issue\" Logistics & Dispatch Workflow\n* Logistics Modal: On the SR Page, when an order hits the \"Ready to Issue\" status state, clicking the corresponding View button must launch a dedicated Logistics Dispatch Form.\n* User Inputs: The operator on this page must fill out the dynamic logistical transit metadata fields: \"Receiver / Driver Name\", \"Dispatch Date\", \"Departure Time\", and the transport vehicle's \"Plate No\".\n* Data Routing: Clicking the Send action button on this dispatch module must package this logistical dataset and securely route it directly over to the warehouse terminal on the Store Page.",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-10-08T08:08:40.627Z",
+    "sourceCreatedAt": "2026-10-05T16:59:00.499Z",
+    "source": {
+      "title": "Corporate Website Refactor and Finalization",
+      "url": "https://prompts.chat/prompts/cmuvhv6z90001mx054o3pf074_corporate-website-refactor-and-finalization",
+      "author": "ebra hay",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "aebec176fef4049e1c12c751e530e46aea85ca71c00f0614a110582b3e3d9649",
+      "promptHash": "1f5ac01bbd043c50b4cfca1312382d46503847e159658a669198b4f8dc5689a6",
+      "changes": [
+        "将宣称11项但仅有5项的范围修正为已提供的5项；未捏造缺失6项。",
+        "补充身份与租户隔离必须在可信服务端执行，保留原业务组合键要求。"
+      ]
+    },
+    "sourceHash": "aebec176fef4049e1c12c751e530e46aea85ca71c00f0614a110582b3e3d9649"
+  },
+  {
+    "id": "cmv130qhl000ml606nibh6cn5",
+    "type": "TEXT",
+    "title": "TrustShield黑客松交易风险演示应用（修订版）",
+    "category": "编程与工程",
+    "tags": [
+      "风险评分",
+      "安全演示",
+      "Web应用"
+    ],
+    "date": "2026-12-18",
+    "summary": "构建可解释、可配置的模拟交易风险评估应用。",
+    "explanation": [
+      "编辑修订，非原文直译：补全最后一句隐私限制；不声称找回截断内容。保留所有项目身份、阈值、页面与模拟边界。"
+    ],
+    "useWhen": "为黑客松演示风险自适应验证流程时。",
+    "result": "含首页、仪表盘、分析器、决策解释、场景与历史记录的原型。",
+    "inputs": [
+      "演示权重与规则",
+      "技术栈和目标设备",
+      "仅用于演示的交易数据"
+    ],
+    "prompt": "> 编辑修订说明：保留原文全部完整要求，并补全末尾隐私限制：本地历史不保存真实金融凭据或敏感个人／支付信息。补全内容为编辑增加，不声称恢复缺失原文。\n\n# 项目提示词：TrustShield——适合黑客松的Web应用\n\n担任高级全栈开发者、UI/UX设计师和网络安全工程师，为我的黑客松项目构建完整、专业、响应式Web应用。\n\n## 1. 项目标识\n**项目名称：** TrustShield  \n**标语：** 通过多层身份验证协议保障在线交易安全  \n**团队名称：** SudoX  \n**团队编号：** T-0002  \n**院校：** Rungta College of Engineering and Technology  \n**活动：** Cyber AI Hackathon 2026 — University of Derby, UK\n\n目标是演示一个风险自适应交易验证系统：评估交易信号、计算风险分数、解释可疑指标，并建议合适的验证动作。\n\n## 2. 设计要求\n创建高品质金融科技网络安全仪表盘：\n- 干净的白色背景，克制地使用海军蓝、浅蓝和红色强调。\n- 现代排版、圆角卡片、细微阴影和一致间距。\n- 专业图标与简洁可视化。\n- 适配桌面、笔记本、平板与手机的响应式布局。\n- 平滑但轻微的过渡，清楚的加载、成功、警告与错误状态。\n- 不使用过多渐变、不必要的动画或拥挤内容。\n- 界面精致、真实，适合大学层面的国际黑客松展示。\n\nUI应像一款真正可用的网络安全产品，而非通用营销模板。\n\n## 3. 必需页面与功能\n\n### A. 首页\n包含TrustShield标志与项目名称，简述问题和解决方案，主按钮“启动安全仪表盘”，多层验证、风险分析、自适应认证和离线韧性评估功能卡片，以及说明交易评估过程的简短流程图。页脚显示团队SudoX与黑客松信息。\n\n### B. 安全仪表盘\n包含：已分析的演示交易总数；仅基于实际演示交互或明确标注的种子数据计算的低、中、高风险数量；风险分布图；近期交易表；醒目的“分析交易”操作；明确说明这是使用模拟交易的黑客松原型。\n\n不得编造真实客户、真实银行连接、生产环境欺诈统计或经过验证的性能指标。\n\n### C. 交易风险分析器\n构建完全可交互的表单：\n- 交易金额，单位INR。\n- 收款方：已知或新增。\n- 设备：已识别或新设备。\n- 交易频率：正常或异常频繁。\n- 行为模式：正常或异常。\n- 可选的位置异常指标。\n\n点击“分析交易”后，使用透明、可配置、基于规则的风险引擎动态计算分数。\n\n显示0–100风险分数、低／中／高风险分类、风险仪表、各风险因素及其贡献、浅白易懂的评分原因说明和建议动作。\n\n初始演示阈值：\n- 0–29：低风险。\n- 30–59：中风险。\n- 60–100：高风险。\n\n使用可配置的示例权重，分数上限设为100，并记录评分逻辑。不得为场景手动指定固定分数。\n\n### D. 自适应决策引擎\n依据计算分数和检测信号选择回应：低风险建议标准验证流程；中风险建议附加验证；高风险建议更强验证或暂停交易。\n\n不得声称该原型实际授权、阻止或处理银行／UPI支付；结果仅为模拟环境中的建议。\n\n### E. 可解释性面板\n每次分析都显示：哪些信号提高了分数、每个信号贡献的分值、最终分数计算过程、建议动作背后的原因。\n\n附简短安全说明：异常行为并不自动证明欺诈。\n\n### F. 交互式演示场景\n加入三个按钮，用可重复的示例场景填充分析器：\n1. **低风险**：已识别设备、已知收款方、正常金额与行为。\n2. **中风险**：新设备和中等程度的异常交易。\n3. **高风险**：新设备、新收款方、大额交易，以及异常频率或行为。\n\n每种场景必须通过同一个风险引擎处理；分数来自输入信号，不能硬编码结果。\n\n### G. 交易历史\n展示已分析的演示交易：演示交易ID、时间戳、金额、风险分数与分类、主要风险信号、建议动作。\n\n采用合适的存储机制在本地保存演示历史。所有预置记录清楚标注为样例数据。不得保存真实金融凭据或敏感个人／支付信息；仅使用演示数据，并提供清除演示历史的操作。（本段末尾隐私和清除要求为编辑补写。）",
+    "originalPrompt": "# Project Prompt: TrustShield — Hackathon-Ready Web Application\n\nAct as a senior full-stack developer, UI/UX designer, and cybersecurity engineer. Build a complete, professional, responsive web application for my hackathon project.\n\n## 1. Project Identity\n\n**Project Name:** TrustShield  \n**Tagline:** Securing Online Transactions with Multi-Layered Identity Verification Protocols  \n**Team Name:** SudoX  \n**Team Number:** T-0002  \n**Institution:** Rungta College of Engineering and Technology  \n**Event:** Cyber AI Hackathon 2026 — University of Derby, UK\n\nThe goal is to demonstrate a risk-adaptive transaction verification system that evaluates transaction signals, calculates a risk score, explains suspicious indicators, and recommends an appropriate verification action.\n\n## 2. Design Requirements\n\nCreate a premium fintech cybersecurity dashboard with:\n\n- Clean white background with restrained navy-blue, light-blue, and red accents.\n- Modern typography, rounded cards, subtle shadows, and consistent spacing.\n- Professional icons and simple visualizations.\n- Responsive layouts for desktop, laptop, tablet, and mobile.\n- Smooth but subtle transitions and clear loading, success, warning, and error states.\n- No excessive gradients, unnecessary animations, or overcrowded content.\n- A polished, realistic interface suitable for a university-level international hackathon presentation.\n\nThe UI must look like a functional cybersecurity product, not a generic marketing template.\n\n## 3. Required Pages and Features\n\n### A. Landing Page\n\nInclude:\n- TrustShield logo and project name.\n- A concise explanation of the problem and proposed solution.\n- A primary button: “Launch Security Dashboard”.\n- Feature cards for Multi-Layer Verification, Risk Analysis, Adaptive Authentication, and Offline-Resilient Assessment.\n- A short workflow visualization showing how a transaction is assessed.\n- Team name SudoX and hackathon information in the footer.\n\n### B. Security Dashboard\n\nCreate a dashboard with:\n- Total demo transactions analyzed.\n- Low-, medium-, and high-risk counts based only on actual demo interactions or clearly labelled seed data.\n- A risk distribution chart.\n- A recent transaction table.\n- A prominent “Analyze Transaction” action.\n- A clear indication that this is a hackathon prototype using simulated transactions.\n\nDo not invent real customers, real bank connections, production fraud statistics, or verified performance metrics.\n\n### C. Transaction Risk Analyzer\n\nBuild a fully interactive form containing:\n\n- Transaction amount in INR.\n- Beneficiary: known or new.\n- Device: recognized or new.\n- Transaction frequency: normal or unusually frequent.\n- Behavioral pattern: normal or unusual.\n- Optional location anomaly indicator.\n\nWhen the user clicks “Analyze Transaction”, calculate the score dynamically using a transparent, configurable rules-based risk engine.\n\nDisplay:\n- Risk score from 0–100.\n- Low, medium, or high risk classification.\n- A visual risk meter.\n- Individual risk factors and their contribution.\n- A plain-language explanation of why the score was assigned.\n- A recommended action.\n\nUse these initial demonstration thresholds:\n- 0–29: Low Risk.\n- 30–59: Medium Risk.\n- 60–100: High Risk.\n\nUse configurable example weights, cap the score at 100, and document the scoring logic. Do not assign a manually fixed score to a scenario.\n\n### D. Adaptive Decision Engine\n\nUse the computed risk score and detected signals to select a response:\n\n- Low risk: recommend the standard verification flow.\n- Medium risk: recommend additional verification.\n- High risk: recommend stronger verification or placing the transaction on hold.\n\nDo not claim that the prototype actually authorizes, blocks, or processes bank/UPI payments. The result is a recommendation in a simulated environment.\n\n### E. Explainability Panel\n\nFor every analysis, display:\n- Which signals increased the score.\n- The points contributed by each signal.\n- The final score calculation.\n- The reason behind the recommended action.\n\nInclude a short security note that unusual behavior does not automatically prove fraud.\n\n### F. Interactive Demo Scenarios\n\nAdd three buttons that populate the analyzer with reproducible example scenarios:\n\n1. **Low Risk:** recognized device, known beneficiary, normal amount and behavior.\n2. **Medium Risk:** new device and moderately unusual transaction.\n3. **High Risk:** new device, new beneficiary, high amount and unusual frequency or behavior.\n\nEach scenario must be processed by the same risk engine. The score must arise from the input signals rather than a hardcoded result.\n\n### G. Transaction History\n\nShow analyzed demo transactions with:\n- Demo transaction ID.\n- Timestamp.\n- Amount.\n- Risk score and classification.\n- Main contributing risk signals.\n- Recommended action.\n\nPersist the demo history locally using an appropriate storage mechanism. Clearly label all seeded records as sample data. Do not store real financial credentials or",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-10-09T14:50:01.880Z",
+    "sourceCreatedAt": "2026-10-09T14:50:01.880Z",
+    "source": {
+      "title": "TrustShield",
+      "url": "https://prompts.chat/prompts/cmv130qhl000ml606nibh6cn5_trustshield",
+      "author": "Abhishek Dubey",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "6c2f88e3882fc5eaf193ca4b096744abc6d0b359c5b5648ca95047f7be86b035",
+      "promptHash": "524c051fcf3ffe75f570b4b0a66a85f60859e8b6f0e651fba94514e2b3c03529",
+      "changes": [
+        "补全最后一句隐私限制；不声称找回截断内容。",
+        "保留所有项目身份、阈值、页面与模拟边界。"
+      ]
+    },
+    "sourceHash": "6c2f88e3882fc5eaf193ca4b096744abc6d0b359c5b5648ca95047f7be86b035"
   }
 ];

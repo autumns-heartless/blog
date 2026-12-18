@@ -1198,5 +1198,49 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "03d9ecbaccbf794d20ea79c52c3910fcb137a17531366e0551b738b4a0825c35"
+  },
+  {
+    "id": "cmshn3lng0001l704bjvu8mi2",
+    "type": "IMAGE",
+    "title": "橙色圆形背景的女性铅笔插画（修订版）",
+    "category": "图片与视频",
+    "tags": [
+      "人物插画",
+      "铅笔素描"
+    ],
+    "date": "2026-12-18",
+    "summary": "以照片中的女性为主体，创作低饱和素描质感与鲜橙圆形背景的数字插画。",
+    "explanation": [
+      "编辑修订，非原文直译：将末尾截断的 circl 按明显词形补成圆形，保留全部服装、姿势、材质和配色要求；不编造原文未提供的其他背景元素。"
+    ],
+    "useWhen": "已有授权人物参考照，希望转成素描与平面色块结合的插画时。",
+    "result": "人物身份一致、姿态完整且保留橙色背景色块的图像提示词。",
+    "inputs": [
+      "提供有权使用的人物参考照片",
+      "需要的画幅比例与输出尺寸"
+    ],
+    "prompt": "【编辑修订说明】原文最后停在“orange circl”；按明确词形补为橙色圆形，除此之外不假称恢复未知后文。\n\n以提供的照片中的女性为主体，创作一幅细节丰富的数字插画。她优雅地坐在石台边缘，一只手靠近下巴，双腿交叠。她戴圆形复古风太阳镜，穿卷起袖口的白色衬衫、牛仔背带裤，以及结实的系带军靴。\n人物采用低饱和、单色铅笔素描风格，使用柔和交叉排线与炭笔质感。背景中放置一个巨大、鲜艳的纯橙色圆形，与单色人物形成视觉对比。\n以参考照维持人物辨识度，保持手势、腿部交叠和服装细节清晰；不要凭空增加原文没有指定的叙事情节。画幅与尺寸按用户输入。",
+    "originalPrompt": "A highly detailed digital illustration of the woman from the photo, sitting gracefully on a stone ledge, posing with one hand near her chin and her legs crossed. She wears round, vintage-inspired sunglasses, a white blouse with rolled-up sleeves, denim overalls, and sturdy lace-up combat boots. The subject is rendered in a desaturated, monochromatic pencil-sketch style featuring soft cross-hatching and charcoal textures. In the background, a large, vibrant, solid orange circl",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-10-25T08:55:45.245Z",
+    "sourceCreatedAt": "2026-08-06T14:57:19.708Z",
+    "source": {
+      "title": "ART DIBUJO",
+      "url": "https://prompts.chat/prompts/cmshn3lng0001l704bjvu8mi2_art-dibujo",
+      "author": "Issac Ron",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "91b02b29e51d976e78f9d5dee1adc52f73148d243df9d9f64cfa056af1a2f8fa",
+      "promptHash": "ee57865eb5fac953f2e2dc2a3106503212713ccf55a240884bf6079023f92f0f",
+      "changes": [
+        "把 circl 修复为明确的圆形词义。",
+        "完整保留人物、姿态、五项穿戴与素描材质及橙色背景。"
+      ]
+    },
+    "sourceHash": "91b02b29e51d976e78f9d5dee1adc52f73148d243df9d9f64cfa056af1a2f8fa"
   }
 ];

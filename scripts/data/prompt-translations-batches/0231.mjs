@@ -241,5 +241,47 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "5a8eae17de389e176427997bfc2e10cb0eda2c5dc93b1d1366abc6616638518b"
+  },
+  {
+    "id": "cmxoq0kw10001jy08onobxqlc",
+    "type": "SKILL",
+    "title": "深度研究与证据分析技能（修订版）",
+    "category": "学习与研究",
+    "tags": [
+      "研究方法",
+      "证据分析"
+    ],
+    "date": "2026-12-18",
+    "summary": "将研究问题转化为可追溯的证据收集、分析与结论。",
+    "explanation": [
+      "编辑修订，非原文直译：原文仅有深度思考、研究、分析简介和空模板；以下为新补写的通用研究流程。"
+    ],
+    "useWhen": "需要围绕明确问题整理可信资料和分析结论时。",
+    "result": "研究范围、证据表、分析结论、局限与后续问题。",
+    "inputs": [
+      "[研究问题]、[研究范围]、[时间界限]、[来源限制]、[现有材料]、[输出形式]。"
+    ],
+    "prompt": "【编辑修订·新补写技能】原文为空白研究脚手架，以下为参数化通用方法。\n技能名称：research\n任务：进行深入思考、研究和分析，给出证据可追溯、推理可检查的回答。\n输入：[研究问题]、[研究范围]、[时间界限]、[来源限制]、[现有材料]、[输出形式]。\n步骤：\n1. 明确核心问题、术语、判断标准和不研究的范围，提出关键澄清问题。\n2. 拆分子问题，制定资料需求与检索计划；在允许的来源中优先查原始资料。\n3. 为关键论点记录出处、时间、原意和局限；无法访问的材料明确标记，不假装读过。\n4. 比较一致证据与反例，区分事实、解释、推断和个人判断；检查样本、定义及时间差异。\n5. 组织分析，说明结论强度、未解决矛盾和替代解释；信息不足时给出下一步验证办法。\n6. 根据 [输出形式] 汇总结论、依据、局限与待研究问题。\n输出：问题与范围、证据摘要、分析、结论、可追溯来源和局限。没有联网或检索权限时仅分析现有材料，说明资料边界；不编造引文、数据和研究结果。",
+    "originalPrompt": "---\nname: research\ndescription: Deep thinking and deep research deep analyze \n---\n\n# My Skill\n\nDescribe what this skill does and how the agent should use it.\n\n## Instructions\n\n- Step 1: ...\n- Step 2: ...\n",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-12-15T13:11:52.513Z",
+    "sourceCreatedAt": "2026-12-15T13:11:52.513Z",
+    "source": {
+      "title": "Research ",
+      "url": "https://prompts.chat/prompts/cmxoq0kw10001jy08onobxqlc_research",
+      "author": "Payam Ghaznavi",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "c3a67db0a28a2586f936f66e1432576be2adfd9b3ab4b967d2d0158e36af0f17",
+      "promptHash": "b228e9894be64ffc6466d62d559b487134e69a4fcb110aa9dc9b12bcd30a1eda",
+      "changes": [
+        "将空研究技能补为范围界定、证据收集、分析和输出流程。"
+      ]
+    },
+    "sourceHash": "c3a67db0a28a2586f936f66e1432576be2adfd9b3ab4b967d2d0158e36af0f17"
   }
 ];

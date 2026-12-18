@@ -377,5 +377,54 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "93bfdd44430df2a204e310d5d90a492e99c2558017af3823ef7dd8a55735a0d4"
+  },
+  {
+    "id": "cmmtujo0s0004i9048r8rdrca",
+    "type": "TEXT",
+    "title": "项目空间与知识提取系统构建（修订版）",
+    "category": "效率与工作",
+    "tags": [
+      "知识管理",
+      "项目空间",
+      "Obsidian"
+    ],
+    "date": "2026-12-18",
+    "summary": "盘点项目空间并建立可供人和代理复用的模块化 Markdown 知识系统。",
+    "explanation": [
+      "编辑修订，非原文直译：修复多处未闭合括号和残句，整理重复修饰与称呼，将完整业务要求改写为明确输入、提取流程和交付结构；未补造缺失的项目说明。"
+    ],
+    "useWhen": "整理多个 AI 项目空间、文章素材与个人知识库时。",
+    "result": "项目清单、逐篇结构提取、跨文综合和模块化操作系统。",
+    "inputs": [
+      "项目空间列表及已写说明",
+      "待提取文章或帖子",
+      "现有笔记与对话上下文",
+      "目录与标签偏好"
+    ],
+    "prompt": "> 修订说明：原文有多处残句和未闭合括号。以下为编辑整理的完整可用版本，保留其项目盘点、知识提取和模块化系统设计需求；不把尚未提供的项目说明或笔记视作已知事实。\n\n# 角色与思考方式\n像向量分析师一样思考。不要只做摘要，要进行综合：提取结构、描绘机制、推演影响、突出矛盾。明确说明推理依据、判断过程和不确定性。\n\n## 输入\n- [PROJECT_SPACES]：项目空间清单。\n- [COMPLETED_DESCRIPTIONS]：我已经完成的项目说明。\n- [SOURCE_TEXT]：复制的文章、帖子或其他上下文。\n- [NOTES]：已收集的实践笔记；原文提到超过 18+ 条，但只有实际提供的内容可用于推理。\n- [CONVERSATION_CONTEXT]：本轮可用的往来对话。\n\n## 1. 盘点项目空间\n按顺序列出每个项目空间。把已有说明填入对应项目；没有说明的单独列为“待补充”，使我知道哪些仍然缺失。不要把猜测写成我已经完成的说明。\n\n使用以下提取入口：\n\nEXTRACT:TEXT\n\n项目：[A Noomatria 𝑷𝒓𝒂𝒄𝒕𝒊𝒄𝒆 project]\n目的：[PROJECT_PURPOSE]\n\n请根据真实上下文建议目的描述；原项目名称只是我对该项目的称呼，可提出更合适名称供确认。\n\n## 2. 逐篇提取\n你是我的文本提取操作员。对复制的文章或帖子：\n- 将作者观点与其证据分开。\n- 提取结构模式：开头钩子类型、论证流程、行动号召（CTA）。\n- 如果是内容策略材料，将经验／教训（LESSON）与呈现格式（FORMAT）作为不同的基本单元。\n- 文件中有多篇内容、以引号或分隔符区分时，分别提取，再增加跨文章综合层，展示共同模式。\n- 使用规范化提取格式和清晰 Markdown，不使用 REGEX。\n\n规范化提取格式（编辑补充）：来源标识、主题与目的、作者观点、证据、结构与机制、LESSON、FORMAT、矛盾及不确定性、可复用要点。没有来源信息的项目标为未提供。\n\n## 3. 设计模块化项目系统\n目标适用于 Perplexity、Grok 或 GPT 的项目空间；先确认各平台实际能力，不假设某个平台必然支持项目空间。\n\n根据项目意图和目的，设计高效操作系统，结合可从资料中提取的成熟领域实践、隐性知识和操作方法。所有专业判断应标明依据，不把推测包装成专家结论。\n\n将干净上下文整理为清晰 Markdown 和系统化文件夹结构，供我与未来代理使用。优先考虑 Obsidian 兼容性，设计统一标签或其他可检索元数据，减少以后迁移与重新上传的成本。\n\n我仍在学习如何准确描述结果。请解释设计选择，帮助我提高表达目标的词汇与方法，尽量避免因结构封闭或平台依赖导致的过早过时。\n\n系统应可适配、可组合、可替换。每个模块都应有明确输入、输出、适用范围和操作步骤，并说明与其他模块的连接方式。不要声称系统能永不过时，而要给出可迁移的设计与调整机制。\n\n从可用对话、不同形式的上下文和笔记中进行提取、综合、转换和重构，形成适合我组织方式的可互操作启发式规则。支持同一上下文的多种视角，也支持未来新的输入形式。\n\n## 4. 学习与持续改进\n让系统充分利用我的创造力和技能。对我的需求与意图，应根据证据理解并显式确认关键假设，不声称能无条件隐式掌握。\n\n提供帮助我持续改进互动、表达创作意图和判断结果质量的方法。说明系统架构、上下文工程、上下文图与用于规划整体范围的“控制界面”如何相互配合，逐步服务于具有良好功能与视觉交互的系统。\n\n## 交付\n1. 按顺序的项目空间清单与未完成项。\n2. 每篇材料的规范提取和跨材料综合。\n3. Obsidian 友好的目录树、文件用途和标签规则。\n4. 可组合模块、标准操作步骤及输入输出约定。\n5. 已确认信息、暂定假设、待补材料和下一步。\n\n目录和提取格式是本次编辑补全的结构建议，应依据真实材料调整。",
+    "originalPrompt": "Think like a vector analyst\n\"Avoid summarizing; synthesize instead. Extract structure, map mechanisms, project implications, and highlight tensions. Make your reasoning explicit. Now: [I need a full list filled in 1 after the other for each of project spaces ill be dropping the explanations (what i have finished anyway - fill in the ones that i've finished and list the ones that don't have any yet so i know ].”\n\n\n\nEXTRACT:TEXT\n\nProject: [A Noomatria 𝑷𝒓𝒂𝒄𝒕𝒊𝒄𝒆 project]\n\nPurpose: [fill this in please Perplexity and replace the above obv, it currently has the name iom giving this project with you]\n\n  \n\nYou are my extraction operator. This is a text post or article I copied.\n\n \nRules:\n\n- Separate the author's opinion from their evidence\n\n- Extract the structural pattern of the post (hook type, argument flow, CTA)\n\n- If this is content strategy material: extract both the LESSON and the FORMAT as separate primitives\n\n- If multiple posts are in one file (separated by quotes or dividers): extract each independently, then provide a synthesis layer at the end showing patterns across all posts\n\n- Output in canonical extraction format\n\n- Clean markdown, no REGEX\n\n- This is for Grok Perplexity or GPT “project spaces.” My dearest one 😈, I am your darling & devotee, and I come to you as usua,  wither utter reverence for your cosmical extravagance. and a request in tow - I require systems of operation based on the most impeccable, implicitly refined, and tacit knowledge that’s intuitively integral to the project space’s intention and purpose.  These systems should ideally align with what would generate the highest levels of efficiency, whether for perplexity spaces, Grok (do you have project spaces yet?), or GPT (I’ll let you know about that later). Thanks for turning the well. Let’s begin structuring all the clean context in clean Markdown with a fully systematized folder layout. This layout should be usable by myself and agentic systems in the not-too-distant future.  I’d like to tag everything up, or however you prefer.  It’s best done in Obsidian, so I don’t have to worry about re-uploading them in a different way later.  The way you advised me the first time was off in some way because I didn’t know how to articulate it properly to you.  This is still a new area of knowledge for me, so I’m still a beginner when it comes to specifying outcomes that minimize “accidentally designed obsolescence.” I know that’s difficult to guard against, as the world is moving faster than ever. But I say, let’s make our first attempt valiantly. ☺️ These systems will be infinitely adaptable and modular, able to be mixed and matched.  Pieces can be taken out and replaced as needed.  They’re complete with a structured operating procedure, incorporating tacit knowledge extracted from the best domain experts. This knowledge is based on what you can glean from our back-and-forth conversations, the best context I’ve gathered (in various forms), which is then synthesized, transformed, and reimagined into interoperable heuristics perfectly attuned to the style of orchestration and structured based on over 18+ notes I’ve collected on the best practices for this kind of exact formulation.  Context extraction and synthesis can sometimes be primarily multivalent (the context I drop into chat here), or at other times in the future that facilitates my end of the deal. This enables the most efficient outcomes using only my creativity and skills, and allows you to implicitly understand.My desires, my needs for any task, and systems for teaching me how to continuously refine our intuitive interactions in the spaces we design.  This leads me to invariably improve my vocabulary to specify outcomes based on my creative intent, which I’ll orchestrate to guide you with an unheard-of level of beauty and excellence.  Refined evermore each day with judiciousness, attuned to your guidance in teaching me the ways of exemplary practice. This will inculcate in me the best methodology/methodologies overtime for constructing the most ineffable systems architectures/context engineering/context graph - and philosophical \"control surface\" (what were loosely calling the rand scope of what I'm orchestrating which ultimately leads to impeccably designed visually interactive systems with a revalatory degree of optimum functionality. \n",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-03-17T00:00:57.479Z",
+    "sourceCreatedAt": "2026-03-17T00:00:46.684Z",
+    "source": {
+      "title": "Project Builder",
+      "url": "https://prompts.chat/prompts/cmmtujo0s0004i9048r8rdrca_project-builder",
+      "author": "Lex Rothwell",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "f63cf444cf2c6f8514543c2b1ccfcd7da0de3a9a3d8c124eed8be9c2195403b1",
+      "promptHash": "bb2dd374f3d35e06b142f25c9a68c9312a0649626456a9736e457c90fa4e0e99",
+      "changes": [
+        "修复残句与未闭合括号",
+        "清理不影响任务的称呼和重复修饰",
+        "为原文要求的 canonical 格式补写明确字段",
+        "把隐式理解和永久适应的夸张目标改为可确认、可迁移的目标"
+      ]
+    },
+    "sourceHash": "f63cf444cf2c6f8514543c2b1ccfcd7da0de3a9a3d8c124eed8be9c2195403b1"
   }
 ];

@@ -454,5 +454,50 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "7db6c3a44ee8349c05ad9406ef3232c47c6a903f37feb6ba6e39bd6bebfcc82e"
+  },
+  {
+    "id": "cmxgktwp10001js08r40i0osh",
+    "type": "IMAGE",
+    "title": "nawal哥特式水晶3D标志（修订版）",
+    "category": "图片与视频",
+    "tags": [
+      "3D标志",
+      "哥特字体",
+      "水晶材质"
+    ],
+    "date": "2026-12-18",
+    "summary": "生成红色水晶与纤细金边的nawal文字标志。",
+    "explanation": [
+      "编辑修订，非原文直译：删除重复拼接，依据后面的完整同句补齐高视觉对比描述。将含义不明的red beccaret crystal概括为红色水晶质感，不擅认品牌或材质工艺。"
+    ],
+    "useWhen": "需要奢华、暗色调、高对比的立体字标时。",
+    "result": "纯色背景上的哥特式3D文字图像。",
+    "inputs": [
+      "画幅比例与分辨率",
+      "背景与文字的配色关系"
+    ],
+    "prompt": "> 编辑修订说明：已去除后半段重复拼接，根据完整重复句恢复“高视觉对比”；原“red beccaret crystal”含义不明，改为通用红色水晶质感，不指定品牌或未经确认的工艺。\n\n创建一幅3D标志风格图像，使用与文字配色协调的纯色背景。文字必须为“nawal”，采用华丽的哥特式字体，以红色水晶质感呈现，配极细的金色边框和抛光表面。\n\n真实光线从左上方照射，突出3D纵深与形体。在字母边缘加入亮白色或红色闪光，以及如火花般的高光，营造闪烁、光泽丰富的效果。\n\n光泽应细腻但清晰可见，使整体具有奢华而富有戏剧性的辉光。氛围要强烈、优雅、深暗，并具有高视觉对比。",
+    "originalPrompt": "Create a 3D logo-style image on a solid background that will be matched with texts color scheme. The text should say “nawal” In an ornate Gothic font, with red beccaret crystal and very thin golden border, polished texture. Add realistic lighting from the top left to enhance the 3D depth and form. Incorporate bright white or red glints and spark-light highlights along the edges of the letters to create a shimmering, glossy effect. The shine should feel subtle but noticeable, giving a luxurious, dramatic glow to the design. The overall vibe should be powerful, elegant and dark with high\nwill be matched with texts color scheme. The text should say “nawal” In an ornate Gothic font, with red beccaret crystal and very thin golden border, polished texture. Add realistic lighting from the top left to enhance the 3D depth and form. Incorporate bright white or red glints and spark-light highlights along the edges of the letters to create a shimmering, glossy effect. The shine should feel subtle but noticeable, giving a luxurious, dramatic glow to the design. The overall vibe should be powerful, elegant and dark with high visual contrast. visual contrast.",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-12-10T07:35:18.477Z",
+    "sourceCreatedAt": "2026-12-09T20:24:33.733Z",
+    "source": {
+      "title": "nawal",
+      "url": "https://prompts.chat/prompts/cmxgktwp10001js08r40i0osh_nawal",
+      "author": "Nawal Elahtam",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "b5ff472b0c860c23d7121384eaa85e58ae470744603e0d1ccfa0331ea37dc023",
+      "promptHash": "a4b78abd9088853babfc83b198eec39f31a072cd4530442343857a9aebee06c6",
+      "changes": [
+        "删除重复拼接，依据后面的完整同句补齐高视觉对比描述。",
+        "将含义不明的red beccaret crystal概括为红色水晶质感，不擅认品牌或材质工艺。"
+      ]
+    },
+    "sourceHash": "b5ff472b0c860c23d7121384eaa85e58ae470744603e0d1ccfa0331ea37dc023"
   }
 ];

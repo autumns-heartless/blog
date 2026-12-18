@@ -997,5 +997,49 @@ export const entries = [
       "votes": 1
     },
     "sourceHash": "1d45d695fd751edbebcca29aeca623a1597300af737ba423b971eb3132c9d4ed"
+  },
+  {
+    "id": "cmuedi78o0001gm0ahsvt3szb",
+    "type": "VIDEO",
+    "title": "军事动作竖屏短片剪辑方案（修订版）",
+    "category": "图片与视频",
+    "tags": [
+      "短视频剪辑",
+      "分镜脚本"
+    ],
+    "date": "2026-12-18",
+    "summary": "整理高强度虚构军事动作蒙太奇的完整分镜、字幕与节奏。",
+    "explanation": [
+      "编辑修订，非原文直译：移除原文开头助手前言和结尾追加提议，保留全部分镜、时间轴、字幕、声音与剪辑建议；人物对白视为虚构素材。"
+    ],
+    "useWhen": "已有授权虚构军事动作素材，需要规划9:16竖屏短片时。",
+    "result": "含时间轴、镜头运动、字幕与声音安排的完整剪辑说明。",
+    "inputs": [
+      "已获授权的虚构影像素材；目标平台；音乐与字体授权信息。"
+    ],
+    "prompt": "【编辑修订】已移除原文助手前言及尾部追加提议，以下保留完整剪辑方案。对白与行动均作为虚构影片素材处理。\n\n## 视频提示词（剪辑说明 / AI视频生成）\n一段高强度军事动作蒙太奇，采用9:16竖屏格式，为 YouTube Shorts / TikTok 剪辑。现代战争美学：低饱和绿色与灰色、手持摄影抖动、枪口火光、烟雾，以及被强烈战术手电光照亮的爆炸。快节奏剪辑与逐渐推进的低音落点同步，在昏暗房间的审讯式对话、混乱的两栖海滩突击、两名士兵紧张的一对一对峙之间切换。情绪由冰冷、算计的威胁感升级为全面战斗的肾上腺素冲击，最终以情绪震撼的特写结束。颗粒胶片质感、电影调色，关键台词处快速变焦冲击。\n\n## 逐镜头：摄影角度与字幕\n\n**0:04–0:19 — 冷开场：“界线”对话**\n- 镜头：紧凑的双人镜头，浅景深，缓缓推近说话者的脸。\n- 字幕：“有一条界线。我们不能越过。”（粗体白字，画面下三分之一居中。）\n- 切点：“我们需要在哪里划线，就在哪里划线。”→快速变焦冲击。\n\n**0:19–0:29 — 反派独白**\n- 镜头：低机位仰拍，营造权力感；略微荷兰式倾斜构图，增加威胁感。\n- 字幕：“以火……攻火。🔥”逐字淡入。\n\n**0:29–0:46 — 作战室简报**\n- 镜头：越肩拍地图或屏幕，再切到房间静态全景。\n- 字幕：“封锁半岛。然后入侵。”（最后一个词用红色强调。）\n- 添加字幕式姓名条：“Chairman Ri Sung Ho”（Ri Sung Ho 主席），置于下三分之一并快速淡出。\n\n**0:47–0:57 — 海滩突击的混乱场面**\n- 镜头：抖动手持、快速甩镜、贴近地面的主观视角。\n- 字幕：“出发！”“快走！”随喊声迅速闪现，加入故障效果。\n- 声音提示：在枪声打点处硬切。\n\n**0:57–1:10 — 背叛对峙**\n- 镜头：手持特写，轻微晃动；说到“贩毒集团？”时急速变焦。\n- 字幕：“你在替贩毒集团办事？”（“贩毒集团”红字，字幕抖动动画。）\n\n**1:10–1:25 — 任务简报 / Price 身份揭晓**\n- 镜头：固定中景，名字揭晓时硬切特写。\n- 字幕：“目标……是 Price。”——戏剧性停顿，定格半秒。\n\n**1:25–1:46 — 海滩战斗段落**\n- 镜头：快速剪切、跟随奔跑士兵的跟拍、低角度爆炸镜头。\n- 字幕：“他们怎么打我们，我们就怎么回击。”使用有冲击力的粗体字，并与画面震动同步。\n\n**1:46–2:00 — “战争武器”的紧张感**\n- 镜头：武器或物件的慢动作插入镜头，随后骤然回到实时速度。\n- 字幕：“它抵达 Archer 后会怎样？”使用打字机逐字显现效果。\n\n**2:00–2:19 — Simon（Ghost）对峙：情绪高潮**\n- 镜头：极近特写、固定机位、不移动，让对白有呼吸空间。\n- 字幕：“你打断了她的下颌。”停顿后：“我会让你哭着求饶。”\n- 最后一句“爸！”——镜头快速甩切到反应镜头，完全移除字幕，保留原始情绪冲击。\n\n**2:19–结束 — 收尾标语**\n- 镜头：缓慢拉远或淡出至黑场。\n- 字幕：“你即将看见的那些事……”逐渐淡出并进入标志或标题卡。\n\n## Shorts 通用剪辑说明\n- 节奏：随着影片推进，剪切越来越快；开始时每镜约2–3秒，战斗中降到每镜不足1秒。\n- 字幕：采用粗体无衬线字体，例如 Montserrat Black 或 Anton，高反差白色与红色；关键对白采用自动同步的卡拉OK式高亮。\n- 音乐：对白下铺低沉的电影氛围持续音；海滩突击时强烈低音落点；“爸！”之前抽去声音、制造静默与紧张，以增强冲击力。\n- 前3秒钩子：Shorts 的第一秒十分关键，可考虑用“爸！”的瞬间或贩毒集团身份揭晓作冷开场，再倒叙回去；与“划定界线”的开头相比，这种处理更有机会吸引观众停下滑动。\n使用已获授权的影像、音乐和字体；此稿仅为虚构影像剪辑说明，不是现实作战指引。",
+    "originalPrompt": "Here's a full creative package for turning this into a punchy vertical short — a generation/editing prompt plus a shot-by-shot breakdown with camera angles and captions.\n\n## Video Prompt (for editing brief / AI video generation)\n\n> A high-intensity military action montage in vertical 9:16 format, cut for YouTube Shorts/TikTok. Modern warfare aesthetic — desaturated greens and grays, handheld camera shake, muzzle flashes, smoke, and explosions lit by harsh tactical flashlights. Fast-paced editing synced to a rising bass drop, cutting between an interrogation-style dialogue in a dim room, amphibious beach assault chaos, and a tense one-on-one confrontation between two soldiers. Tone escalates from cold, calculated menace to full combat adrenaline, ending on an emotional gut-punch close-up. Grainy film texture, cinematic color grade, quick zoom punches on key lines.\n\n## Shot-by-Shot: Camera Angles + Captions\n\n**0:04–0:19 — Cold open, the \"line\" dialogue**\n- Camera: Tight two-shot, shallow depth of field, slow push-in on speaker's face\n- Caption: `\"There's a line. We don't cross it.\"` (bold white, center-low third)\n- Cut on: \"draw the line where we need it\" → quick zoom punch\n\n**0:19–0:29 — Villain monologue**\n- Camera: Low angle looking up (power shot), slight Dutch tilt for menace\n- Caption: `\"Fight fire... with fire. 🔥\"` fades in word-by-word\n\n**0:29–0:46 — War room briefing**\n- Camera: Over-the-shoulder on map/screen, then cut to wide static shot of the room\n- Caption: `\"Shut down the peninsula. Then invade.\"` (red accent text on last word)\n- Add subtitle-style name tag: \"Chairman Ri Sung Ho\" lower third, fades fast\n\n**0:47–0:57 — Beach assault chaos**\n- Camera: Shaky handheld, whip pans, POV-style close to ground\n- Caption: quick flashing text `\"LET'S GO!\"` `\"MOVE!\"` synced to shouts, glitch effect\n- Sound design cue: hard cut on gunfire hits\n\n**0:57–1:10 — Betrayal confrontation**\n- Camera: Close-up handheld, slight shake, snap zoom on \"cartel?\" line\n- Caption: `\"You're working with the CARTEL?\"` (CARTEL in red, shaking text animation)\n\n**1:10–1:25 — Mission briefing / Price reveal**\n- Camera: Static medium shot, hard cut to close-up on name reveal\n- Caption: `\"The target... is Price.\"` — dramatic pause beat (freeze frame half a second)\n\n**1:25–1:46 — Beach combat sequence**\n- Camera: Rapid cuts, tracking shot following a soldier running, low-angle explosion shots\n- Caption: `\"We hit them like they hit us.\"` bold impact font, screen-shake sync\n\n**1:46–2:00 — \"Weapon of war\" tension**\n- Camera: Slow-motion insert shot on the weapon/object, then snap back to real-time\n- Caption: `\"What happens when it reaches the Archer?\"` typewriter reveal effect\n\n**2:00–2:19 — Simon (Ghost) confrontation — emotional peak**\n- Camera: Extreme close-up, static, no camera movement (let the dialogue breathe)\n- Caption: `\"You broke her jaw.\"` then beat, then `\"I'll make you cry for mercy.\"`\n- Final line \"Dad!\" — camera whip-cuts to reaction shot, caption removed entirely for raw impact\n\n**2:19–end — Closing tagline**\n- Camera: Slow pull-back or fade to black\n- Caption: `\"The things you're going to see...\"` fading to logo/title card\n\n## General Shorts Editing Notes\n- **Pacing:** cuts should get faster as the video progresses — start ~2-3 sec holds, drop to sub-1-second cuts during combat\n- **Captions:** use a bold sans-serif (e.g., Montserrat Black or Anton), high-contrast white/red, auto-synced karaoke-style highlighting for key lines\n- **Music:** low cinematic drone under dialogue, hard bass drop at the beach assault, silence/tension pull before the \"Dad!\" line for maximum impact\n- **Hook (first 3 sec):** since Shorts live/die on the first second, consider opening on the \"Dad!\" moment or the cartel reveal as a cold-open hook, then flash back — that's a stronger scroll-stopper than the line-in-the-sand opener\n\nWant me to also draft 3-4 alternate hook/title text options to test for the thumbnail or opening caption?",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-10-24T20:37:40.278Z",
+    "sourceCreatedAt": "2026-09-23T17:24:50.855Z",
+    "source": {
+      "title": "Military Action Montage Vertical Short",
+      "url": "https://prompts.chat/prompts/cmuedi78o0001gm0ahsvt3szb_military-action-montage-vertical-short",
+      "author": "Emmanuel Thiga",
+      "votes": 1
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "bba3ea245df129d452d100e4470bb0cb42b7e888514269ac7b51043e8d4ae3f7",
+      "promptHash": "c592fc81b337451ad0c81703419278fac30ccb2eec0a6467ecfad322ba720d61",
+      "changes": [
+        "删除助手开场前言与结尾追加询问。",
+        "完整翻译主体、10段分镜和4项剪辑说明；原end译为结束。",
+        "将影片素材边界明确为虚构且获授权。"
+      ]
+    },
+    "sourceHash": "bba3ea245df129d452d100e4470bb0cb42b7e888514269ac7b51043e8d4ae3f7"
   }
 ];

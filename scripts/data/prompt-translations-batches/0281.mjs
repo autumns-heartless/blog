@@ -652,5 +652,51 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "1d3b34b0ad8fa65be1b203548f119ecbb257bf3fe5c248ed0349a9b97bf81ab5"
+  },
+  {
+    "id": "cmwkt0arn0001la08zzexnznq",
+    "type": "IMAGE",
+    "title": "创意与数字营销作品集技能（修订版）",
+    "category": "写作与表达",
+    "tags": [
+      "数字营销",
+      "个人作品集"
+    ],
+    "date": "2026-12-18",
+    "summary": "把营销、内容与 AI 评估方向的自发概念项目整理成诚实清晰的作品集。",
+    "explanation": [
+      "编辑修订，非原文直译：完整整理原自述与七项技能，补齐空白 Skill 的输入、项目案例和交付流程；个人资料按明确提供的信息使用，不编造成果、客户或从业经历。"
+    ],
+    "useWhen": "面向营销经理、内容创作者、AI 评估方向展示概念项目时。",
+    "result": "首页定位、自我介绍、技能说明、案例卡片和资料待补清单。",
+    "inputs": [
+      "姓名、联系方式与公开范围",
+      "现有概念项目、过程素材和可展示证据",
+      "目标岗位/受众、载体及语言"
+    ],
+    "prompt": "【编辑修订说明】原文的个人介绍与技能清单完整，但实际 Skill 步骤为空。下列保留自述并新补写作品集制作流程；不可把概念项目包装为付费客户项目。\n\n---\nname: portfolio\ndescription: Creative & Digital Portfolio 2026——营销、内容创作与 AI 评估作品集。\n---\n\n# 作品集（修订版）\n定位：Marketing Manager | Content Creator | AI Evaluator（营销经理｜内容创作者｜AI 评估者）。\n\n原自述的中文整理：\n我是一位富有创意、积极进取的专业人士，关注营销、数字内容创作、品牌发展和人工智能。我希望发展有吸引力的营销概念，制作视觉内容，建立品牌形象，并从质量、准确性和创意效果等方面评估 AI 生成结果。我喜欢把创意与策略性思考结合起来，制作能够与受众连接并支持业务目标的内容。这份作品集展示自主发起的概念项目，用于呈现我的创意兴趣、营销方法，以及仍在发展的 AI 评估技能。\n\n原技能方向：\n- 营销策略与活动规划。\n- 品牌发展与视觉识别。\n- 社交媒体内容创作。\n- 创意写作与文案。\n- AI 辅助研究与内容开发。\n- AI 输出评估与质量分析。\n- 创造性解决问题。\n\n使用流程（新补写）：\n1. 确认姓名、联系方式、地区和公开范围，收集目标岗位、受众、作品集载体及已有素材。不要从别处推测个人信息；没有输入就使用 [姓名]、[邮箱]、[所在地]。\n2. 根据上述定位编写首页介绍与关于我，保留“自主概念项目”“发展中的评估技能”等真实性限定。上述岗位名称可作为目标定位，未提供任职证据时不写具体雇主或任期。\n3. 选择有材料支撑的项目，分别展示目标、受众、研究、创意方案、内容或视觉产物、工具、个人职责、迭代与反思。每个项目明确标为概念项目、练习或真实项目。\n4. 对 AI 评估案例说明任务、输入、质量维度、核验方法、错误实例和改进结果；隐去不应公开的数据，不伪造评估分数。\n5. 将七项技能对应到实际作品证据。缺少证据时列可做的练习建议，并标为计划，不能假称已经完成。\n6. 输出首页结构、介绍、技能区、案例文案、联系区、素材和证据待补清单。若用于图像或网页设计，再给版式、字体、配色及无障碍建议，不假称已实现网站。\n\n边界：不捏造客户、业绩指标、奖项、资格或推荐语；使用 AI 辅助创作时如实描述参与方式。作品中的品牌素材与联系人资料须确认允许展示。",
+    "originalPrompt": "---\nname: portfolio\ndescription: Creative & Digital Portfolio 2026\n\nMarketing Manager | Content Creator | AI Evaluator\n\nI am a creative and motivated professional interested in marketing, digital content creation, brand development and artificial intelligence.\n\nMy interests include developing engaging marketing concepts, creating visual content, building brand identities and evaluating AI-generated outputs for quality, accuracy and creative effectiveness.\n\nI enjoy combining creativity with strategic thinking to develop content that connects with audiences and supports business objectives.\n\nThis portfolio features self-initiated concept projects demonstrating my creative interests, marketing approach and developing AI evaluation skills.\n\nCore Skills\n\n* Marketing strategy and campaign planning\n* Brand development and visual identity\n* Social media content creation\n* Creative writing and copywriting\n* AI-assisted research and content development\n* AI output evaluation and quality assessment\n* Creative problem-solving\n---\n\n# Portfolio \n\nDescribe what this skill does and how the agent should use it.\n\n## Instructions\n\n- Step 1: ...\n- Step 2: ...",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-11-17T14:44:51.204Z",
+    "sourceCreatedAt": "2026-11-17T14:44:51.204Z",
+    "source": {
+      "title": "Portfolio ",
+      "url": "https://prompts.chat/prompts/cmwkt0arn0001la08zzexnznq_portfolio",
+      "author": "Timothy Banjoko",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "e579f841f260e1f20434b8e4415c730da5d26ff99e70bc706d5630cdbcc98303",
+      "promptHash": "831ebf70e81b906a36546370e7713ac24124f20481f353bd1ad6539fb03dc94d",
+      "changes": [
+        "保留完整自述的兴趣、概念项目属性和七项技能。",
+        "为原空白技能补写收集、案例、AI 评估、证据映射及输出流程。",
+        "不把元数据外的个人资料自动公开，使用具名输入并防止伪造业绩。"
+      ]
+    },
+    "sourceHash": "e579f841f260e1f20434b8e4415c730da5d26ff99e70bc706d5630cdbcc98303"
   }
 ];

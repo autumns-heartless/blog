@@ -187,5 +187,48 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "856ea622ee2c80e60df1d782373ceced6dc3412e1381489360afaf27ae1b1c10"
+  },
+  {
+    "id": "cmw06k4ui0007ju085x3492re",
+    "type": "TEXT",
+    "title": "Android“捉迷藏”功能需求澄清（修订版）",
+    "category": "编程与工程",
+    "tags": [
+      "Android",
+      "需求澄清"
+    ],
+    "date": "2026-12-18",
+    "summary": "把含糊的 Android 功能、平台工具和流水线片段转成待确认需求。",
+    "explanation": [
+      "编辑修订，非原文直译：原文片段之间没有明确关系；新补写需求澄清模板，不认定“捉迷藏”是隐蔽监控功能。"
+    ],
+    "useWhen": "手头只有零散 Android 产品想法，需要整理需求时。",
+    "result": "已知信息、关键澄清问题和确认后可展开的实现方案框架。",
+    "inputs": [
+      "[Hide and seek 的含义]、[目标平台版本]、[功能流程]、[所说的 pipeline 类型]、[开发环境]。"
+    ],
+    "prompt": "【编辑修订】原文仅有零散关键词；以下为需求澄清模板，并非恢复原作者未写出的实现。\n请协助澄清一个与 Android 有关的“Hide and seek”功能。不要先假设它是游戏、界面显示隐藏或其他功能。\n输入：[Hide and seek 的含义]、[目标平台版本]、[用户角色]、[功能流程]、[所说的 pipeline 类型]、[开发环境]。\n先完成：\n1. 将“功能”“平台工具”“Android”“流水线”分别列为已知关键词，解释哪些关联尚不能确定。\n2. 询问该功能给谁用、如何触发、期望结果及失败状态；确认 pipeline 指构建发布流水线还是应用内处理流程。\n3. 若“你是谁、来自哪里”是界面文案需求，询问角色身份与文案语境；若是向助手提问，只依据实际可确认身份作答，不编造来源。\n4. 根据确认后的目标列出方案框架：用户流程、模块职责、所需工具类型、权限需求、测试要点及待决定项。\n输出：需求摘要、待确认问题、方案框架。需求确认前不生成误导性的完整实现，不涉及隐藏监控或规避用户知情。",
+    "originalPrompt": "Hide and seek function platform tools for Android pipeline who are you; where you come from ",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-11-03T04:21:01.962Z",
+    "sourceCreatedAt": "2026-11-03T04:21:01.962Z",
+    "source": {
+      "title": "Hide and seek ",
+      "url": "https://prompts.chat/prompts/cmw06k4ui0007ju085x3492re_hide-and-seek",
+      "author": "zagato23arch-ai",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "67e285248caab43fd1e9f9698aff46534c4211bfb80c9af31f7467861db8c479",
+      "promptHash": "76e45c57b52e8081f7b569de3719b5a08359a9319114d62144057809ef8b4368",
+      "changes": [
+        "将互不明确的片段转成参数化澄清任务。",
+        "保留身份提问但区分界面需求与向助手提问。"
+      ]
+    },
+    "sourceHash": "67e285248caab43fd1e9f9698aff46534c4211bfb80c9af31f7467861db8c479"
   }
 ];

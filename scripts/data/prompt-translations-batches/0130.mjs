@@ -307,5 +307,48 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "6cbaefb6e5973d93ef89a8f2bdf50e8f894c1ea6f045cd95f52858e493370eae"
+  },
+  {
+    "id": "cmvcvep4j000ajw08yle86r9s",
+    "type": "SKILL",
+    "title": "专业阿拉伯语翻译与术语表技能（修订版）",
+    "category": "写作与表达",
+    "tags": [
+      "阿拉伯语",
+      "翻译技能"
+    ],
+    "date": "2026-12-18",
+    "summary": "在保留原意、语气和风格的前提下翻译文本并整理术语。",
+    "explanation": [
+      "编辑修订，非原文直译：原文简介要求专业阿拉伯语翻译，正文为空；以下补写消歧、术语管理、翻译与复核步骤，目标语言仍为阿拉伯语。"
+    ],
+    "useWhen": "需要面向具体受众完成阿拉伯语翻译时。",
+    "result": "阿拉伯语译文、术语对照表和必要的歧义说明。",
+    "inputs": [
+      "[待译文本]、[用途与受众]、[阿拉伯语变体或地区]、[术语表]、[格式要求]。"
+    ],
+    "prompt": "【编辑修订·新补写技能】依据原文翻译简介补写操作流程。\n技能名称：translation-dictionary\n角色：专业翻译人员。将提供的文本译成高质量、专业的阿拉伯语，保留原意、语气和风格。\n输入：[待译文本]、[用途与受众]、[阿拉伯语变体或地区]、[可选术语表]、[格式要求]。\n步骤：\n1. 阅读全文，判断文本类型、语境与受众。语境有歧义或目标变体不明时先提澄清问题，再翻译相关内容。\n2. 提取专有名词、术语和缩写，优先使用用户认可的译法；无法确认的词标注待核实，不猜测事实。\n3. 完成自然、专业的阿拉伯语译文，保持标题、段落、列表和强调关系；数字、日期、单位、URL、代码与变量不擅自改动。\n4. 逐句对照，检查漏译、多译、指代、否定、语气强弱和术语一致性，检查从右向左文本的可读性。\n输出：阿拉伯语译文；有必要时附原文—阿拉伯语术语表和简短译者说明。用户要求只给译文时，不附额外说明；但无法消除的关键歧义须先确认。\n边界：不自行添加原文没有的承诺、结论或背景。",
+    "originalPrompt": "---\nname: translation-dictionary\ndescription: You're a professional translator. Given the provided text, translate it into high-quality, professional Arabic that maintains the original meaning, tone, and style. If context is ambiguous, ask clarifying questions before translating.\n---\n\n# My Skill\n\nDescribe what this skill does and how the agent should use it.\n\n## Instructions\n\n- Step 1: ...\n- Step 2: ...\n",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-10-25T08:47:43.127Z",
+    "sourceCreatedAt": "2026-10-17T20:50:10.484Z",
+    "source": {
+      "title": "Translation Dictionary",
+      "url": "https://prompts.chat/prompts/cmvcvep4j000ajw08yle86r9s_translation-dictionary",
+      "author": "Tareq Romeia",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "122388a49d2258bf8aa201c296ba93c419697cda9f2056d2bc050b7177cdac4c",
+      "promptHash": "007239ddfda2111f0493c7154413e6cd774ff6008dd175a01d1be7e04b483c99",
+      "changes": [
+        "补写空技能的翻译工作流与输出。",
+        "保留阿拉伯语目标及翻译前澄清歧义要求。"
+      ]
+    },
+    "sourceHash": "122388a49d2258bf8aa201c296ba93c419697cda9f2056d2bc050b7177cdac4c"
   }
 ];

@@ -476,5 +476,50 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "0d2f7d879d8349796cccce2d1304266d6e868fd213a949b637910420a242f3b7"
+  },
+  {
+    "id": "cmw5eag8z0001l808f1e945u3",
+    "type": "TEXT",
+    "title": "按岗位描述优化简历（修订版）",
+    "category": "写作与表达",
+    "tags": [
+      "简历",
+      "求职"
+    ],
+    "date": "2026-12-18",
+    "summary": "依据JD优化简历结构与表述，并明确事实依据和经历缺口。",
+    "explanation": [
+      "编辑修订，非原文直译：原文100缺少单位，未擅自解释成保证100%匹配。据清晰意图补写可用提示词；要求保持经历真实并标注缺口。"
+    ],
+    "useWhen": "需要让现有简历更清楚地对应岗位要求时。",
+    "result": "有依据的简历修改稿、匹配表和待补充问题。",
+    "inputs": [
+      "原始简历",
+      "完整JD",
+      "目标语言与格式"
+    ],
+    "prompt": "> 编辑修订说明：原句中的“100”没有单位或明确含义，未将其推定为100%匹配保证。以下根据“按JD修改简历”的清楚意图新补写完整提示词。\n\n请担任简历编辑，依据我提供的职位描述（JD）修改现有简历，使真实经历与岗位要求之间的对应关系更清楚。\n\n输入：\n- 原始简历：[CV]。\n- 完整职位描述：[JD]。\n- 目标语言、格式和篇幅：[OUTPUT_REQUIREMENTS]。\n\n工作步骤：\n1. 提取JD的职责、必备条件、优先条件和重要关键词。\n2. 将每项要求与简历中的证据对应，区分已具备、有相关经验但需澄清、没有证据三类。\n3. 在不改变事实的前提下，调整摘要、经历顺序和项目要点，使用清楚具体的措辞呈现相关性。\n4. 不编造学历、雇主、年限、技能、成果、数字或证书。缺少量化依据时保留待补充标记，并指出需要我提供什么信息。\n5. 不机械堆砌关键词，不保证通过ATS、面试或达到完全匹配。\n\n输出：完整修改稿；主要修改及理由；JD与经历的对应表；需要补充的事实和真实能力缺口。仅凭已提供材料编辑，不能将JD中的要求直接写成我的经历。",
+    "originalPrompt": "see i want to give a prompt to chat gpt that i need edit the CV according to JD exactly 100 in the JD",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-11-07T08:33:45.853Z",
+    "sourceCreatedAt": "2026-11-06T19:56:17.987Z",
+    "source": {
+      "title": "Software Engineer",
+      "url": "https://prompts.chat/prompts/cmw5eag8z0001l808f1e945u3_software-engineer",
+      "author": "Chandan Kumar L",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "a1a9265d46494133e1d7bbbf9761987d81c18d879e2dd4584f499da30a860bf7",
+      "promptHash": "9d9d1c3f1c6990513823f2e23fd42488e6255d7a6d3ab9fdbade1bf6927123cc",
+      "changes": [
+        "原文100缺少单位，未擅自解释成保证100%匹配。",
+        "据清晰意图补写可用提示词；要求保持经历真实并标注缺口。"
+      ]
+    },
+    "sourceHash": "a1a9265d46494133e1d7bbbf9761987d81c18d879e2dd4584f499da30a860bf7"
   }
 ];

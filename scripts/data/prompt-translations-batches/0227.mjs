@@ -148,5 +148,48 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "cefadbc531b9eacff86bf70db568cc35ea0ee1a51d6f6d5d3c54c79940c8862b"
+  },
+  {
+    "id": "cmxmtupux0001l808vrtaom8z",
+    "type": "TEXT",
+    "title": "健身照片专业修图与人脸合成（修订版）",
+    "category": "图片与视频",
+    "tags": [
+      "人像修图",
+      "照片合成"
+    ],
+    "date": "2026-12-18",
+    "summary": "将健身照处理为自然专业的运动人像，并合成参考照片中的本人面部。",
+    "explanation": [
+      "编辑修订，非原文直译：原文末尾 fit on gym 截断；将合成目标明确为用户提供的健身照，背景与修图程度留待确认。"
+    ],
+    "useWhen": "需要修饰自己的健身照片或统一本人面部状态时。",
+    "result": "自然一致的健身人像成图或可用于修图工具的操作提示词。",
+    "inputs": [
+      "[健身照/图片一]、[本人面部参考/图片二]、[目标背景]、[修图程度]。"
+    ],
+    "prompt": "【编辑修订】原文最后的合成目标短语不完整；本稿将目标明确为用户提供的健身照片，使用前请确认。\n请把 [健身照/图片一] 修成更专业、自然、精神饱满的运动人像。\n- 按 [目标背景] 更换或优化背景，保持透视、景深、光照方向和主体边缘自然一致。\n- 按 [修图程度] 适度优化体态与运动感，避免不自然的比例、过度肌肉化或失真的皮肤纹理。\n- 使用 [本人面部参考/图片二] 的面部状态合成到图片一人物上，保持同一人的身份、五官特征、视线、肤色与光影衔接，不产生重复五官或不自然边界。\n- 最终检查脸部与身体比例、头颈连接、手部、服装、器械和背景。\n仅使用本人或已获明确同意使用的照片。缺图片、目标背景或允许的修改幅度时先询问；只有文字工具时输出编辑说明，不声称已生成图片。",
+    "originalPrompt": "Turn my gym taking picture into more professional and fit look, change background, make my body more fit, and take my face from picture two and fit on gym ",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-12-14T05:23:45.129Z",
+    "sourceCreatedAt": "2026-12-14T05:23:45.129Z",
+    "source": {
+      "title": "Turn picture into more professional photography ",
+      "url": "https://prompts.chat/prompts/cmxmtupux0001l808vrtaom8z_turn-picture-into-more-professional-photography",
+      "author": "Emran Afridi",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "bce0a978f7943a5d0aec0ff943f0276348a3bd4f3111ff3622bea83d1e6d06be",
+      "promptHash": "db306ede5eaf6450977ac22eac2963f34ae0d11fe709227365ba674573e5d78d",
+      "changes": [
+        "补齐截断合成目标为待用户确认的健身照。",
+        "新增图像输入、修图幅度和一致性检查。"
+      ]
+    },
+    "sourceHash": "bce0a978f7943a5d0aec0ff943f0276348a3bd4f3111ff3622bea83d1e6d06be"
   }
 ];

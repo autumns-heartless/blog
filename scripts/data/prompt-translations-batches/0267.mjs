@@ -1193,5 +1193,51 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "c204b562abccb0f77925a9b019ea9297443ddeb96123662a2f412ab1f714d50c"
+  },
+  {
+    "id": "cmob0wdrt0001ju04iqcrkekn",
+    "type": "TEXT",
+    "title": "山羊与狮子寓言：八格图像分镜（修订版）",
+    "category": "图片与视频",
+    "tags": [
+      "寓言分镜",
+      "图像提示词"
+    ],
+    "date": "2026-12-18",
+    "summary": "将山羊借狮子的疑惧机智脱身的寓言整理成连贯的八格分镜生成任务。",
+    "explanation": [
+      "编辑修订，非原文直译：依据可辨认情节修复人称漂移和病句，删除无法还原的音译残片；保留洞穴、胡须和角、虚张声势及狮子逃跑等关键内容，补写分镜输出规范。"
+    ],
+    "useWhen": "把这则寓言改成八格插画或儿童故事分镜时。",
+    "result": "具有角色一致性和连续动作的 8 条分镜图像提示词。",
+    "inputs": [
+      "画风、画幅和目标读者",
+      "山羊与狮子的角色外观偏好",
+      "是否需要独立排版对白"
+    ],
+    "prompt": "【编辑修订说明】原文存在人称混乱、不可辨音译“Mekapotuguda”及断裂措辞。以下按明确可辨的山羊与狮子情节改写，并新增八格输出规范；模糊片段未声称被逐字恢复。\n\n任务：为下面寓言生成 8 格连续图像的提示词。保持同一只山羊和同一只狮子的外观；山羊的长胡须和角是情节关键。画面讲清动作与心理，不使用血腥画面。对白可单列供后期排版，不要求图像模型准确生成长字句。\n\n故事：一群山羊走进森林，其中一只迷了路。它怎样寻找也找不到羊群。天黑后，它不知归路，最终发现山坡上的洞穴，进去躺下。过了一会儿，住在洞里的狮子回家，看见洞中另有动物。山羊的眼睛在暗处发亮，长胡须和角让狮子觉得陌生可怕。狮子误以为这动物是来杀自己的，停在洞外犹豫，不敢进去。\n山羊看见狮子也害怕自己，便藏起恐惧，寻找脱身办法。它鼓起勇气问：“你是谁？”狮子回答：“我是狮子，百兽之王。”山羊故作惊喜：“狮子？还是百兽之王？真是好运，我正到处找你！你知道吗，我杀过一千头大象和无数老虎。我像 Bhishma 立誓那样发过誓：不杀一头狮子就绝不剪掉这胡须。现在终于能完成誓言了！我要杀了你，剪掉胡须！”这些是山羊的虚张声势，不是故事中真的发生过的杀戮。\n山羊抬起前腿跃起，狮子惊慌转身逃跑。寓意：弱者有时也能凭镇定与机智应对强者；本故事不鼓励现实中接近野生猛兽。\n\n8 格布局：\n1. 森林中的羊群与逐渐落单的山羊，建立迷路处境。\n2. 天色变暗，山羊寻找同伴无果，在山坡发现洞穴。\n3. 山羊在洞内歇息，狮子回到洞口。\n4. 狮子从暗中看见发亮的眼睛、胡须和角，停步迟疑。\n5. 山羊察觉狮子害怕，压住恐惧，抬头询问身份。\n6. 狮子自称百兽之王，山羊摆出惊喜、自信的姿态，说出夸张誓言。\n7. 山羊抬起前腿跃起；狮子惊恐后退，动作方向清楚。\n8. 狮子逃向森林，山羊安全留在洞口，以反差结束。\n\n每格输出：场景与时间、角色姿势与表情、构图/景别、光线、环境连续性、单独对白或旁白、可复制图像提示词。八格不能跳过从害怕到装作强大的转折；不增加新角色或原文没有的追杀情节。",
+    "originalPrompt": "(A goat went missing from a herd of goats that went into the forest. No matter how much I searched, the goat could not find the herd. It was night. Not knowing the way to that, he turned around and finally found a cave of a hill and went inside and lay down a goat. After some time, the lion living in the cave came to his abode and saw another animal lying in his cave. The goat's eyes are shining in the dark. The lion got some fear when he saw that strange animal with a big beard and his horns. This strange animal came to its base to kill her and stood outside wondering what to do without going into the cave. When I saw the lion of Mekapotuguda, the heart was filled with excitement. The goat noticed that even the lion was scared to see him. She kept her fear out of sight and kept her life in the dark. She kept wondering how to escape from the clutches of the lion. While the goats were coming to know, the goat gathered his courage and said to the lion, \"Who are you?\", \"I am a lion... a beast king..\" Those lions?, even the king of beasts? My luck is ripe. I am looking for you as if it has hit the leg that is looking for it. Did you know that I killed a thousand elephants and countless tigers? Bhishma vowed not to remove this beard until the lion is killed. By now my initiation is complete! \"I will kill you and free this beard,\" said the goat with two legs raised and jumped. The stunned lion ran. Even the weak can face the strong one time with a trick) to generate 8 panel images create prompt ",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-10-27T08:35:09.055Z",
+    "sourceCreatedAt": "2026-04-23T05:10:24.954Z",
+    "source": {
+      "title": "story",
+      "url": "https://prompts.chat/prompts/cmob0wdrt0001ju04iqcrkekn_story",
+      "author": "Chinnari Nestam",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "177e62472fab0cd33aa225b8c11ea9bd50f2d6f9c66d0bce1b2f4b286e07d916",
+      "promptHash": "e11c02230f2989e1a690777902ad03f1d8428f6e4e9d9754e1c0654e411df249",
+      "changes": [
+        "将人称、语序和时间线修复为一致叙事。",
+        "不保留无从解释的音译噪声；将 Bhishma 保留为誓言类比，标明叙述修订。",
+        "保留核心情节及八格目标，新增分镜组织与非血腥表达规范。"
+      ]
+    },
+    "sourceHash": "177e62472fab0cd33aa225b8c11ea9bd50f2d6f9c66d0bce1b2f4b286e07d916"
   }
 ];

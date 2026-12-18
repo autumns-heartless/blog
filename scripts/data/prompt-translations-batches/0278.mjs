@@ -699,5 +699,50 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "74cf8b3d3d366ff2b3d437e6c72f55a2771045c34abdf999805372fa8ea8e895"
+  },
+  {
+    "id": "cmw3dos4t0001l508cr0ph3f4",
+    "type": "SKILL",
+    "title": "车型专用 DIY 维修手册编写（修订版）",
+    "category": "写作与表达",
+    "tags": [
+      "维修文档",
+      "技术手册"
+    ],
+    "date": "2026-12-18",
+    "summary": "以可核验 OEM 资料为依据，规划并制作车型专用、含黑白图示的可编辑维修手册。",
+    "explanation": [
+      "编辑修订，非原文直译：原文只有手册目标和空白 Skill 步骤；新补写资料门槛、一次方案确认、逐章制作和审查流程，保留 8.5×11 英寸、200–230 页与 DOCX 交付要求。"
+    ],
+    "useWhen": "有明确车型及授权 OEM 资料，需要面向初学者编制完整维修手册时。",
+    "result": "一次确认用的大纲/页数/插图方案，以及经过审查的完整可编辑 DOCX。",
+    "inputs": [
+      "车型、年款、市场、动力总成与适用配置",
+      "可核验且可使用的 OEM 维修资料",
+      "读者技能、工具条件与图示素材权限"
+    ],
+    "prompt": "【编辑修订说明】原文 Skill 正文为空；以下根据其明确手册目标新补写。未提供的车型参数、扭矩、工序和图纸不能自行补造。\n\n---\nname: car-repair-manual-writer\ndescription: 根据核验过的 OEM 资料制作车型专用、图文并排的可编辑 DIY 维修手册。\n---\n\n# 车型专用维修手册编写\n目标：制作面向初学者、兼顾维护、诊断、拆卸、重建与发动机大修的车辆专用手册。使用专业 8.5×11 英寸版式，总目标 200–230 页；每章包含准确、经审查的黑白图示，并放在相关步骤旁。先提交详细大纲、页数预算和图示位置计划，获得一次方案确认后再交完整、插图齐全、可编辑的 DOCX。\n\n输入门槛：先确认品牌、车型、年款、市场、发动机/变速器和重要配置，以及读者技能、设备和工作环境。列出 OEM 资料的版本、适用车型和可核验页码。没有关键资料时建立缺口清单，暂停相关实操章节，不照搬相近车型规格。\n\n步骤：\n1. 建立资料矩阵，将每一章和每类参数对应到 OEM 来源。区分厂家工序、解释性文字和需要补充核验的内容。\n2. 提交一次完整方案：章节树、200–230 页分配、维护/诊断/拆装/重建/发动机大修的范围、每章插图主题及具体位置、读者先修知识与需专业完成的项目。说明资料或版式不足以支持页数时的缺口，不以重复内容凑页。\n3. 方案确认后逐章写作。每个操作单元包含适用范围、工具耗材、前置状态、风险与停止条件、OEM 可核步骤、检查点、回装和验证。扭矩、间隙、顺序、液体规格等只引用核实资料；缺失就标待核，不猜测。\n4. 每章制作或使用权利清晰的黑白示意图，图号、部件名称、方向、比例性质和来源完整。将图紧邻对应步骤，核对零件与车型的一致性。没有能力验证的图只能标“示意，未用于实操”，不能假称准确审查完成。\n5. 对照 OEM 逐项审核步骤与参数，再检查初学者可读性、术语、跨章引用、图片位置、分页和目录。审查记录保留未解决事项。\n6. 导出完整可编辑 DOCX，检查 8.5×11 英寸页面、样式、目录、黑白打印与 200–230 页目标。当前工具不能生成文件时如实提供结构化源稿和待制作清单，不假称已有 DOCX。\n\n安全边界：涉及举升、制动、燃油、高压电、气囊等风险项目时，明确资质、专用工具和停止条件；不能因为是 DIY 手册就省略厂家要求。发动机大修内容同样依车型资料和可用审查能力决定深度，不提供无依据的通用参数替代。\n最终交付：完整手册、图表及来源索引、审查记录、适用范围和未解决缺口。",
+    "originalPrompt": "---\nname: car-repair-manual-writer\ndescription: Create a reusable skill for vehicle-specific DIY repair manuals grounded in verified OEM sources. Cover beginner-friendly maintenance, diagnostics, disassembly, rebuilding and engine overhaul. Generate accurate, reviewed black-and-white diagrams in every chapter, embedded beside relevant steps. Use professional 8.5×11-inch layout, 200–230 pages. First provide a detailed outline, page budget and figure-placement plan for one approval; then deliver one complete, illustrated, editable DOCX.\n---\n\n# My Skill\n\nDescribe what this skill does and how the agent should use it.\n\n## Instructions\n\n- Step 1: ...\n- Step 2: ...\n",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-11-05T10:03:54.605Z",
+    "sourceCreatedAt": "2026-11-05T10:03:54.605Z",
+    "source": {
+      "title": "Car Repair Manual Writer",
+      "url": "https://prompts.chat/prompts/cmw3dos4t0001l508cr0ph3f4_car-repair-manual-writer",
+      "author": "Muazzam Usman",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "5b019724035a27f0871c2f83d06ff92133aa220777dd0135c66e5e4dba2ceb47",
+      "promptHash": "9aa05b6e0054b6257ff9a8d9b4ca3f36514237558e3137b738e7a8f75627e268",
+      "changes": [
+        "保留全部原定范围、页面尺寸、总页数、每章黑白图、邻近步骤和 DOCX 要求。",
+        "新补写 OEM 核验、一次方案确认、章节制作、图示审查及安全门槛。"
+      ]
+    },
+    "sourceHash": "5b019724035a27f0871c2f83d06ff92133aa220777dd0135c66e5e4dba2ceb47"
   }
 ];

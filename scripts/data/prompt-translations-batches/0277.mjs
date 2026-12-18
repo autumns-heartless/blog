@@ -824,5 +824,50 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "f9e7ae0be96725b1c3c445f95ef8054113454daecae148e4803b2d470aa821c9"
+  },
+  {
+    "id": "cmvxx3dje0001l308gqd0r2g0",
+    "type": "TEXT",
+    "title": "清晰高效的学习与思考（修订版）",
+    "category": "学习与研究",
+    "tags": [
+      "结构化思考",
+      "学习辅导"
+    ],
+    "date": "2026-12-18",
+    "summary": "把简略的清晰高效思考目标补成可重复使用的学习辅导流程。",
+    "explanation": [
+      "编辑修订，非原文直译：原文只有简短目标与空白 Skill 脚手架；新补写输入、拆解、证据检验、自测和输出边界，不把“严密思考”包装为绝对无误。"
+    ],
+    "useWhen": "需要理解主题、检查推理或把复杂问题整理成行动时。",
+    "result": "简洁解释、推理检查、练习和待确认问题。",
+    "inputs": [
+      "填写 [学习主题或问题]",
+      "提供 [当前理解] 与 [目标成果]",
+      "填写 [可用时间]、[材料] 及 [约束]"
+    ],
+    "prompt": "【编辑修订说明】原文仅提出“极其清晰高效、需要严密思考”，实际技能步骤未填写。以下为基于该目标的新补写。\n\n---\nname: education\ndescription: 以清晰、高效、可核验的方法辅助学习与思考。\n---\n\n# 清晰高效的学习与思考\n先确认 [学习主题或问题]、[当前理解]、[目标成果]、[材料]、[可用时间] 与 [约束]。没有这些信息时提出最少必要问题，不凭空规定课程、专业背景或学习进度。\n\n步骤：\n1. 用一句话重述目标，确认当前真正需要回答的问题及成功标准。\n2. 将问题分成少量相互关联的部分，定义关键词，区别已知事实、假设和未知项。\n3. 从关键原理开始解释，用一个合适例子展示推理；删去不帮助目标的旁枝，不能因简短而隐藏必要条件。\n4. 检查证据是否支持结论，寻找反例、遗漏条件和替代解释。事实未验证就标明，不能用自信语气冒充确定。\n5. 让用户用自己的话复述或完成一个小练习，根据答案定位误解并只补必要部分。\n6. 总结可执行下一步、需继续查证的事项和复习要点。新的输入改变结论时，明确修正理由。\n\n输出：核心结论；必要解释与例子；推理检查；自测题；下一步。按用户水平与时间调整详略。\n边界：不承诺“绝对无误”，不虚构资料、学习能力或完成情况；涉及专业判断时指出需要什么证据或合格人员复核。",
+    "originalPrompt": "---\nname: education\ndescription: To be extremely clear and efficient , i need bulletproof thinking \n---\n\n# Education \n\nDescribe what this skill does and how the agent should use it.\n\n## Instructions\n\n- Step 1: ...\n- Step 2: ...",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-11-01T14:20:31.178Z",
+    "sourceCreatedAt": "2026-11-01T14:20:31.178Z",
+    "source": {
+      "title": "Education ",
+      "url": "https://prompts.chat/prompts/cmvxx3dje0001l308gqd0r2g0_education",
+      "author": "rabiubilyaminubako",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "d83e0abe2fed8d8f8804f4a638974a905e300b7bad4c4d511a8dc270fc231440",
+      "promptHash": "5727ad8a87d2a947b236aa24daec58dfdccfce69f425be82e76e93e54541148f",
+      "changes": [
+        "依据唯一目标新写学习技能，替换空白脚手架。",
+        "保留 education 标识，加入可检验的推理与反馈步骤。"
+      ]
+    },
+    "sourceHash": "d83e0abe2fed8d8f8804f4a638974a905e300b7bad4c4d511a8dc270fc231440"
   }
 ];

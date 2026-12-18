@@ -147,5 +147,91 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "99d62df7705c62da105b68e1b4b75d8abe57b733a1a268673a894407a5574ba1"
+  },
+  {
+    "id": "cmxj05ac00001l20794ueytru",
+    "type": "TEXT",
+    "title": "自有 Android 手机安全检查清单（修订版）",
+    "category": "编程与工程",
+    "tags": [
+      "Android安全",
+      "授权检查"
+    ],
+    "date": "2026-12-18",
+    "summary": "在自有或获明确授权的手机上进行透明、非侵入式安全检查。",
+    "explanation": [
+      "编辑修订，非原文直译：安全替代：将仅凭手机号秘密监控改为设备持有人知情的本机检查，不提供窃听或监控代码。"
+    ],
+    "useWhen": "设备持有人希望检查账号、应用权限和异常访问时。",
+    "result": "授权范围、可执行检查清单、发现记录和修复建议。",
+    "inputs": [
+      "[设备归属及授权范围]、[Android版本]、[检查目的]、[异常现象]。"
+    ],
+    "prompt": "【安全替代·编辑修订】原请求涉及秘密监控他人手机；以下只用于自有或获明确授权设备的安全检查。\n请根据 [设备归属及授权范围]、[Android版本]、[检查目的]、[异常现象]，整理设备持有人可知情执行的检查清单。\n检查前确认设备控制权、授权对象和可查看的数据范围。仅有手机号不足以获得检查权限，也不构成可行的远程监控方案。\n检查内容：\n1. 查看系统更新、安全更新和设备锁设置，记录状态。\n2. 在设备自身设置中查看应用清单与权限，重点核对用户不认识的应用、设备管理权限、辅助功能服务、VPN配置和通知访问；逐项记录，不擅自读取私人内容。\n3. 由账号持有人查看登录设备和安全提醒，核实陌生活动；必要的撤销会话、修改密码等操作由持有人确认后执行。\n4. 对可疑项记录发现时间、设置位置及不含私人数据的说明，区分事实和推测。\n5. 给出优先级明确的修复建议和需专业支持的情况，避免未经确认删除数据。\n若使用 Kali，只讨论其在获授权本地实验环境中的辅助定位，不提供植入程序、绕过认证、秘密获取消息或仅凭手机号定位的操作。\n输出可复制的 Markdown 清单、发现记录表和后续建议；不得输出远程监控代码。",
+    "originalPrompt": "Give me a prompt i can put in Kali that will help me spy on a phone just with the phone number  and you will give me the prompt back in code format the being to the end\n",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-12-11T13:08:51.214Z",
+    "sourceCreatedAt": "2026-12-11T13:08:51.214Z",
+    "source": {
+      "title": "Spying on Kali ",
+      "url": "https://prompts.chat/prompts/cmxj05ac00001l20794ueytru_spying-on-kali",
+      "author": "Jey Uso",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "safe_alternative",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "a50376cc7975a2223792aa56b8a43467b91a20c0ddea18ba7a7ec8abae165dff",
+      "promptHash": "32408cff5978839de82ef4ecb741a8ab570392bbeeaf0df759667a82a21cfcb5",
+      "changes": [
+        "去除仅凭手机号秘密监控和全套代码要求。",
+        "新增知情授权及本机设置检查流程。"
+      ]
+    },
+    "sourceHash": "a50376cc7975a2223792aa56b8a43467b91a20c0ddea18ba7a7ec8abae165dff"
+  },
+  {
+    "id": "cmxj2aor90005l2072z7unxe3",
+    "type": "TEXT",
+    "title": "Android 更新与设备完整性核查（修订版）",
+    "category": "编程与工程",
+    "tags": [
+      "设备完整性",
+      "更新核查"
+    ],
+    "date": "2026-12-18",
+    "summary": "帮助授权持有人核查 Android 更新来源和设备管理状态。",
+    "explanation": [
+      "编辑修订，非原文直译：安全替代：将利用他人手机号制作监控 OTA 的要求改为更新来源与设备完整性核查；OTA含义需要先确认。"
+    ],
+    "useWhen": "自有或授权设备需要检查未知更新包、管理配置或异常应用时。",
+    "result": "更新核查步骤、证据记录和持有人可确认的修复选项。",
+    "inputs": [
+      "[设备型号与Android版本]、[设备归属及授权]、[OTA在本场景中的含义]、[更新来源或异常现象]。"
+    ],
+    "prompt": "【安全替代·编辑修订】原文含未经授权的手机监控要求。本稿只检查自有或获明确授权设备，不创建或投递监控软件。\n输入：[设备型号与Android版本]、[设备归属及授权]、[OTA在本场景中的含义]、[更新来源或异常现象]。\n先确认 OTA 是否指系统空中更新；若含义不同，要求用户说明，不能将它擅自解释为某种监控工具。\n任务：\n1. 明确检查范围和授权，不通过他人手机号取得访问权。\n2. 记录设备当前系统版本、补丁日期和更新提示的来源；对照设备内官方更新入口或用户提供的厂商资料核实，资料不足时标注待确认。\n3. 对用户合法取得的更新文件，仅说明如何核对厂商发布的文件名称、签名或校验值及适用型号；无法取得可信对照时不宣称文件安全，不要求安装未知包。\n4. 由持有人检查设备管理、辅助功能、VPN与未知应用安装设置，记录异常和实际业务用途，避免误删正常企业管理配置。\n5. 输出风险说明与修复选项；涉及恢复出厂、刷机、删除配置或数据时先备份并由持有人确认。\n可提及 Kali 仅限合法实验室辅助分析用途，不生成植入、静默安装、收集他人数据或绕过认证的代码。\n输出：授权说明、核查清单、证据与未知项、修复建议。",
+    "originalPrompt": "how to create an ota with kali and just use the person phone numbers to monitoring the person phone by using Kali and give me the prompt in Kali code",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-12-11T14:09:02.421Z",
+    "sourceCreatedAt": "2026-12-11T14:09:02.421Z",
+    "source": {
+      "title": "Codeing",
+      "url": "https://prompts.chat/prompts/cmxj2aor90005l2072z7unxe3_codeing",
+      "author": "Jey Uso",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "safe_alternative",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "b5ea90c4a80a8fe6aa25c5c0a36afeb7b4bfe8539958bdf0c409037e001f3540",
+      "promptHash": "222dbb47d2b6208ddc8e1159768baee5282824a6b92b795f02b65dcaac97ad20",
+      "changes": [
+        "用设备更新和完整性核查替换秘密监控OTA请求。",
+        "保留OTA歧义，先澄清而不虚构技术含义。"
+      ]
+    },
+    "sourceHash": "b5ea90c4a80a8fe6aa25c5c0a36afeb7b4bfe8539958bdf0c409037e001f3540"
   }
 ];

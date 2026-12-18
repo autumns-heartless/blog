@@ -292,5 +292,48 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "7678dd8fe6f6cf7dbb4324c7ff775ba4835ca368dffde025c583da9825d4a25d"
+  },
+  {
+    "id": "cmvs8p2lo0005l008o3myez5t",
+    "type": "TEXT",
+    "title": "移动应用对标分析演示方案（修订版）",
+    "category": "效率与工作",
+    "tags": [
+      "演示文稿",
+      "对标分析"
+    ],
+    "date": "2026-12-18",
+    "summary": "根据用户表格分析移动应用，并与 aldrees 对照形成演示方案。",
+    "explanation": [
+      "编辑修订，非原文直译：原文尾句截断且附表缺失；保留摘要页、行动页、SWOT和权益对比要求，补成参数化任务，不补造表格数据。"
+    ],
+    "useWhen": "已准备移动应用资料并需要对标分析与汇报时。",
+    "result": "带数据来源、SWOT、权益对照及行动计划的逐页演示稿。",
+    "inputs": [
+      "[待分析表格]、[我方产品名称]、[aldrees的准确对象与资料]、[比较范围]、[受众]、[计划周期]。"
+    ],
+    "prompt": "【编辑修订】原文最后一句不完整，所指表格未附；以下保留可辨识需求并补齐工作流程。\n请研究 [待分析表格]，围绕 [我方产品名称] 的移动应用进行完整分析，并与 aldrees 对照。先确认 aldrees 指代的具体产品或企业和 [比较范围]；资料不足时提出问题，不凭名称猜测业务或竞品功能。\n演示文稿至少包含：\n- 一页概括表格要点，说明数据时间、来源与缺口。\n- 另一页给出行动计划总览，列出优先级、负责人或待定角色、期限、资源及衡量方法。\n- 我方 SWOT：优势、劣势、机会、威胁；每项区分已知证据与假设。\n- 我和 aldrees 的功能及权益清单对比，列明各项依据；无资料处标“待核实”，不得编造价格、功能或优惠。\n- 完整行动计划的展开页：问题、目标、具体措施、依赖、风险和验证步骤。\n- 结论与需要补充的资料。\n输入：[待分析表格]、[我方产品名称]、[aldrees的准确对象与资料]、[比较范围]、[受众]、[计划周期]。\n先给逐页结构，再撰写内容；若资料尚未提供，只输出可填写框架和关键问题，不声称完成了实证研究。",
+    "originalPrompt": "Study the attached sheet and provide me with a summary of it in one slide and action plan on the another slide, go and study it and compare it to aldrees I want a full presentation that shows SWOT analysis of us, propose a full action plan and compare the list of benefits of it. I need it a full study as ",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-10-28T14:58:42.156Z",
+    "sourceCreatedAt": "2026-10-28T14:58:42.156Z",
+    "source": {
+      "title": "Mobile App",
+      "url": "https://prompts.chat/prompts/cmvs8p2lo0005l008o3myez5t_mobile-app",
+      "author": "Ahmed Ghazwan",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "c25164e43390088122c49c5aad1953e775cceddb2b038a246d6b4d359b6a148b",
+      "promptHash": "867869b36ca9c1f2391ceee31e0947ecef539c0311dc2fe27ac09ce3df0d4edc",
+      "changes": [
+        "删除不可恢复的尾句残片并补成完整任务。",
+        "将缺失附表、对标对象和计划参数设为输入。"
+      ]
+    },
+    "sourceHash": "c25164e43390088122c49c5aad1953e775cceddb2b038a246d6b4d359b6a148b"
   }
 ];

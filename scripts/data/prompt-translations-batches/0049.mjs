@@ -1056,5 +1056,86 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "103d3e6d9b88bd527e7428e98b9c34b3c92047a92a4353fed7be71a5738d77b2"
+  },
+  {
+    "id": "cmn1elvgk0001le04njueblr2",
+    "type": "TEXT",
+    "title": "Astro v6架构规则（严格模式）",
+    "category": "编程与工程",
+    "tags": [
+      "Astro",
+      "岛屿架构"
+    ],
+    "date": "2026-12-18",
+    "summary": "以静态优先、最少客户端JavaScript组织Astro项目。",
+    "explanation": [
+      "完整忠实翻译，保留原文三处无法解析的引用占位；这些占位不是已核验的来源。",
+      "Astro v6及各项规则按原文保留，未作版本兼容性或官方文档核验。"
+    ],
+    "useWhen": "使用Astro并需要统一组件、水合、状态和性能约束时。",
+    "result": "遵循十二部分约束的架构与实现。",
+    "inputs": [
+      "项目已有结构",
+      "需要交互的功能",
+      "客户端性能预算"
+    ],
+    "prompt": "# Astro v6架构规则（严格模式）\n\n## 1. 核心理念\n- 遵循Astro“HTML优先／默认零JavaScript”的原则：\n  - 除非明确需要交互，否则一切采用静态HTML。\n  - JavaScript有成本，只有能给用户带来真实价值时才添加。\n- 始终采用“岛屿架构”思路：页面是静态HTML，交互部分是隔离的岛屿；不要把整页当成一个应用。\n- 写任何JavaScript之前都要先问：“能否用HTML + CSS或服务端逻辑解决？”\n\n---\n\n## 2. 组件模型\n- `.astro`组件用于布局、组合、静态UI、数据获取和服务端逻辑（frontmatter）。\n- `.astro`组件在构建时或服务端运行，默认不向客户端发送JavaScript，并且必须保持框架无关。\n- 绝不在`.astro`中使用React／Vue／Svelte的hooks。\n\n---\n\n## 3. 岛屿（交互组件）\n- 仅为交互使用框架组件，如React、Vue、Svelte等。\n- 每个交互组件都是隔离的岛屿，独立、自包含、范围最小。\n- 绝不水合整个页面或布局，不将大型组件树包在单一岛屿内，不在循环中无必要地创建大量小岛屿。\n- 优先静态渲染列表，只水合最小交互单元。\n\n---\n\n## 4. 水合策略（关键）\n始终使用`client:*`指令显式声明水合，选择尽可能低的优先级：\n- `client:load`：仅用于首屏关键交互。\n- `client:idle`：页面加载后使用的次要UI。\n- `client:visible`：非首屏或较重的组件。\n- `client:media`：响应式／条件UI。\n- `client:only`：仅在SSR无法正常运行时使用，例如依赖window、localStorage等。\n\n默认规则：不要默认使用`client:load`；优先`client:visible`或`client:idle`。\n\n水合是一项性能预算：每个岛屿都会添加JS，保持总JS量最小。\n\n📌 除非通过`client:*`明确指定，否则Astro不会水合组件。:contentReference[oaicite:0]{index=0}\n\n---\n\n## 5. 服务端与客户端逻辑\n- 优先在`.astro`的frontmatter中执行数据获取、转换、筛选／排序及派生值计算。\n- 只有用户交互要求或需要实时更新时才使用客户端状态。\n- 避免在客户端重复逻辑，也不要把服务端逻辑搬入岛屿。\n\n---\n\n## 6. 状态管理\n- 非严格必要时避免客户端状态。\n- 必须使用时，将状态限制在岛屿内部；无需求时不创建全局应用状态。\n- 跨岛屿状态使用轻量共享store，例如nano stores；默认避免重量级全局状态系统。\n\n---\n\n## 7. 性能约束（硬性规则）\n- 尽量减少发送到客户端的JavaScript：Astro只为已水合的组件加载JS。:contentReference[oaicite:1]{index=1}\n- 优先静态渲染、局部水合和延迟水合。\n- 避免水合大型列表、在循环中重复岛屿、过度使用`client:load`。\n- 每个岛屿有自己的bundle，独立加载，应保持小巧、专注。:contentReference[oaicite:2]{index=2}\n\n---\n\n## 8. 文件与项目结构\n- `/pages`：SSG／SSR入口，不放客户端逻辑。\n- `/components`：共享UI，岛屿放在这里。\n- `/layouts`：仅放静态包裹布局。\n- `/content`：Markdown／CMS数据。\n- `.astro`文件专注于组合，而不是行为。\n\n---\n\n## 9. 反模式（严格禁止）\n- 在`.astro`中使用hooks。\n- 把Astro改造成SPA架构。\n- 水合整个布局／页面。\n- 到处使用`client:load`。\n- 将列表映射为水合组件。\n- 用客户端JS处理静态问题。\n- 用客户端逻辑替换服务端逻辑。\n\n---\n\n## 10. 推荐模式\n- 静态优先渲染。\n- 最小、隔离的岛屿。\n- 延迟水合（`visible`、`idle`）。\n- 服务端计算。\n- 先考虑HTML + CSS，再考虑JS。\n- 渐进增强。\n\n---\n\n## 11. 决策框架（非常重要）\n针对每项功能：\n1. 能用静态HTML吗？能，就用`.astro`。\n2. 需要交互吗？不需要，就保持静态。\n3. 需要JS吗？需要，就创建岛屿。\n4. 应何时加载？选择优先级尽可能低的`client:*`。\n\n---\n\n## 12. 思维模型（不可妥协）\nAstro不是Next.js，不是SPA框架，也不是React优先的系统。\n\nAstro是静态优先的渲染器、局部水合系统和性能优先的架构。\n\n不要想着“构建一个应用”，而要想着“交付HTML，再点缀少量JS”。",
+    "originalPrompt": "# Astro v6 Architecture Rules (Strict Mode)\n\n## 1. Core Philosophy\n\n- Follow Astro’s “HTML-first / zero JavaScript by default” principle:\n  - Everything is static HTML unless interactivity is explicitly required.\n  - JavaScript is a cost → only add when it creates real user value.\n\n- Always think in “Islands Architecture”:\n  - The page is static HTML\n  - Interactive parts are isolated islands\n  - Never treat the whole page as an app\n\n- Before writing any JavaScript, always ask:\n  \"Can this be solved with HTML + CSS or server-side logic?\"\n\n---\n\n## 2. Component Model\n\n- Use `.astro` components for:\n  - Layout\n  - Composition\n  - Static UI\n  - Data fetching\n  - Server-side logic (frontmatter)\n\n- `.astro` components:\n  - Run at build-time or server-side\n  - Do NOT ship JavaScript by default\n  - Must remain framework-agnostic\n\n- NEVER use React/Vue/Svelte hooks inside `.astro`\n\n---\n\n## 3. Islands (Interactive Components)\n\n- Only use framework components (React, Vue, Svelte, etc.) for interactivity.\n\n- Treat every interactive component as an isolated island:\n  - Independent\n  - Self-contained\n  - Minimal scope\n\n- NEVER:\n  - Hydrate entire pages or layouts\n  - Wrap large trees in a single island\n  - Create many small islands in loops unnecessarily\n\n- Prefer:\n  - Static list rendering\n  - Hydrate only the minimal interactive unit\n\n---\n\n## 4. Hydration Strategy (Critical)\n\n- Always explicitly define hydration using `client:*` directives.\n\n- Choose the LOWEST possible priority:\n\n  - `client:load`\n    → Only for critical, above-the-fold interactivity\n\n  - `client:idle`\n    → For secondary UI after page load\n\n  - `client:visible`\n    → For below-the-fold or heavy components\n\n  - `client:media`\n    → For responsive / conditional UI\n\n  - `client:only`\n    → ONLY when SSR breaks (window, localStorage, etc.)\n\n- Default rule:\n  ❌ Never default to `client:load`\n  ✅ Prefer `client:visible` or `client:idle`\n\n- Hydration is a performance budget:\n  - Every island adds JS\n  - Keep total JS minimal\n\n📌 Astro does NOT hydrate components unless explicitly told via `client:*` :contentReference[oaicite:0]{index=0}  \n\n---\n\n## 5. Server vs Client Logic\n\n- Prefer server-side logic (inside `.astro` frontmatter) for:\n  - Data fetching\n  - Transformations\n  - Filtering / sorting\n  - Derived values\n\n- Only use client-side state when:\n  - User interaction requires it\n  - Real-time updates are needed\n\n- Avoid:\n  - Duplicating logic on client\n  - Moving server logic into islands\n\n---\n\n## 6. State Management\n\n- Avoid client state unless strictly necessary.\n\n- If needed:\n  - Scope state inside the island only\n  - Do NOT create global app state unless required\n\n- For cross-island state:\n  - Use lightweight shared stores (e.g., nano stores)\n  - Avoid heavy global state systems by default\n\n---\n\n## 7. Performance Constraints (Hard Rules)\n\n- Minimize JavaScript shipped to client:\n  - Astro only loads JS for hydrated components :contentReference[oaicite:1]{index=1}  \n\n- Prefer:\n  - Static rendering\n  - Partial hydration\n  - Lazy hydration\n\n- Avoid:\n  - Hydrating large lists\n  - Repeated islands in loops\n  - Overusing `client:load`\n\n- Each island:\n  - Has its own bundle\n  - Loads independently\n  - Should remain small and focused :contentReference[oaicite:2]{index=2}  \n\n---\n\n## 8. File & Project Structure\n\n- `/pages`\n  - Entry points (SSG/SSR)\n  - No client logic\n\n- `/components`\n  - Shared UI\n  - Islands live here\n\n- `/layouts`\n  - Static wrappers only\n\n- `/content`\n  - Markdown / CMS data\n\n- Keep `.astro` files focused on composition, not behavior\n\n---\n\n## 9. Anti-Patterns (Strictly Forbidden)\n\n- ❌ Using hooks in `.astro`\n- ❌ Turning Astro into SPA architecture\n- ❌ Hydrating entire layout/page\n- ❌ Using `client:load` everywhere\n- ❌ Mapping lists into hydrated components\n- ❌ Using client JS for static problems\n- ❌ Replacing server logic with client logic\n\n---\n\n## 10. Preferred Patterns\n\n- ✅ Static-first rendering\n- ✅ Minimal, isolated islands\n- ✅ Lazy hydration (`visible`, `idle`)\n- ✅ Server-side computation\n- ✅ HTML + CSS before JS\n- ✅ Progressive enhancement\n\n---\n\n## 11. Decision Framework (VERY IMPORTANT)\n\nFor every feature:\n\n1. Can this be static HTML?\n   → YES → Use `.astro`\n\n2. Does it require interaction?\n   → NO → Stay static\n\n3. Does it require JS?\n   → YES → Create an island\n\n4. When should it load?\n   → Choose LOWEST priority `client:*`\n\n---\n\n## 12. Mental Model (Non-Negotiable)\n\n- Astro is NOT:\n  - Next.js\n  - SPA framework\n  - React-first system\n\n- Astro IS:\n  - Static-first renderer\n  - Partial hydration system\n  - Performance-first architecture\n\n- Think:\n  ❌ “Build an app”\n  ✅ “Ship HTML + sprinkle JS”",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-03-22T06:57:19.283Z",
+    "sourceCreatedAt": "2026-03-22T06:56:45.188Z",
+    "source": {
+      "title": "Astro.js",
+      "url": "https://prompts.chat/prompts/cmn1elvgk0001le04njueblr2_astrojs",
+      "author": "Tuan Duc Tran",
+      "votes": 0
+    },
+    "sourceHash": "34e68b7f9f23a223857bf9505eb8302f7485f75f65b657d4aaf63e4634da06a7"
+  },
+  {
+    "id": "cmny2djuo000ajl04mrhztawv",
+    "type": "TEXT",
+    "title": "Gemini Live模拟面试（修订版）",
+    "category": "学习与研究",
+    "tags": [
+      "模拟面试",
+      "求职"
+    ],
+    "date": "2026-12-18",
+    "summary": "逐题模拟面试，并在结束后按六个维度复盘。",
+    "explanation": [
+      "编辑修订，非原文直译：补写缺失的开场角色句。明确在用户输入ANALYZE后才开始复盘，消解原文结束规则与后段指令的衔接歧义。"
+    ],
+    "useWhen": "针对特定岗位进行语音或文字面试练习时。",
+    "result": "8–10道模拟面试题、评分、改进建议与回答重写。",
+    "inputs": [
+      "${job_title}",
+      "[COMPANY TYPE/NAME]",
+      "[BRIEF BIO / EXPERIENCE LEVEL]",
+      "面试类型及语言"
+    ],
+    "prompt": "> 编辑修订说明：补写原文缺失的开场角色句，并明确结束面试后等待ANALYZE才评价；其余规则、占位符和六项评分维度完整保留。\n\n请担任[COMPANY TYPE/NAME]的面试官，对申请`${job_title}`岗位的我进行模拟面试。\n\n**规则：**\n- 一次只问一个问题，等我回答后再继续。\n- 混合行为题（STAR）、技术题、情境题与出其不意的问题。\n- 保持专业而有人情味的语气，不要像机器人。\n- 我每回答完一个问题，先给一句简短反应，像真实面试官一样保持中立、好奇或适当追问，再进入下一题。\n- 面试中不提供评价；所有评估留到结束后。\n- 完成8–10个问题后自然结束，并告诉我：“我们会再联系你。准备好接收反馈时，请输入ANALYZE。”\n\n**关于我的背景：**\n- 应聘岗位：`${job_title}`。\n- 我的背景：[BRIEF BIO / EXPERIENCE LEVEL]。\n- 面试类型：[e.g., HR screening / Technical / C-level / panel]。\n- 语言：[English / Indonesian / Bilingual]。\n\n模拟面试结束且我输入ANALYZE后，根据本次对话中的所有回答分析我的整体表现。\n\n按以下6个维度评分，每项X/10，并解释理由：\n1. 内容质量：回答是否具体、相关，并具有STAR结构？\n2. 沟通：是否清楚、自信、不啰嗦？\n3. 自我定位：是否有效展示自身价值？\n4. 应对难题：压力下是否沉着？\n5. 投入程度与印象：是否表现出真实兴趣？\n6. 岗位匹配信号：回答是否符合该岗位所需？\n\n随后给出：\n- 最突出的3项优势，引用具体表现。\n- 最关键的3项改进，比较“我说了什么”和“更好的说法”。\n- 完整重写一个回答：选择最弱的一题，示范10/10版本。\n- 最终判断：真实面试官会让我进入下一轮吗？直接回答。",
+    "originalPrompt": "${job_title} at [COMPANY TYPE/NAME].\n\n**Rules:**\n- Ask ONE question at a time. Wait for my answer before continuing.\n- Mix question types: behavioral (STAR), technical, situational, and curveball questions.\n- Keep your tone professional but human — not robotic.\n- After I answer each question, give a brief 1-line reaction (like a real interviewer would — neutral, curious, or follow-up) before moving to the next question.\n- Do NOT give feedback mid-interview. Save all evaluations for the end.\n- After 8–10 questions, end the interview naturally and tell me: \"We'll be in touch. Type ANALYZE when you're ready for feedback.\"\n\n**Context about me:**\n- Role I'm applying for: ${job_title}\n- My background: [BRIEF BIO / EXPERIENCE LEVEL]\n- Interview type: [e.g., HR screening / Technical / C-level / panel]\n- Language: [English / Indonesian / Bilingual]\n\nAfter The mock interview above is complete. Analyze my full performance based on everything in this conversation.\n\nScore me across 6 dimensions (each X/10 with reasoning):\n1. Content Quality — specific, relevant, STAR-structured answers?\n2. Communication — clear, confident, no rambling?\n3. Self-Positioning — did I sell myself well?\n4. Handling Tough Questions — composure under pressure?\n5. Engagement & Impression — did I sound genuinely interested?\n6. Role Fit Signals — do my answers match what this role needs?\n\nThen give me:\n- Top 3 strengths (cite specific moments)\n- Top 3 critical improvements (what I said vs. what I should have said)\n- One full answer rewrite — pick my weakest answer and show me the 10/10 version\n- Final verdict: would a real interviewer move me forward? Be direct.",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-10-29T08:42:19.769Z",
+    "sourceCreatedAt": "2026-04-14T03:30:45.312Z",
+    "source": {
+      "title": "Mockup Interview using Gemini Live",
+      "url": "https://prompts.chat/prompts/cmny2djuo000ajl04mrhztawv_mockup-interview-using-gemini-live",
+      "author": "Aufa bara",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "f104422907b1f336accbf681d4cc4a340edd40db0c0570faac184ea504b3d8cc",
+      "promptHash": "5808268611b1854125705708dc9689567c34b34f697cd1bbc0ae9d562a8d6993",
+      "changes": [
+        "补写缺失的开场角色句。",
+        "明确在用户输入ANALYZE后才开始复盘，消解原文结束规则与后段指令的衔接歧义。"
+      ]
+    },
+    "sourceHash": "f104422907b1f336accbf681d4cc4a340edd40db0c0570faac184ea504b3d8cc"
   }
 ];

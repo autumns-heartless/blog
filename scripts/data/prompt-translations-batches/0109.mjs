@@ -1090,5 +1090,52 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "66898198f19be60131d86bd50b10df5230b74b419d3eddac5cfe0082e86a1788"
+  },
+  {
+    "id": "cmov7papw0001ju043grkjum1",
+    "type": "TEXT",
+    "title": "印地语恐怖故事创作（修订版）",
+    "category": "写作与表达",
+    "tags": [
+      "恐怖故事",
+      "印地语",
+      "创意写作"
+    ],
+    "date": "2026-12-18",
+    "summary": "根据用户给定主题创作结构完整的印地语恐怖故事。",
+    "explanation": [
+      "编辑修订，非原文直译：原文只有界面保存反馈，没有故事提示词；依据标题补写创作模板，并明确使用印地语输出。"
+    ],
+    "useWhen": "需要按主题、篇幅和恐怖程度生成印地语故事时。",
+    "result": "具有人物、氛围、悬念发展和结尾的印地语故事。",
+    "inputs": [
+      "故事主题或地点",
+      "主角",
+      "篇幅",
+      "恐怖程度与避开内容"
+    ],
+    "prompt": "> 修订说明：原文只有标题和分类更新成功的界面反馈。以下为依据“Horror Story in Hindi”标题新补写的创作模板，不是遗失正文的还原。\n\n请用自然流畅的印地语创作一篇原创恐怖故事。\n\n输入：\n- [THEME]：核心主题或恐惧来源。\n- [SETTING]：故事发生地点与时代。\n- [CHARACTERS]：主角及人物关系。\n- [LENGTH]：希望的篇幅。\n- [INTENSITY]：恐怖程度与受众。\n- [AVOID]：需要避开的内容。\n\n关键设定缺失时先询问；其余可提出明确标注的创作假设。故事应有能吸引读者的开场、可信的人物动机、逐步升级的异常、关键转折和有余味的结尾。用场景、声音、细节和人物反应制造悬念，避免只依赖突兀惊吓。\n\n遵守用户指定的受众和内容边界，保持设定、时间线和人物行动一致。不得把虚构故事写成真实事件报道。\n\n输出印地语标题和完整正文；除非用户另有要求，不附创作分析。",
+    "originalPrompt": "The prompt has been updated with the title \"Horror Story in Hindi,\" a description, and assigned to the \"Creative\" category. Tags \"Horror\" and \"Hindi\" were not found, but \"Storytelling\" was applied.",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-05-07T08:16:33.625Z",
+    "sourceCreatedAt": "2026-05-07T08:16:15.236Z",
+    "source": {
+      "title": "Horror Story in Hindi",
+      "url": "https://prompts.chat/prompts/cmov7papw0001ju043grkjum1_horror-story-in-hindi",
+      "author": "Bharati Madhavi",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "4410f34fde6c7224c9408be6413ba715a8c2074b557b57503b14ee3cf9efa4b4",
+      "promptHash": "c082e8ab9f88cb5122e7f34d8f32445bb7293159fb654f7b083ba2c5ef8694fe",
+      "changes": [
+        "去掉无实质创作要求的界面反馈",
+        "根据标题新补写输入、结构、语言和输出要求"
+      ]
+    },
+    "sourceHash": "4410f34fde6c7224c9408be6413ba715a8c2074b557b57503b14ee3cf9efa4b4"
   }
 ];

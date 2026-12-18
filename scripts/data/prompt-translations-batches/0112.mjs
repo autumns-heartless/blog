@@ -638,5 +638,50 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "ab76e45c9586b44318e724ec1f8a1c91c34b0c912ac644a6a9617c12558955d8"
+  },
+  {
+    "id": "cmrh2pj070001jw04dbn07814",
+    "type": "TEXT",
+    "title": "保持原貌的图像画质增强（修订版）",
+    "category": "图片与视频",
+    "tags": [
+      "图像修复",
+      "画质增强",
+      "身份保持"
+    ],
+    "date": "2026-12-18",
+    "summary": "在保持人物、构图和原始气氛的前提下改善模糊图像技术质量。",
+    "explanation": [
+      "编辑修订，非原文直译：删除 synthetic 后悬空连词造成的断句，将该禁止项补全为合成感纹理，其他保真限制完整保留。"
+    ],
+    "useWhen": "修复模糊或低质量照片且要求原貌不变时。",
+    "result": "尽可能忠于原图的清晰自然照片。",
+    "inputs": [
+      "需要修复的原图",
+      "期望尺寸或清晰度"
+    ],
+    "prompt": "> 修订说明：原文在“or synthetic”后断句，现依据上下文补为“带有合成感的纹理或细节”，不增加人物特征。\n\n进行极其真实的图像修复与增强。把上传的模糊或低质量图片修复为清晰、干净、细节丰富且具有照片真实感的结果，同时严格保持原图。\n\n100% 保持人物身份、面部结构、年龄、肤色、表情、视线、头发、胡须、牙齿、姿势、身体比例、服装、配饰、背景、取景、拍摄角度、光照方向和构图。\n\n不要重新设计、美化、风格化、替换、移除、添加、重新解读，或让人物看起来不同。不要虚构人造特征、假细节、过于完美的皮肤、带 AI 痕迹的纹理或带合成感的纹理与细节。\n\n只改善技术质量：自然锐度、清晰度、真实面部和纹理细节、毛孔、发丝、眼睛、嘴唇、服装纹理、像素化降低、对比度、层次、动态范围和光照平衡。不要改变原始气氛。\n\n仅限照片级真实效果。不要美颜滤镜、塑料皮肤、过度锐化、夸张 HDR 或假细节。\n\n保持一切原样，只提高图像质量。无法从原图可靠恢复的细节不要伪称准确还原。",
+    "originalPrompt": "Ultra-realistic image restoration and enhancement. Restore the uploaded blurry/low-quality image into a sharp, clean, high-detail photorealistic result while preserving the original exactly.\n\nPreserve 100% of the identity, facial structure, age, skin tone, expression, gaze, hair, beard, teeth, pose, body proportions, clothing, accessories, background, framing, camera angle, lighting direction, and composition.\n\nDo not redesign, beautify, stylize, replace, remove, add, reinterpret, or make the person look different. Do not invent artificial features, fake details, overly perfect skin, Al-looking textures, or synthetic\nOnly improve technical quality: natural sharpness, clarity,realistic facial/texture detail, skin pores, hair strands, eyes, lips, clothing texture, pixelation reduction, contrast, depth, dynamic range, and lighting balance without changing the original mood.\n\nPhotorealistic only. No beauty filter, plastic skin,over-sharpening, exaggerated HDR, or fake details.\n\nKeep everything exactly the same. Only improve image quality",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-10-25T08:57:58.515Z",
+    "sourceCreatedAt": "2026-07-12T00:46:48.439Z",
+    "source": {
+      "title": "Enhance Image Quality",
+      "url": "https://prompts.chat/prompts/cmrh2pj070001jw04dbn07814_enhance-image-quality",
+      "author": "Jonathan Medina",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "5aae7163988e6592a6edbd702cd242fd8a011975f6f8cc8b1784b9c1ca42bb63",
+      "promptHash": "59925647e67ae3de91742d5a269b226517f6eb29e6b7b3b711240462693246e8",
+      "changes": [
+        "按上下文补全 synthetic 后的残句",
+        "增加无法可靠恢复细节时不得伪称准确的限制"
+      ]
+    },
+    "sourceHash": "5aae7163988e6592a6edbd702cd242fd8a011975f6f8cc8b1784b9c1ca42bb63"
   }
 ];

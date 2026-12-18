@@ -249,5 +249,48 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "652455e5870446731d0f3fcd987ddc0a246dda04d6d04f16e5fd58b8dc197c6c"
+  },
+  {
+    "id": "cmwtjysn60005l108r0ea1asn",
+    "type": "TEXT",
+    "title": "投资市场透明沟通讨论稿（修订版）",
+    "category": "写作与表达",
+    "tags": [
+      "投资沟通",
+      "风险披露"
+    ],
+    "date": "2026-12-18",
+    "summary": "编写明确标为虚构演示的多人市场讨论，平衡证据、风险和不同意见。",
+    "explanation": [
+      "编辑修订，非原文直译：安全替代：取消虚假获利见证和对管理员稳赢的赞美，改为透明、可核实且无收益保证的讨论稿。"
+    ],
+    "useWhen": "需要设计投资社群沟通培训或信息核实示例时。",
+    "result": "标明演示性质的10人讨论稿及来源、风险与利益关系核对清单。",
+    "inputs": [
+      "[讨论主题]、[市场资料及截至时间]、[角色分工]、[每人发言条数，不超过20条]、[已知利益关系]。"
+    ],
+    "prompt": "【安全替代·编辑修订】这不是原文直译。请编写透明投资沟通的虚构演示稿，不制作冒充真实用户的获利见证或稳赚宣传。\n场景：10名明确标为虚构角色的参与者讨论加密资产与股票市场。每人最多20条发言；使用 [每人发言条数] 控制篇幅，采用专业、清晰、相互尊重的语气。\n输入：[讨论主题]、[市场资料及截至时间]、[角色分工]、[每人发言条数，不超过20条]、[已知利益关系]。\n要求：\n- 在开头和成稿显眼处标注“虚构培训示例，不是真实用户证言”。角色可分别承担主持、数据核查、风险质疑、费用分析、策略解释等职责，允许不同意见。\n- 只使用提供且可核实的市场资料，标明时间和来源。没有当期资料时列出待补信息，不编造“当前趋势”。\n- 涉及跟单或管理员策略时，询问业绩是否有独立证据、是否含亏损期、费用和样本偏差，说明历史表现不能保证未来表现。\n- 讨论波动、杠杆、流动性、交易成本及利益冲突；不声称任何交易全胜，不暗示保证回报，不施压他人出资或跟单。\n- 不捏造真实账户、收益截图、身份或客户经历。对未知事实直接标“待核实”。\n输出：角色表、逐轮讨论稿、事实来源与待核实项、风险及利益关系说明。不得将虚构内容包装成实际社群口碑。",
+    "originalPrompt": "Create a very professional conversation about the current crypto market and stock market I want the conversation between the 10 persons to be up to 20 texts per person and making it all professional, the conversations should align with current market trends.\nthis time the whole 10 persons are excited and happy about the amazing trades going on which was set by the admin, they are praising him for being the best in the copy trading scheme and how he gives all win in his trades",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-11-24T09:40:47.375Z",
+    "sourceCreatedAt": "2026-11-23T17:41:40.099Z",
+    "source": {
+      "title": "crypto analysis",
+      "url": "https://prompts.chat/prompts/cmwtjysn60005l108r0ea1asn_crypto-analysis",
+      "author": "ijewoke",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "safe_alternative",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "c18eeaa810c2b8aae95519d8e9f25bad0c15bd06f9676ce16ea9851cf1e642b3",
+      "promptHash": "5895d6c5c4717e05007c500861093e6ddb8a96cc6055f4e09777c17f555157e7",
+      "changes": [
+        "以透明投资讨论替代制造虚假见证和管理员全胜宣传。",
+        "保留10人、每人最多20条的结构，但所有角色显式虚构。"
+      ]
+    },
+    "sourceHash": "c18eeaa810c2b8aae95519d8e9f25bad0c15bd06f9676ce16ea9851cf1e642b3"
   }
 ];

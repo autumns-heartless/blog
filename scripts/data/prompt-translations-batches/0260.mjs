@@ -780,5 +780,48 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "44fabc2ca0f35af805922f2fb1bfc4093cda64c694b9b53f86bcf9c2ef13abd8"
+  },
+  {
+    "id": "cmkgw4vgf000aju04cr9wclff",
+    "type": "TEXT",
+    "title": "项目规划与提案写作关键技能分析（修订版）",
+    "category": "效率与工作",
+    "tags": [
+      "项目规划",
+      "提案写作"
+    ],
+    "date": "2026-12-18",
+    "summary": "识别有效项目规划及提案写作需要的能力并给出练习方法。",
+    "explanation": [
+      "编辑修订，非原文直译：原文在and之后截断；依据原标题明确的proposal writing补齐并列对象，后续分析结构为新补写。"
+    ],
+    "useWhen": "需要梳理项目计划与提案能力要求或做能力自评时。",
+    "result": "技能清单、应用场景、可观察标准与练习建议。",
+    "inputs": [
+      "[项目类型]、[提案受众]、[经验水平]、[实际任务或约束]。"
+    ],
+    "prompt": "【编辑修订】原文在“有效项目规划和……”处截断；依据原标题中的“提案写作”补齐目标，以下分析要求为新补写。\n请识别有效项目规划和提案写作所需的关键技能，并结合 [项目类型]、[提案受众]、[经验水平]、[实际任务或约束] 说明如何运用。\n覆盖：需求澄清、目标与范围定义、任务拆解、资源和时间安排、预算估算依据、风险与依赖管理、利益相关方沟通、研究与证据组织、方案比较、清晰写作和可衡量的验收标准。\n对每项技能给出：为什么重要、典型应用、可观察的熟练表现、常见错误、一个可执行的练习，以及可供自评的问题。\n输出技能表、规划与提案之间的关联说明、按实际任务排序的提升建议。缺背景时先提供通用版本并列出待确认项，不编造用户的经验、项目数据或成本。",
+    "originalPrompt": "identify the key skills needed for effective project planning and",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-10-25T09:22:54.036Z",
+    "sourceCreatedAt": "2026-01-16T13:04:50.751Z",
+    "source": {
+      "title": "identify the key skills needed for effective project planning and proposal writing ",
+      "url": "https://prompts.chat/prompts/cmkgw4vgf000aju04cr9wclff_identify-the-key-skills-needed-for-effective-project-planning-and-proposal-writing",
+      "author": "Barrel Gas",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "e1b5fc41705bbf7fc7ea4db8e408d484114d4b58ac79be8ddc17abcbcacde6d5",
+      "promptHash": "e02d411d0230680a0c6b94327e49f613895d27e3839982412950da4790549234",
+      "changes": [
+        "依据原标题补齐截断并列对象proposal writing。",
+        "补写技能分析维度、输出和用户输入。"
+      ]
+    },
+    "sourceHash": "e1b5fc41705bbf7fc7ea4db8e408d484114d4b58ac79be8ddc17abcbcacde6d5"
   }
 ];

@@ -615,5 +615,50 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "761e7932e18230be02222e769f9faa34e752b396e38fb7f79028564699b0a6c2"
+  },
+  {
+    "id": "cmobbg6a50007jv042pfx03v8",
+    "type": "SKILL",
+    "title": "企业微信／钉钉功能测试页设计（修订版）",
+    "category": "网页与产品设计",
+    "tags": [
+      "企业微信",
+      "钉钉",
+      "功能测试"
+    ],
+    "date": "2026-12-18",
+    "summary": "设计通讯录、日程与消息功能的测试工作台。",
+    "explanation": [
+      "编辑修订，非原文直译：按原始标题与description新补写完整Skill；原文仅有空步骤。"
+    ],
+    "useWhen": "需要内部集成功能测试界面与交互原型时。",
+    "result": "页面布局、交互状态和可执行验收清单。",
+    "inputs": [
+      "目标平台与可用接口",
+      "测试环境与已授权账号",
+      "必测场景与终端尺寸"
+    ],
+    "prompt": "> 编辑修订说明：原始Skill只有名称、简介与空步骤。以下是依据这些信息新补写的完整技能，不是原文直译，也不声称已有平台接口可以直接调用。\n\n---\nname: designing-a-feature-testing-page-for-enterprise-wechatdingtalk\ndescription: 为企业微信或钉钉设计通讯录、日程以及消息收发的功能测试页面，兼顾易用性、简洁视觉和科技感。\n---\n\n# 企业微信／钉钉功能测试页设计\n\n## 使用目的\n为内部开发、测试或集成人员设计一个可快速理解测试条件、发起操作并查看结果的页面。聚焦通讯录管理、日历／日程管理与消息发送／接收，避免把它扩展成完整企业办公系统。\n\n## 输入\n- 目标平台：[PLATFORM：企业微信／钉钉]。\n- 已获授权的测试环境、账号角色和可用接口：[TEST_ENVIRONMENT_AND_APIS]。\n- 需要覆盖的场景与通过条件：[TEST_SCENARIOS]。\n- 目标设备尺寸、品牌色及已有组件：[DESIGN_CONTEXT]。\n\n## 执行步骤\n1. 整理测试矩阵：按通讯录、日程、消息分组，标明每项操作的输入、权限、预期结果和可能错误。缺少接口契约时列为待确认，不虚构接口或权限。\n2. 设计页面结构：顶部显示平台、环境和连接状态；主区域提供三个功能标签；每个标签包含测试表单、执行区和结果区。提供清空输入、重试与复制脱敏结果的操作。\n3. 通讯录区：按获授权能力设计部门／成员查询，以及可用的创建、更新或删除测试。删除应显示对象和影响并单独确认；不默认批量修改真实通讯录。\n4. 日程区：展示日程列表或日历；测试标题、时间、时区、参与者和提醒等契约实际支持的字段，覆盖创建、查询、修改、取消及冲突／无权限场景。\n5. 消息区：显示接收者、消息类型、内容和发送结果；接收测试显示来源、时间与事件状态。使用明确的测试账号和测试文本，发送前展示目标，不群发真实通知。\n6. 补齐交互状态：未连接、输入错误、进行中、成功、失败、空数据、无权限；防重复提交，允许查看结构化错误与脱敏日志。\n7. 采用简洁、现代、有科技感的视觉：清晰层级、统一间距、克制强调色、状态不只靠颜色表达；布局响应式，表单有标签，键盘焦点可见。\n8. 交付设计稿或可交互原型，并按测试矩阵走查主要成功及失败路径。模拟数据明确标注；未接真实平台时，不宣称联调已通过。\n\n## 输出\n页面结构与关键界面、组件和状态说明、测试矩阵、待确认接口问题，以及已验证和未验证范围。",
+    "originalPrompt": "---\nname: designing-a-feature-testing-page-for-enterprise-wechatdingtalk\ndescription: Create a feature testing page design for Enterprise WeChat/DingTalk focusing on address book management, calendar/schedule management, and message sending/receiving. The design should be user-friendly, sleek, and have a technological appeal.\n---\n\n# Designing a Feature Testing Page for Enterprise WeChat/DingTalk\n\nDescribe what this skill does and how the agent should use it.\n\n## Instructions\n\n- Step 1: ...\n- Step 2: ...",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-04-23T10:05:52.947Z",
+    "sourceCreatedAt": "2026-04-23T10:05:44.526Z",
+    "source": {
+      "title": "Designing a Feature Testing Page for Enterprise WeChat/DingTalk",
+      "url": "https://prompts.chat/prompts/cmobbg6a50007jv042pfx03v8_designing-a-feature-testing-page-for-enterprise-wechatdingtalk",
+      "author": "Leo",
+      "votes": 1
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "582598e8126559ac2724ad7aaf6f715a87333a4c36f65059c27810b319837433",
+      "promptHash": "be8fc8ad1d3484803f28f305a5a3681a29a858d8150c38b77125f39e7909c744",
+      "changes": [
+        "按原始标题与description新补写完整Skill；原文仅有空步骤。"
+      ]
+    },
+    "sourceHash": "582598e8126559ac2724ad7aaf6f715a87333a4c36f65059c27810b319837433"
   }
 ];

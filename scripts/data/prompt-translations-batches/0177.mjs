@@ -246,5 +246,47 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "4e2428eb959e5cf5ac13ddb5241b9589e11eb93512f56948f29c280f27c5b797"
+  },
+  {
+    "id": "cmwni2t2d0005l208rn43hu23",
+    "type": "SKILL",
+    "title": "迷你项目规划技能（修订版）",
+    "category": "效率与工作",
+    "tags": [
+      "项目规划",
+      "技能模板"
+    ],
+    "date": "2026-12-18",
+    "summary": "把小项目想法整理为可执行范围、步骤和验收清单。",
+    "explanation": [
+      "编辑修订，非原文直译：原文仅有名称、Pro简介和空步骤；以下为通用项目技能新补写，不推定项目行业或技术栈。"
+    ],
+    "useWhen": "准备启动小项目但尚未明确范围时。",
+    "result": "项目说明、最小任务清单、依赖风险和验收标准。",
+    "inputs": [
+      "[项目目标]、[目标用户]、[现有资源]、[时间约束]、[交付形式]。"
+    ],
+    "prompt": "【编辑修订·新补写技能】原文没有实际项目说明，以下采用参数化通用方法。\n技能名称：my-mini-peoject\n输入：[项目目标]、[目标用户]、[现有资源]、[时间约束]、[交付形式]。\n步骤：\n1. 将目标改写成可观察的完成条件，列出缺失信息并优先确认关键限制。\n2. 定义最小可交付范围、明确暂不包含的内容；不给未知领域擅自指定技术或流程。\n3. 拆分可独立验收的任务，说明顺序、依赖、负责人或待定角色；耗时不明处标为估算待确认。\n4. 为每项任务给出产物和验收方式，列出风险、备选方案和需要用户决定的问题。\n5. 汇总下一步可直接执行的小动作，根据反馈调整范围。\n输出：一页项目说明、任务表、验收清单、风险与待确认事项。\n边界：不把缺失背景编造成真实需求；不自行采购、安装、发布或联系外部人员。",
+    "originalPrompt": "---\nname: my-mini-peoject\ndescription: Pro\n---\n\n# My mini peoject\n\nDescribe what this skill does and how the agent should use it.\n\n## Instructions\n\n- Step 1: ...\n- Step 2: ...",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-11-19T12:02:10.981Z",
+    "sourceCreatedAt": "2026-11-19T12:02:10.981Z",
+    "source": {
+      "title": "My mini peoject",
+      "url": "https://prompts.chat/prompts/cmwni2t2d0005l208rn43hu23_my-mini-peoject",
+      "author": "Amir Zedenk",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "8b1c217df9596e42f0968160bd1af684472cbdcee52846504f4d210a16c9281f",
+      "promptHash": "a350cb48972584dc2e3c8fa65e8dda71d3a94665cbaf94e5943d0245bfcb68d6",
+      "changes": [
+        "将无实质内容的技能脚手架改为通用小项目流程。"
+      ]
+    },
+    "sourceHash": "8b1c217df9596e42f0968160bd1af684472cbdcee52846504f4d210a16c9281f"
   }
 ];

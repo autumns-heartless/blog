@@ -1079,5 +1079,51 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "b4e95c7f0653e64321aa03363aa3c06674e35e8cbde4a31102a1e38b112bae8c"
+  },
+  {
+    "id": "cms5467oj0001js04y1nx9t97",
+    "type": "TEXT",
+    "title": "贪吃猫与小老鼠的宁静早晨（修订版）",
+    "category": "图片与视频",
+    "tags": [
+      "二维动画",
+      "猫和老鼠",
+      "温馨短片"
+    ],
+    "date": "2026-12-18",
+    "summary": "生成保持角色一致的 7 秒二维厨房动画。",
+    "explanation": [
+      "编辑修订，非原文直译：把末尾未闭合的 ${Tom and Jerry 残片改为明确风格参考，并区分无对话气泡与原文要求的鱼形想象泡泡。"
+    ],
+    "useWhen": "制作橙猫与小老鼠的温馨卡通镜头时。",
+    "result": "7秒、无对白无屏幕文字的二维动画。",
+    "inputs": [
+      "可选的角色参考图",
+      "输出画幅"
+    ],
+    "prompt": "> 修订说明：末尾未闭合的变量残片现整理为“Tom and Jerry 式经典二维动画风格参考”，角色仍采用下述原创外观；原文鱼形想象泡泡保留，无文字对话气泡。\n\n美术风格：经典 2D 卡通动画，明亮温暖的色彩、夸张表情、流畅动作。可参考 Tom and Jerry 式经典二维动画节奏，但保持以下角色设计。\n\n角色一致性：一只绿眼睛、橙色、胖乎乎的猫正在睡觉；一只大耳朵、棕色的小老鼠正在吃东西。所有视频都保持相同角色设计。\n\n场景：宁静星期日早晨的温馨厨房。阳光从窗户照入；冰箱上有一张便条，房内有小桌子，地板上有一束阳光。便条不显示可辨识文字。\n\n动作：棕色小老鼠坐在小桌前吃吐司，用顶针喝牛奶，再吃一颗草莓。橙猫安静睡在阳光里，头顶出现只有鱼图案、没有文字的想象泡泡。一切安宁。\n\n气氛：平静、舒适、温馨。\n\n细节：不说话、不出现文字对话气泡、不出现屏幕文字。\n\n视频长度：7 seconds（7 秒）。",
+    "originalPrompt": "Art Style: 2D classic cartoon animation, bright warm colors, exaggerated expressions, smooth animation\n\nCharacters: Consistent characters - orange chubby cat with green eyes sleeping. Small brown mouse with big ears eating. Keep these designs same in all videos.\n\nScene: Cozy kitchen on a quiet Sunday morning. Sunlight through window. Fridge with a note, small table, sunbeam on floor.\n\nAction: Small brown mouse sits at tiny table eating toast, drinking milk from a thimble, and eating a strawberry. Orange cat sleeps peacefully in a sunbeam with a fish thought bubble above him. Everything is calm.\n\nMood: Peaceful, cozy, wholesome\n\nDetails: NO talking, NO speech bubbles, NO on-screen text\n\nVideo Length: 7 seconds${Tom and Jerry",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-10-26T08:41:28.815Z",
+    "sourceCreatedAt": "2026-07-28T20:34:14.755Z",
+    "source": {
+      "title": "The greedy Cat ",
+      "url": "https://prompts.chat/prompts/cms5467oj0001js04y1nx9t97_the-greedy-cat",
+      "author": "Raphael Daniel",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "e2e109e100db907086d428f6ef004ec4dbcdca02e56d72c10965cc7e3bc42d01",
+      "promptHash": "0240e7281cbc6e0525ff785149c21400226c5f25ea7b420f64328556aa37cfc2",
+      "changes": [
+        "移除未闭合变量语法，将其内容改为风格参考",
+        "明确鱼形想象泡泡无文字以协调原文约束",
+        "便条保留但不显示可辨识文字"
+      ]
+    },
+    "sourceHash": "e2e109e100db907086d428f6ef004ec4dbcdca02e56d72c10965cc7e3bc42d01"
   }
 ];

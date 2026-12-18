@@ -860,5 +860,51 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "b26093c1642cb8a0dcda1df82f37ec14e649938634f5a0e1373b9a2bc7e5e6cc"
+  },
+  {
+    "id": "cmvtrfwcu0001k407t5l25bsx",
+    "type": "TEXT",
+    "title": "科学摘要与手册制作及参考核验（修订版）",
+    "category": "写作与表达",
+    "tags": [
+      "科学写作",
+      "参考文献核验"
+    ],
+    "date": "2026-12-18",
+    "summary": "用两组参考资料核对主题依据，并按设计样稿制作科学摘要或宣传手册。",
+    "explanation": [
+      "编辑修订，非原文直译：原文存在空名称、断裂词句和含义不清的输出格式；按可辨需求重组为输入、参考核验、写作与排版流程，把不明字段参数化，不猜测医学或科学结果。"
+    ],
+    "useWhen": "需要基于给定研究资料制作摘要、手册或宣传册，并对引用逐项核验时。",
+    "result": "参考核验表、结构化正文、附件清单与指定格式的排版交付。",
+    "inputs": [
+      "填写 [工具名称]、[产品类型]、[主题] 与 [成果类型]",
+      "提供 [第一参考资料]、[第二参考资料]、[设计样稿]",
+      "明确 [测试或条目数量]、[输出格式] 和 [附加要求M]"
+    ],
+    "prompt": "【编辑修订说明】原文的工具名称为空，若干字段语义断裂。下列是依据可辨目标重新组织的制作流程，不是丢失文本的还原；“M”“that night”“DVD and format”等无法确认的含义保留为待确认参数，不擅自解释。\n\n请设计并使用名为 [工具名称] 的工作流程，协助制作和核验科学摘要及手册/宣传册。\n\n输入：\n- [产品类型]、[主题]、[成果类型：科学摘要/手册/宣传册]。\n- [测试或条目数量]：原文给出 15-25-33-45-100，请用户明确选哪一个，以及“数量”指实验、题目、样本、检查项还是其他内容，不自行推断。\n- [设计样稿]：用于确认版式、配色、字体类型及其他有依据的视觉要求。\n- [第一参考资料]、[第二参考资料]：完整内容、来源或可访问链接。\n- [附加要求M]、[输出格式]：原文 M 与 DVD 含义不清，需用户确认。若确实要 DVD 交付，再明确文件容器、用途和制作工具；不能自行替换成另一格式。\n\n流程：\n1. 列出收到与缺失的输入。阅读参考资料和样稿，不能把只见到标题或链接当作全文已读。\n2. 核查页底参考文献及来源链，确认选定主题确实属于第一参考资料支持的内容。记录来源、页码/章节、支持的主张及核验状态。\n3. 以第一参考资料中的主要主题为主线，用第二参考资料扩展；区分一致、互补、矛盾和不能验证的部分，不以第二资料替换第一资料的原意。\n4. 盘点与主题相关的附件及插图，记录出处、使用权限、图注和在正文中的位置。缺失的附件列为待提供，不声称已附上。\n5. 用自然、清晰、面向读者的语言重述内容，保留技术准确性与引用，不伪造作者身份、实验、检验次数或研究结果。\n6. 按样稿核对色彩、字体与版式；制作高质量的指定格式版本。不能生成实际文件时提供可排版正文和制作规格，不能假称文件已完成。\n\n交付：输入确认表、引用与主张对应表、摘要或手册正文、插图/附件清单、样稿符合性检查、最终文件或明确标注的待制作规格。所有未知字段留在“待确认”，不能用猜测消除。",
+    "originalPrompt": "Create a program for a performance called\"\", the purpose of which is to help create and verify scientific abstracts and manuals*input :product type> subject>brochure//number of tests:15-25-33-45-100//enter the design sample file*all M must be adhered to in the attached form colors font type that night //first reference //second reference///the first step of the tool performs a reference scan at the bottom of the page makes sure that the selected topic is part of the ideas of the reference//step the second took the main topic from the first reference and expanded through the second reference *with the attachment of all the attachments and illustrations related to the specific topic//reformulating the topic in a human format, not a tool, then the output in the form of a high-quality DVD and format",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-10-30T08:43:51.574Z",
+    "sourceCreatedAt": "2026-10-29T16:31:13.036Z",
+    "source": {
+      "title": "Scientific Abstract and Brochure Builder with Reference Verification",
+      "url": "https://prompts.chat/prompts/cmvtrfwcu0001k407t5l25bsx_scientific-abstract-and-brochure-builder-with-reference-verification",
+      "author": "ابو عبداللطيف",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "db18dda97381d7b0173e5178cac60b976354dd48111ac30e916897b9ffab3e3e",
+      "promptHash": "196365aa2615461bac4788d76af77f5539d1d43b1db44ebe29c8dee515d6a6ff",
+      "changes": [
+        "重组断裂输入为具名参数，保留 15-25-33-45-100 原选择串。",
+        "完整保留两参考资料先核查再扩展、附件插图、自然表述、视觉样稿和交付要求。",
+        "M、that night、DVD 的歧义公开列为待确认，不代为捏造。"
+      ]
+    },
+    "sourceHash": "db18dda97381d7b0173e5178cac60b976354dd48111ac30e916897b9ffab3e3e"
   }
 ];

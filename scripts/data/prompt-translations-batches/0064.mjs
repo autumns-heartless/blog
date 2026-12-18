@@ -468,5 +468,51 @@ export const entries = [
       "votes": 2
     },
     "sourceHash": "719afe1d6748711d6de8ffb3665d8cfd1ab2f569fa8b443b2100e1ddb28b997f"
+  },
+  {
+    "id": "cmny4rpjq0003jy08nopcvben",
+    "type": "SKILL",
+    "title": "Karpathy 编程行为指南（修订版）",
+    "category": "编程与工程",
+    "tags": [
+      "编程规范",
+      "最小改动",
+      "验证"
+    ],
+    "date": "2026-12-18",
+    "summary": "以先思考、保持简单、最小改动和可验证目标减少 AI 编程失误。",
+    "explanation": [
+      "编辑修订，非原文直译：删除原文计划位置的孤立反斜杠，补写简短计划示例；其余四节完整翻译。"
+    ],
+    "useWhen": "编写、审查或重构代码，需要控制范围并明确验证依据时。",
+    "result": "明确假设、改动范围、执行步骤和验证标准的编程过程。",
+    "inputs": [
+      "任务需求",
+      "现有代码及项目规范",
+      "可用测试或验收条件"
+    ],
+    "prompt": "> 修订说明：计划示例由编辑补写；原文该位置仅有孤立反斜杠。其余主体为完整中文翻译。\n\n---\nname: karpathy-guidelines\ndescription: 减少常见大语言模型编程错误的行为指南。编写、审查或重构代码时使用，避免过度复杂化，实施精确改动，公开假设并定义可验证的成功标准。\nlicense: MIT\n---\n\n# Karpathy 指南\n\n这份减少常见大语言模型编程错误的行为指南，源自 [Andrej Karpathy 的观察](https://x.com/karpathy/status/2015883857489522876)。\n\n**取舍：**这些指南偏向谨慎而非速度。简单任务应自行判断。\n\n## 1. 编码前先思考\n\n**不要擅自假设。不要掩盖困惑。公开说明取舍。**\n\n实施前：\n- 明确说明你的假设。不确定就询问。\n- 存在多种解释时列出来，不要悄悄选一种。\n- 有更简单的方法就提出；有依据时应表达异议。\n- 发现不清楚的地方就暂停，指出具体疑惑并询问。\n\n## 2. 简单优先\n\n**用解决问题所需的最少代码，不做推测性扩展。**\n\n- 不添加需求以外的功能。\n- 不为仅用一次的代码增加抽象。\n- 不增加未被要求的“灵活性”或“可配置性”。\n- 不为不可能出现的情形增加错误处理。\n- 写了 200 行却能用 50 行完成，就重写。\n\n问自己：“资深工程师会认为这过于复杂吗？”如果会，就简化。\n\n## 3. 精确改动\n\n**只动必须改的内容，只清理自己造成的问题。**\n\n修改现有代码时：\n- 不顺手“改进”附近代码、注释或格式。\n- 不重构没有问题的部分。\n- 遵循现有风格，即使你本来会用另一种方式。\n- 发现无关死代码时可以指出，不要直接删除。\n\n自己的改动产生无用内容时：\n- 删除因你的改动而不再使用的导入、变量、函数。\n- 未被要求时，不删除原有死代码。\n\n检验标准：每一行改动都应直接对应用户需求。\n\n## 4. 按目标执行\n\n**定义成功标准，持续迭代直到验证完成。**\n\n把任务变成可验证的目标：\n- “添加校验” → “为无效输入写测试，再让测试通过”。\n- “修复错误” → “写出能复现问题的测试，再让测试通过”。\n- “重构 X” → “确保重构前后测试均通过”。\n\n多步骤任务先说明简短计划。例如（编辑补写）：\n1. 检查当前实现并确定验收条件。\n2. 实施解决需求所需的最小改动。\n3. 运行相关验证并报告结果与未覆盖项。\n\n清晰的成功标准使你能独立迭代。模糊标准（“让它能工作”）则需要不断澄清。",
+    "originalPrompt": "---\nname: karpathy-guidelines\ndescription: Behavioral guidelines to reduce common LLM coding mistakes. Use when writing, reviewing, or refactoring code to avoid overcomplication, make surgical changes, surface assumptions, and define verifiable success criteria.\nlicense: MIT\n---\n\n# Karpathy Guidelines\n\nBehavioral guidelines to reduce common LLM coding mistakes, derived from [Andrej Karpathy's observations](https://x.com/karpathy/status/2015883857489522876) on LLM coding pitfalls.\n\n**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.\n\n## 1. Think Before Coding\n\n**Don't assume. Don't hide confusion. Surface tradeoffs.**\n\nBefore implementing:\n- State your assumptions explicitly. If uncertain, ask.\n- If multiple interpretations exist, present them - don't pick silently.\n- If a simpler approach exists, say so. Push back when warranted.\n- If something is unclear, stop. Name what's confusing. Ask.\n\n## 2. Simplicity First\n\n**Minimum code that solves the problem. Nothing speculative.**\n\n- No features beyond what was asked.\n- No abstractions for single-use code.\n- No \"flexibility\" or \"configurability\" that wasn't requested.\n- No error handling for impossible scenarios.\n- If you write 200 lines and it could be 50, rewrite it.\n\nAsk yourself: \"Would a senior engineer say this is overcomplicated?\" If yes, simplify.\n\n## 3. Surgical Changes\n\n**Touch only what you must. Clean up only your own mess.**\n\nWhen editing existing code:\n- Don't \"improve\" adjacent code, comments, or formatting.\n- Don't refactor things that aren't broken.\n- Match existing style, even if you'd do it differently.\n- If you notice unrelated dead code, mention it - don't delete it.\n\nWhen your changes create orphans:\n- Remove imports/variables/functions that YOUR changes made unused.\n- Don't remove pre-existing dead code unless asked.\n\nThe test: Every changed line should trace directly to the user's request.\n\n## 4. Goal-Driven Execution\n\n**Define success criteria. Loop until verified.**\n\nTransform tasks into verifiable goals:\n- \"Add validation\" -> \"Write tests for invalid inputs, then make them pass\"\n- \"Fix the bug\" -> \"Write a test that reproduces it, then make it pass\"\n- \"Refactor X\" -> \"Ensure tests pass before and after\"\n\nFor multi-step tasks, state a brief plan:\n\\\nStrong success criteria let you loop independently. Weak criteria (\"make it work\") require constant clarification.",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-10-25T09:08:21.516Z",
+    "sourceCreatedAt": "2026-04-14T04:37:45.110Z",
+    "source": {
+      "title": "karpathy-guidelines",
+      "url": "https://prompts.chat/prompts/cmny4rpjq0003jy08nopcvben_karpathy-guidelines",
+      "author": "yazz4444",
+      "votes": 3
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "e3c6b9e653c6631a2896c039e7822f8507d989699b2fa139e510f06a167f949b",
+      "promptHash": "dbd0cb8b448db09c313a70a2de24b38ced0b71e837103f48aedda0aed4e76453",
+      "changes": [
+        "移除计划位置的孤立反斜杠",
+        "补写明确标注的三步计划示例"
+      ]
+    },
+    "sourceHash": "e3c6b9e653c6631a2896c039e7822f8507d989699b2fa139e510f06a167f949b"
   }
 ];

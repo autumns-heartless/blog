@@ -805,5 +805,50 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "1413f1c111bdbd5712c1d681b61a19787eea8173f1af1a73165db6f4936e734c"
+  },
+  {
+    "id": "cmr6d6ry20005l104q02hfy8f",
+    "type": "TEXT",
+    "title": "深度比较学习：概念差异与层级（修订版）",
+    "category": "学习与研究",
+    "tags": [
+      "概念比较",
+      "学习路线"
+    ],
+    "date": "2026-12-18",
+    "summary": "通过比较表、易混概念类比和层级结构掌握一个主题。",
+    "explanation": [
+      "编辑修订，非原文直译：删除末尾声称将重新排版但没有实际后文的助手附言；完整保留三项任务及四段方法说明，仅把用途说明与可复制指令分开。"
+    ],
+    "useWhen": "学习相近概念、理论或工具，想看清差异和先后关系时。",
+    "result": "5–7 项比较表、易混概念解释和从基础到进阶的学习结构。",
+    "inputs": [
+      "填写 [INSERT SUBJECT/TOPIC]",
+      "指定 [CONCEPTS/THEORIES/TOOLS] 的类别",
+      "说明已有知识与用途"
+    ],
+    "prompt": "【编辑修订说明】删除末尾“已为你重新排版……”的无后文助手附言，保留全部实际任务和方法说明。正文中的英语输出要求也保留。\n\n# 深度扫描式比较提示词\n请担任专业教育者。我想学习 [INSERT SUBJECT/TOPIC]。\n\n任务 1：核心概览\n选择该主题下最重要的 5–7 个 [CONCEPTS/THEORIES/TOOLS]，说明选择标准，建立全面比较表。列包括：\n- 概念名称：标准术语。\n- 一言以蔽之：用 1 句浅显英语概括，保留原文 plain-English 的要求。\n- 核心机制：实际如何运行，即内部逻辑。\n- 关键差异：与表中其他项相比，最独特的具体特点。\n- 最适用场景：在什么情况下可被视作“黄金标准”，并给出评价条件。\n- 主要缺陷：最常见的批评或局限。\n\n任务 2：相似性谱系\n在表下找出最常被混淆的两个概念，用简单类比说明其细微差别。类比的适用限度也应清楚，不能以表面相似代替机制解释。\n\n任务 3：层级与分类\n若把这些概念看成一栋建筑，哪个是地基，即最基础的概念？哪个是屋顶，即最进阶或最小众的概念？简要解释理由，形成学习先后关系。\n\n## 方法说明（原文说明内容整理）\n“关键差异”列是本方法重点：模型常只罗列相似性，强制写差异能防止多个概念混为一谈。\n“主要缺陷”列引入批判思考，避免把概念看成完美解法，让人理解适用边界。\n任务 2 专门处理易混概念，例如 Marketing 与 Branding、Data Science 与 Statistics；听起来相似不等于相同，细微差别需要解释。\n任务 3 提供学习路线，帮助判断在走向“屋顶”之前应先掌握哪些基础。",
+    "originalPrompt": "The \"Deep-Scan Comparative\" Prompt\n\"Act as an Expert Educator. I want to learn about [INSERT SUBJECT/TOPIC].\n\nTask 1: The Core Landscape. Create a comprehensive comparison table of the 5–7 most important [CONCEPTS/THEORIES/TOOLS] within this subject.\n\nUse the following columns:\n\nConcept Name: The standard term.\n\nThe 'In a Nutshell' Definition: A 1-sentence plain-English summary.\n\nThe Core Mechanism: How it actually works (the 'under the hood' logic).\n\nKey Differentiator: The one specific thing that makes it different from the other items in the table.\n\nBest Use Case: When or where this is the 'gold standard' to use.\n\nThe 'Major Flaw': The most common critique or limitation.\n\nTask 2: The Similarity Spectrum. Below the table, identify the two concepts that are most frequently confused with each other. Explain the 'nuance' that separates them using a simple analogy.\n\nTask 3: The Hierarchy/taxonomy. If these concepts were a 'building,' which one is the foundation (the most basic) and which one is the roof (the most advanced/niche)? Briefly explain why.\"\n\nWhy this prompt works:\nThe 'Key Differentiator' Column: This is the most important part. Most AI responses give you a list of similarities. Forcing a \"differentiator\" column stops the information from bleeding together.\n\nThe 'Major Flaw' Column: This provides immediate critical thinking. It prevents you from seeing a concept as a \"perfect solution\" and helps you understand its boundaries.\n\nTask 2 (The Nuance): This targets the \"Confusables.\" In any field (e.g., Marketing vs. Branding, or Data Science vs. Statistics), there are always two terms that sound the same but aren't. This clears that up instantly.\n\nTask 3 (The Hierarchy): This gives you a learning roadmap. It tells you what you need to master first before moving to the \"roof.\"\n\nHere’s your original text reformatted cleanly, with consistent headings, spacing, and structure — but without shortening or simplifying any of the content:",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-10-27T08:39:24.452Z",
+    "sourceCreatedAt": "2026-07-04T12:54:41.401Z",
+    "source": {
+      "title": "diff",
+      "url": "https://prompts.chat/prompts/cmr6d6ry20005l104q02hfy8f_diff",
+      "author": "cw ka",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "1f796d6919733dbcb21e5eb51aa80c2447ebb2a0febf9965766cdeddc7c329ac",
+      "promptHash": "f9bcf920f627e469df003d9da60ff51fabecae5d3c7fcfa648862cd0dd39908a",
+      "changes": [
+        "只清理无内容的助手尾注，完整保留三任务、六表列与四段解释。",
+        "给“最重要”“黄金标准”补充需说明评价条件，保留 plain-English 目标。"
+      ]
+    },
+    "sourceHash": "1f796d6919733dbcb21e5eb51aa80c2447ebb2a0febf9965766cdeddc7c329ac"
   }
 ];

@@ -133,10 +133,10 @@ export const entries = [
       "香港粤语口播台词",
       "各句对应粤拼"
     ],
-    "prompt": "## 台词与用字保留\n- 保留香港粤语专用的口字旁字（如 哋、嘅、唔、冇、嚟、啱、睇），不要换成普通话对应字（例如保留 哋，不要改为 地），使模型维持粤语的语音体系。\n- 删去台词末尾装饰性的波浪号（～），避免最后一个元音被拖成长长的吟唱腔。\n\n## 粤拼、停顿与叠字\n- 每句台词都配上行内粤拼，并在包含多个分句的长句中明确标注短暂的换气停顿（例如 [0.2s pause] 或 [0.3s pause]）。\n- 粤拼保持行内呈现，不要为某个字的声调附上冗长的文字提醒，否则可能让模型把该音节念得过度圆唇或产生失真。\n- 直接在粤拼中固定实际口语变调（變調）——例如，姊妹 写作 zi2 mui2，而非词典中的 zi2 mui6。\n- 叠字中每个音节都必须明确写出粤拼，因为有些叠字前后两音节的声调或读音不同（例如 媽媽 为 maa4 maa1），另一些则完全相同地重复（例如 睇睇 为 tai2 tai2）。\n\n## 已确认总是发错的字\n- 吓：避免在视频口播提示词中使用；改写措辞，去掉这个字。",
-    "originalPrompt": "## Script & Character Retention\n- Keep dedicated Hong Kong Cantonese mouth-radical characters (such as 哋, 嘅, 唔, 冇, 嚟, 啱, 睇) instead of swapping them to Mandarin equivalents (for example, keep 哋 rather than 地), so the model stays in Cantonese phonology.\n- Drop trailing decorative tildes (～) at the end of spoken lines so the final vowel does not stretch into a sing-song drawl.\n\n## Jyutping, Pauses & Reduplication\n- Pair each spoken line with inline Jyutping and explicit short breath pauses (for example, [0.2s pause] or [0.3s pause]) inside long multi-clause sentences.\n- Keep Jyutping inline without adding long prose warnings about a single character's tone, which can cause the model to over-round or distort that syllable.\n- Pin spoken changed tone (變調) directly in Jyutping—for example, write 姊妹 as zi2 mui2 rather than dictionary zi2 mui6.\n- Always write explicit Jyutping for every syllable of reduplicated double characters, because some shift tone or reading between the two syllables (such as 媽媽 as maa4 maa1) while others repeat identically (such as 睇睇 as tai2 tai2).\n\n## Confirmed Always-Wrong Characters\n- 吓: avoid in video speech prompts; rewrite the phrasing without it.",
+    "prompt": "## 台词与用字保留\n- 保留香港粤语专用的口字旁字（如 哋、嘅、唔、冇、嚟、啱、睇），不要换成普通话对应字（例如保留 哋，不要改为 地），使模型维持粤语的语音体系。\n- 删去台词末尾装饰性的波浪号（～），避免最后一个元音被拖成长长的吟唱腔。\n\n## 粤拼、停顿与叠字\n- 每句台词都配上行内粤拼，并在包含多个分句的长句中明确标注短暂的换气停顿（例如 [0.2s pause] 或 [0.3s pause]）。\n- 粤拼保持行内呈现，不要为某个字的声调附上冗长的文字提醒，否则可能让模型把该音节念得过度圆唇或产生失真。\n- 直接在粤拼中固定实际口语变调（變調）——例如，姊妹 写作 zi2 mui2，而非词典中的 zi2 mui6。\n- 叠字中每个音节都必须明确写出粤拼，因为有些叠字前后两音节的声调或读音不同（例如 媽媽 为 maa4 maa1），另一些则完全相同地重复（例如 睇睇 为 tai2 tai2）。\n\n## 已确认总是发错的字\n- 吓：避免在视频口播提示词中使用；改写措辞，去掉这个字。\n- 側：避免在视频口播提示词中使用（总被误读为七 `cat1`）；改写为兩邊（`loeng5 bin1`）或外邊（`ngoi6 bin1`）。",
+    "originalPrompt": "## Script & Character Retention\n- Keep dedicated Hong Kong Cantonese mouth-radical characters (such as 哋, 嘅, 唔, 冇, 嚟, 啱, 睇) instead of swapping them to Mandarin equivalents (for example, keep 哋 rather than 地), so the model stays in Cantonese phonology.\n- Drop trailing decorative tildes (～) at the end of spoken lines so the final vowel does not stretch into a sing-song drawl.\n\n## Jyutping, Pauses & Reduplication\n- Pair each spoken line with inline Jyutping and explicit short breath pauses (for example, [0.2s pause] or [0.3s pause]) inside long multi-clause sentences.\n- Keep Jyutping inline without adding long prose warnings about a single character's tone, which can cause the model to over-round or distort that syllable.\n- Pin spoken changed tone (變調) directly in Jyutping—for example, write 姊妹 as zi2 mui2 rather than dictionary zi2 mui6.\n- Always write explicit Jyutping for every syllable of reduplicated double characters, because some shift tone or reading between the two syllables (such as 媽媽 as maa4 maa1) while others repeat identically (such as 睇睇 as tai2 tai2).\n\n## Confirmed Always-Wrong Characters\n- 吓: avoid in video speech prompts; rewrite the phrasing without it.\n- 側: avoid in video speech prompts (reliably mispronounced as 七 `cat1`); rewrite using 兩邊 (`loeng5 bin1`) or 外邊 (`ngoi6 bin1`).",
     "translationStatus": "translated",
-    "sourceUpdatedAt": "2026-12-16T15:15:06.803Z",
+    "sourceUpdatedAt": "2026-12-18T18:20:44.488Z",
     "sourceCreatedAt": "2026-12-16T15:15:06.803Z",
     "source": {
       "title": "Grok Cantonese Speech & Jyutping Guide",
@@ -144,6 +144,6 @@ export const entries = [
       "author": "Martin Ng",
       "votes": 0
     },
-    "sourceHash": "ba8808475e84c7bb5a4fc1df875355dd1c51a6d2237c281bb0fb8764b18e89c2"
+    "sourceHash": "c9a47f1124aab2d665b7f5cd8d0f9fe77af94737c5f9ebdb98f40c225206b1bf"
   }
 ];

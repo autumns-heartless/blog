@@ -1314,5 +1314,48 @@ export const entries = [
       "votes": 4
     },
     "sourceHash": "810ea788d860716d03da2506aa5c1dc607d7abeed42792162f4c74e689230819"
+  },
+  {
+    "id": "cmu774wwo0004l70437kdf787",
+    "type": "IMAGE",
+    "title": "电影感黑白夜间抓拍人像（修订版）",
+    "category": "图片与视频",
+    "tags": [
+      "黑白人像",
+      "电影摄影"
+    ],
+    "date": "2026-12-18",
+    "summary": "创作具有胶片颗粒感、自然笑容和侧向夜光的黑白人像。",
+    "explanation": [
+      "编辑修订，非原文直译：原文头发“自然垂落在……”后缺少位置，改为待填写项；其余画面、服装、姿态、光线和参数完整保留。"
+    ],
+    "useWhen": "需要按参考人物身份制作黑白夜间人像时。",
+    "result": "3:4比例、具有自然肤质和电影胶片质感的人像图。",
+    "inputs": [
+      "获授权的人物参考图；[头发自然垂落的位置]。"
+    ],
+    "prompt": "【编辑修订】原文头发垂落位置缺失，以下用 [头发自然垂落的位置] 保留待确认项，其余画面要求完整整理。\n整体场景：一张自然抓拍的中景黑白照片，带有粗粝、有颗粒感的电影胶片质感。氛围俏皮、略带调情感，展现毫不费力的自信，捕捉一个自然而然的夜间瞬间。\n\n主体与外貌：一位年轻女性，蓬松的波浪发自然垂落在 [头发自然垂落的位置]。保持她的五官特征与身份不变。\n\n服装：她身穿合身的白色棉质短款T恤，印有“DRAMA IS PART OF THE PROCESS”字样，使用略带磨损纹理的大写衬线字体。下身搭配浅色、有纹理的休闲裤，裤腰略低于腰线，露出细微的一截腹部。\n\n姿态与表情：身体略微向她的左侧转，头轻轻低下。闭着双眼，露出甜美、柔和的微笑。一只手随意搭在腰侧，另一只手轻触短款上衣的下摆。身体语言放松、富有女性气质、俏皮，带着自然的调情感。\n\n光线：低照度夜间摄影，单一方向光从左侧照来，形成戏剧性的高反差阴影，同时柔和照亮面部、头发与服装。\n\n背景：深沉、接近纯黑的背景，远处城市灯光柔和虚化，城市轮廓几乎不可见，让注意力完全集中在人物身上。\n\n细节：高度写实、锐利清晰的8K画质，带真实胶片颗粒。模拟使用 iPhone 16 Pro Max 拍摄的观感；真实皮肤纹理、极淡的自然妆容、略显凌乱的头发、浅景深、偏离中心的构图，细节丰富，照片级真实感。\n\n宽高比：3:4。",
+    "originalPrompt": "Overall Scene: A candid, medium-shot black-and-white photograph with a raw, grainy cinematic film texture. The mood is playful, flirty, and effortlessly confident, capturing a spontaneous night-time moment.\n\nSubject & Appearance: A young woman with  voluminous wavy hair falling naturally over . Her facial features and identity remain unchanged. \n\nOutfit: She wears a fitted white cotton crop-top T-shirt with the text “DRAMA IS PART OF THE PROCESS” printed in a slightly worn, textured uppercase serif font. She is paired with light-colored textured casual pants sitting just below her waist, revealing a subtle strip of midriff.\n\nPose & Expression: She stands slightly turned to her left with her head gently tilted downward. Her eyes are closed, and she wears a sweet, soft smile. One hand rests casually on her hip while the other lightly touches the hem of her crop top. Her body language feels relaxed, feminine, playful, and naturally flirty.\n\nLighting: Low-light night photography with a single directional light from the left, creating dramatic high-contrast shadows while softly illuminating her face, hair, and outfit.\n\nBackground: A deep, nearly black background with softly blurred distant city lights and barely visible urban silhouettes, keeping the focus entirely on the woman.\n\nDetails: Highly realistic, razor-sharp 8K quality with authentic film grain. Shot on iPhone 16 Pro Max, realistic skin texture, minimal natural makeup, slightly tousled hair, shallow depth of field, off-center composition, ultra-detailed, photorealistic.\n\nAspect ratio: 3:4.",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-09-18T16:52:10.008Z",
+    "sourceCreatedAt": "2026-09-18T16:52:10.008Z",
+    "source": {
+      "title": "Cinematic B&W Night Candid Portrait",
+      "url": "https://prompts.chat/prompts/cmu774wwo0004l70437kdf787_cinematic-bw-night-candid-portrait",
+      "author": "Alejandro García Garay",
+      "votes": 4
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "f8d1392ac1525ca53b7eaad75c56c7e991614c6c307475a71499c9012d000443",
+      "promptHash": "81483268d1a40eb4b868d05178591622ffcc469e68f2b06bcff0c58dd69806c7",
+      "changes": [
+        "将缺失的头发位置改为具名占位符。",
+        "将拍摄设备表述为生成画面的观感要求，避免声称真实拍摄。"
+      ]
+    },
+    "sourceHash": "f8d1392ac1525ca53b7eaad75c56c7e991614c6c307475a71499c9012d000443"
   }
 ];

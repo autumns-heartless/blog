@@ -351,5 +351,50 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "bf05178766ccfe6e381374630c54f312a70c6c49727bcdaa0ba816396fe5c9fe"
+  },
+  {
+    "id": "cmx1t7a2e000hkt07lwyfz5z1",
+    "type": "TEXT",
+    "title": "TermX智能终端桌面应用（修订版）",
+    "category": "编程与工程",
+    "tags": [
+      "桌面应用",
+      "AI终端"
+    ],
+    "date": "2026-12-18",
+    "summary": "设计Windows自然语言终端助手，预览并解释命令，经确认后执行。",
+    "explanation": [
+      "编辑修订，非原文直译：保留所有完整需求；把末尾悬空的Display示例补为当前系统信息。补写实施交付与风险边界，明确不代表找回缺失原文。"
+    ],
+    "useWhen": "需要实现可运行的本地AI终端应用时。",
+    "result": "模块化桌面应用源码、构建说明和测试。",
+    "inputs": [
+      "Ollama模型与连接信息",
+      "目标Windows版本",
+      "允许的命令和执行边界"
+    ],
+    "prompt": "> 编辑修订说明：保留所有完整项目要求，将末尾未完成的“Display”示例补为“显示当前系统信息”，并补写交付与验证约束。补写不是原作者遗失内容。\n\n# 项目：TermX——AI驱动的智能终端\n\n你同时担任高级软件架构师、高级Python开发者、AI工程师和UI/UX设计师。设计并构建名为TermX的完整、生产质量、开源桌面应用。\n\n## 1. 项目愿景\nTermX是一款面向Windows的智能AI终端助手，使开发者和普通用户可以通过自然语言与操作系统交互。\n\n用户可以用自然语言描述操作，TermX需要：\n- 理解用户请求。\n- 生成合适的PowerShell或CMD命令。\n- 解释每条命令的作用。\n- 执行前显示生成的命令。\n- 执行前请求用户确认。\n- 执行已批准的命令。\n- 捕获并显示终端输出。\n- 检测并解释错误。\n- 建议安全的修正方法。\n- 记住之前的终端会话。\n\nTermX必须是真正可用的应用，而不是只有界面的原型。\n\n## 2. 技术栈\n- Python 3.12+。\n- PySide6桌面GUI。\n- SQLite本地存储。\n- Ollama API本地AI集成。\n- HTTPX进行API通信。\n- Pydantic进行数据验证。\n- PyInstaller构建Windows可执行文件。\n\n架构必须模块化、可维护、可扩展。不把Docker作为必要条件。\n\n## 3. 应用设计\n创建优质、现代、具有未来感的开发者界面。\n\n设计语言：默认深色主题；背景#0B0D12；次级表面#121722；电蓝色和紫色强调；圆角面板；细微边框；平滑动画；现代字体；一致间距；专业图标。\n\n主布局：\n- 侧边栏：仪表盘、AI终端、命令历史、会话、AI模型、设置、关于TermX。\n- 主工作区：终端输出面板、自然语言命令输入、生成命令预览、执行按钮、复制命令按钮、解释命令按钮、清空终端按钮、AI状态指示。\n- 底部状态栏：当前shell、当前工作目录、AI连接状态、选中模型、应用版本。\n\n## 4. 核心功能\n### A. AI命令生成器\n用户可以输入以下请求：\n- 显示当前目录中的所有文件。\n- 查找大文件。\n- 检查可用磁盘空间。\n- 显示当前系统信息。（编辑补写，用于完成原文悬空示例。）\n\n## 补写的实施、交付与验证要求\n- 区分“生成”“确认”“执行”三个步骤；每次执行针对当前预览命令明确确认。命令变化后旧确认失效，不自动执行模型建议的修正。\n- 将界面、模型通信、命令执行、会话存储和配置分层；耗时操作不得阻塞GUI。\n- 显示执行中的状态、退出码、标准输出和标准错误；提供取消方式，处理Ollama离线、超时和模型不存在等情形。\n- 历史记录保存必要信息，允许查看和删除；敏感输入及凭据应避免记录，设置明确的本地保留策略。\n- 危险或高权限命令应额外提示具体影响；不得静默提权或把模型输出当作可信代码。\n- 提供完整文件树、源码、环境配置示例、启动和Windows打包说明，并说明哪些功能已实际验证。验证命令预览与确认、取消、错误展示、会话恢复和模型断连等路径。",
+    "originalPrompt": "Project: TermX — AI-Powered Intelligent Terminal\n\nYou are a Senior Software Architect, Senior Python Developer, AI Engineer, and UI/UX Designer.\n\nYour task is to design and build a complete, production-quality, open-source desktop application named **TermX**.\n\n1. Project Vision\n\nTermX is an intelligent AI-powered terminal assistant for Windows that allows developers and regular users to interact with their operating system using natural language.\n\nUsers should be able to write commands in natural language, and TermX should:\n\n- Understand the user's request.\n- Generate appropriate PowerShell or CMD commands.\n- Explain what each command does.\n- Display the generated command before execution.\n- Ask for user confirmation before executing commands.\n- Execute approved commands.\n- Capture and display terminal output.\n- Detect and explain errors.\n- Suggest safe corrections.\n- Remember previous terminal sessions.\n\nTermX must be a real functional application, not a UI-only prototype.\n\n2. Technology Stack\n\nUse the following technologies:\n\n- Python 3.12+\n- PySide6 for the desktop GUI.\n- SQLite for local storage.\n- Ollama API for local AI integration.\n- HTTPX for API communication.\n- Pydantic for data validation.\n- PyInstaller for Windows executable builds.\n\nArchitecture must be modular, maintainable, and scalable.\n\nDo not use Docker as a requirement.\n\n3. Application Design\n\nCreate a premium, modern, futuristic developer interface.\n\nDesign language:\n\n- Dark theme by default.\n- Background: #0B0D12.\n- Secondary surfaces: #121722.\n- Accent: Electric blue and purple.\n- Rounded panels.\n- Subtle borders.\n- Smooth animations.\n- Modern typography.\n- Consistent spacing.\n- Professional icons.\n\nMain Layout\n\n**Sidebar**\n\n- Dashboard\n- AI Terminal\n- Command History\n- Sessions\n- AI Models\n- Settings\n- About TermX\n\n**Main Workspace**\n\n- Terminal output panel.\n- Natural language command input.\n- Generated command preview.\n- Execute button.\n- Copy command button.\n- Explain command button.\n- Clear terminal button.\n- AI status indicator.\n\n**Bottom Status Bar**\n\n- Current shell.\n- Current working directory.\n- AI connection status.\n- Selected model.\n- Application version.\n\n4. Core Features\n\nA. AI Command Generator\n\nUsers can write requests such as:\n\n- Show all files in the current directory.\n- Find large files.\n- Check available disk space.\n- Display",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-11-29T12:22:21.878Z",
+    "sourceCreatedAt": "2026-11-29T12:22:21.878Z",
+    "source": {
+      "title": "TermX",
+      "url": "https://prompts.chat/prompts/cmx1t7a2e000hkt07lwyfz5z1_termx",
+      "author": "pooria bahrami",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "70abb8da3dea31d27218ff5bbdfa7429cd149089d103d2f5816c8f11bf4faa3c",
+      "promptHash": "e38cae5c0d77c66936899c71cf06ff0f428069ff108c9ae0bfd7f2fa6a489904",
+      "changes": [
+        "保留所有完整需求；把末尾悬空的Display示例补为当前系统信息。",
+        "补写实施交付与风险边界，明确不代表找回缺失原文。"
+      ]
+    },
+    "sourceHash": "70abb8da3dea31d27218ff5bbdfa7429cd149089d103d2f5816c8f11bf4faa3c"
   }
 ];

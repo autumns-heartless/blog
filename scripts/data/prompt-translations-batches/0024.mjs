@@ -1164,5 +1164,48 @@ export const entries = [
       "votes": 0
     },
     "sourceHash": "3d501a4ed1b4d7138f143c9c1ff96afe687ef3359980b2d33e4edc9e1fb3eb10"
+  },
+  {
+    "id": "cmoc2mkbm0001jr04k3z0vxrc",
+    "type": "TEXT",
+    "title": "Cyber-Pulse：3D霓虹粒子群（修订版）",
+    "category": "编程与工程",
+    "tags": [
+      "Three.js",
+      "粒子特效"
+    ],
+    "date": "2026-12-18",
+    "summary": "构建可受鼠标排斥影响的霓虹粒子场景与街机躲避游戏。",
+    "explanation": [
+      "编辑修订，非原文直译：补全原文在性能要求处的截断；新增性能策略明确为编辑补写。"
+    ],
+    "useWhen": "制作数字虚空主题互动视觉或游戏原型时。",
+    "result": "含粒子着色、排斥交互、泛光及性能说明的场景。",
+    "inputs": [
+      "目标设备与分辨率",
+      "交互方式与性能预算"
+    ],
+    "prompt": "> 编辑修订说明：原文在60FPS性能策略处截断。下文保留全部已知概念与代码，在“补写的性能与交付要求”中明确补全可执行需求；该部分并非原作者遗失内容。\n\n游戏概念：一款设定在数字虚空中的快节奏街机躲避游戏。玩家控制一枚核心能量火花，在由10,000+个蓝色和紫色粒子组成、如流体般流动的星云中穿行；粒子会对玩家的存在作出反应。\n\n技术提示词：\n创建一个Three.js场景，使用Points系统包含15,000个粒子。通过自定义ShaderMaterial实现发光效果。实现排斥逻辑，使粒子远离鼠标光标。\n\nJavaScript核心排斥计算示例（需接入实际粒子更新逻辑）：\n```javascript\n// Core repulsion math\nlet dist = particlePos.distanceTo(mousePos);\nif (dist < 5) {\n  direction.subVectors(particlePos, mousePos).normalize();\n  particlePos.addScaledVector(direction, 0.2);\n}\n```\n\n加入BloomPass进行后期处理，并以60FPS为性能目标。\n\n补写的性能与交付要求：\n- 使用BufferGeometry存储粒子数据，优先采用着色器或批量更新，避免为每个粒子创建独立网格或在每帧大量分配对象。\n- 将鼠标坐标正确映射到场景中，说明排斥半径与场景尺度的关系；没有指针输入时保持平稳动画。\n- 为设备像素比设置合理上限，根据目标设备和实测帧率调节粒子数量、泛光分辨率与效果质量。未测量时不得声称已稳定达到60FPS。\n- 提供完整场景、动画循环、窗口缩放处理、资源释放及启动说明；说明目标设备、实测条件和仍需优化的部分。",
+    "originalPrompt": "Game Concept: A fast-paced arcade \"dodge-em-up\" set in a digital void. The player controls a core energy spark, navigating through a fluid-like nebula of 10,000+ blue and purple particles that react to the player's presence.\nTechnical Prompt:\nCreate a Three.js scene featuring a Points system with 15,000 particles. Use a custom ShaderMaterial for a glow effect. Implement a repulsion logic where particles fly away from the mouse cursor.\n\nJavaScript\n// Core repulsion math\nlet dist = particlePos.distanceTo(mousePos);\nif (dist < 5) {\n  direction.subVectors(particlePos, mousePos).normalize();\n  particlePos.addScaledVector(direction, 0.2);\n}\nInclude a BloomPass for post-processing and ensure 60FPS performance via",
+    "translationStatus": "translated",
+    "sourceUpdatedAt": "2026-04-23T22:46:34.445Z",
+    "sourceCreatedAt": "2026-04-23T22:46:32.290Z",
+    "source": {
+      "title": "Cyber-Pulse: 3D Neon Particle Swarm",
+      "url": "https://prompts.chat/prompts/cmoc2mkbm0001jr04k3z0vxrc_cyber-pulse-3d-neon-particle-swarm",
+      "author": "loshu2000",
+      "votes": 0
+    },
+    "editorialRepair": {
+      "format": 1,
+      "kind": "editorial_repair",
+      "authorization": "user:2026-12-19:repair-64",
+      "sourceHash": "f124658c2f1f9609510f6a3d88d8aabadc783676c592862ec5a7fb9549880266",
+      "promptHash": "6af58c0cf3b837835b6143780490937b0806c4f0e1589853c742299142b0c6bd",
+      "changes": [
+        "补全原文在性能要求处的截断；新增性能策略明确为编辑补写。"
+      ]
+    },
+    "sourceHash": "f124658c2f1f9609510f6a3d88d8aabadc783676c592862ec5a7fb9549880266"
   }
 ];
