@@ -11,6 +11,10 @@ lastUpdated: false
 editLink: false
 prev: false
 next: false
+tags:
+  - 文章索引
+  - 知识管理
+  - 前端开发
 ---
 
 <script setup>

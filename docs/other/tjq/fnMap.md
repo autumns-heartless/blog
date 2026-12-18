@@ -8,7 +8,10 @@
   categories:
     - VSCode
   tags:
-    - VSCode插件
+    - VS Code
+    - FnMap
+    - 代码导航
+    - 开发效率
 ---
 
 <BackTop />

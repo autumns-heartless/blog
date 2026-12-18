@@ -1,13 +1,19 @@
 <script setup lang="ts">
 import { nextTick, onMounted, onBeforeUnmount, ref } from 'vue'
-import { initAuth0, login } from '../utils/auth/auth'
+import {
+  authFetch,
+  canAccess,
+  ensureSession,
+  openSiteLogin,
+  siteSession,
+} from '../composables/useSiteSession'
 import ProgressDialog from './ProgressDialog.vue'
 import JournalOutline from './JournalOutline.vue'
 import { groupStages } from './progress-stages.mjs'
 
 const reader = ref<InstanceType<typeof ProgressDialog>>()
 const conversation = ref<HTMLElement>()
-const state = ref<'loading' | 'login' | 'reading' | 'error'>('loading')
+const state = ref<'loading' | 'login' | 'reading' | 'error' | 'forbidden'>('loading')
 const body = ref('')
 const chapters = ref<string[]>([])
 const { progress } = defineProps<{ progress?: boolean }>()
@@ -18,6 +24,7 @@ const productionUrl = 'https://qtmyx.netlify.app' + path
 const endpoint = '/.netlify/functions/' + path.split('/').pop()
 const staticMirror = ref(false)
 let attempt = 0
+let controller: AbortController | undefined
 
 function setStages(open: boolean) {
   conversation.value
@@ -29,6 +36,7 @@ function setStages(open: boolean) {
 
 function clear() {
   attempt++
+  controller?.abort()
   body.value = ''
   chapters.value = []
   state.value = 'loading'
@@ -38,21 +46,30 @@ async function load() {
   clear()
   const current = attempt
   try {
-    const auth = await initAuth0()
-    if (!(await auth.isAuthenticated())) {
-      if (current === attempt) state.value = 'login'
+    await ensureSession()
+    if (current !== attempt) return
+    if (!canAccess('journals:read')) {
+      state.value =
+        siteSession.status === 'authenticated'
+          ? 'forbidden'
+          : siteSession.status === 'error'
+          ? 'error'
+          : 'login'
       return
     }
-    const token = await auth.getTokenSilently()
-    if (current !== attempt) return
-    const response = await fetch(endpoint, {
-      headers: { Authorization: 'Bearer ' + token },
+    controller = new AbortController()
+    const response = await authFetch(endpoint, {
       cache: 'no-store',
       redirect: 'error',
+      signal: controller.signal,
     })
     if (current !== attempt) return
     if (response.status === 401) {
       state.value = 'login'
+      return
+    }
+    if (response.status === 403) {
+      state.value = 'forbidden'
       return
     }
     if (!response.ok) throw new Error()
@@ -92,7 +109,7 @@ async function load() {
 async function signIn() {
   state.value = 'loading'
   try {
-    await login()
+    openSiteLogin()
   } catch {
     state.value = 'error'
   }
@@ -109,6 +126,7 @@ function checkSession(event: StorageEvent) {
 onMounted(() => {
   staticMirror.value = location.hostname.endsWith('.github.io')
   if (staticMirror.value) return
+  window.addEventListener('site-session-changed', load)
   window.addEventListener('pagehide', clear)
   window.addEventListener('pageshow', restore)
   window.addEventListener('storage', checkSession)
@@ -116,6 +134,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   clear()
+  window.removeEventListener('site-session-changed', load)
   window.removeEventListener('pagehide', clear)
   window.removeEventListener('pageshow', restore)
   window.removeEventListener('storage', checkSession)
@@ -186,6 +205,10 @@ onBeforeUnmount(() => {
       <template v-if="state === 'login'">
         <p>{{ progress ? '这份进度表' : '这篇对话手记' }}仅对已登录的读者开放。</p>
         <button type="button" @click="signIn">登录后阅读</button>
+      </template>
+      <template v-else-if="state === 'forbidden'">
+        <p>当前身份没有此内容的访问权限。</p>
+        <button type="button" @click="openSiteLogin('auth0')">站主登录</button>
       </template>
       <template v-else-if="state === 'error'">
         <p>暂时无法读取文章，请稍后再试。</p>

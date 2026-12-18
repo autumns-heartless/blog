@@ -56,13 +56,15 @@ test('导航、侧栏和首页只引用保留内容', async () => {
   const sidebar = await config('sidebar')
   assert.deepEqual(
     nav.map((item) => item.text),
-    ['站内导航', 'AI 工具榜', '提示词', '文章', '共生计划', '灵感海洋', '关于我'],
+    ['站内导航', 'AI 工具榜', '提示词', '文章', '内容索引', '共生计划', '灵感海洋', '关于我'],
   )
   assert.deepEqual(links(nav), [
     '/nav/',
     '/ai-resources/',
     '/prompts/',
     '/articles/',
+    '/tag/',
+    '/archiving/',
     '/archiving/2026/12/15/tiaotiao',
     '/inspiration/',
     '/me/',
@@ -129,7 +131,10 @@ test('文章目录按主题保留旧栏目全部文章入口，原地址能够�
   assert.match(hub, /import ArticleBookshelf from '\.\/ArticleBookshelf\.vue'/)
   assert.match(hub, /<ArticleBookshelf\s*\/>/)
   const bookshelf = await readFile(file('docs/articles/ArticleBookshelf.vue'), 'utf8')
-  assert.match(bookshelf, /import \{ articles, categories, filterArticles \} from '\.\/catalog\.mjs'/)
+  assert.match(
+    bookshelf,
+    /import \{ articles, categories, filterArticles \} from '\.\/catalog\.mjs'/,
+  )
   const paths = articles.map((article) => article.url)
   assert.equal(paths.length, 35)
   assert.equal(new Set(paths).size, paths.length)

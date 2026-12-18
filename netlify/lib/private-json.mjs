@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { authorizeSiteRequest } from './site-auth.mjs'
 import { authConfig } from '../../docs/.vitepress/theme/utils/auth/auth_config.js'
 
 const hash = (text) => createHash('sha256').update(text).digest('hex')
@@ -11,7 +12,8 @@ function reply(status, body = null) {
       'Cache-Control': 'private, no-store',
       'Netlify-CDN-Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
-      Vary: 'Authorization',
+      Vary: 'Cookie, Authorization',
+      'CDN-Cache-Control': 'no-store',
     },
   })
 }
@@ -28,17 +30,11 @@ export async function privateJson(request, openStore, userInfo, version) {
       return reply(result.modified ? 201 : 204)
     }
     if (request.method !== 'GET') return reply(405)
-    const authorization = request.headers.get('Authorization')
-    if (!/^Bearer [^\s]+$/i.test(authorization || '')) return reply(401)
-    const identity = await userInfo('https://' + authConfig.domain + '/userinfo', {
-      headers: { Authorization: authorization },
-      redirect: 'error',
-      signal: AbortSignal.timeout(8000),
+    const status = await authorizeSiteRequest(request, 'install:read', {
+      domain: authConfig.domain,
+      userInfo,
     })
-    if ([401, 403].includes(identity.status)) return reply(401)
-    if (!identity.ok) return reply(503)
-    const { sub } = await identity.json()
-    if (typeof sub !== 'string' || !sub.trim()) return reply(401)
+    if (status !== 200) return reply(status)
 
     const body = await openStore().get(version)
     if (!body || hash(body) !== version) return reply(503)

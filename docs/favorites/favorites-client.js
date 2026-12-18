@@ -128,7 +128,7 @@ export function createFavoritesClient({
       clearTimeout(authTimer)
       removeAbort?.()
     }
-    if (!auth?.sub || !auth?.token) {
+    if (!auth?.sub || (!auth?.token && auth?.cookie !== true)) {
       if (credentialRequest < latestIdentitySequence) throw aborted()
       clearFavoritesCache('authentication')
       throw fail('login_required', '请重新登录后查看收藏')
@@ -158,7 +158,8 @@ export function createFavoritesClient({
       if (image) release = await coverSlot(controller.signal)
       assertActive(controller.signal)
       const response = await fetchImpl(new URL(path, origin).href, {
-        headers: { Authorization: 'Bearer ' + auth.token },
+        headers: auth.cookie === true ? {} : { Authorization: 'Bearer ' + auth.token },
+        credentials: 'same-origin',
         cache: 'no-store',
         redirect: 'error',
         signal: controller.signal,

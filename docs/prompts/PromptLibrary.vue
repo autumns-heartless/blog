@@ -1,22 +1,105 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { withBase } from 'vitepress'
-import { prompts, filterPrompts } from './prompts.mjs'
+import { filterPrompts } from './prompts.mjs'
+import {
+  authFetch,
+  canAccess,
+  ensureSession,
+  refreshSession,
+  siteSession,
+} from '../.vitepress/theme/composables/useSiteSession'
+
+type Prompt = {
+  id: string
+  title: string
+  category: string
+  tags: string[]
+  date: string
+  summary: string
+  explanation: string[]
+  useWhen: string
+  result: string
+  prompt: string
+}
 
 const props = defineProps({
-  entries: { type: Array<(typeof prompts)[number]>, default: () => prompts },
+  entries: { type: Array<Prompt>, default: undefined },
 })
+const loaded = ref<Prompt[]>([])
+const loading = ref(false)
+const error = ref('')
+const entries = computed(() => props.entries ?? loaded.value)
+let controller: AbortController | undefined
+let attempt = 0
+let mounted = false
 const query = ref('')
 const category = ref('')
 const tag = ref('')
 const copied = ref('')
 const copyError = ref('')
 let resetTimer: ReturnType<typeof setTimeout> | undefined
-const categories = computed(() => [...new Set(props.entries.map((entry) => entry.category))])
-const tags = computed(() => [...new Set(props.entries.flatMap((entry) => entry.tags))])
+const categories = computed(() => [...new Set(entries.value.map((entry) => entry.category))])
+const tags = computed(() => [...new Set(entries.value.flatMap((entry) => entry.tags))])
 const visible = computed(() =>
-  filterPrompts(props.entries, { query: query.value, category: category.value, tag: tag.value }),
+  filterPrompts(entries.value, { query: query.value, category: category.value, tag: tag.value }),
 )
+
+function clearPrivateState() {
+  ++attempt
+  controller?.abort()
+  loaded.value = []
+  copied.value = ''
+  copyError.value = ''
+  loading.value = false
+  error.value = ''
+  if (resetTimer) clearTimeout(resetTimer)
+}
+
+async function load() {
+  clearPrivateState()
+  if (!mounted || props.entries || !canAccess('prompts:read')) return
+  const current = attempt
+  const revision = siteSession.revision
+  controller = new AbortController()
+  loading.value = true
+  try {
+    const response = await authFetch(withBase('/.netlify/functions/personal-prompts'), {
+      signal: controller.signal,
+    })
+    if (current !== attempt || revision !== siteSession.revision) return
+    if (response.status === 401 || response.status === 403) {
+      await refreshSession()
+      if (current === attempt)
+        error.value =
+          response.status === 401 ? '登录已失效，请重新登录。' : '当前身份没有提示词阅读权限。'
+      return
+    }
+    if (!response.ok) throw new Error('load_failed')
+    const body = await response.json()
+    if (!Array.isArray(body.entries)) throw new Error('invalid_response')
+    if (current === attempt && revision === siteSession.revision && canAccess('prompts:read'))
+      loaded.value = body.entries
+  } catch (cause) {
+    if (current === attempt && (cause as Error).name !== 'AbortError')
+      error.value = '提示词暂时无法加载，请重试。'
+  } finally {
+    if (current === attempt) loading.value = false
+  }
+}
+
+watch(
+  () => siteSession.revision,
+  () => {
+    if (mounted) void load()
+  },
+  { flush: 'sync' },
+)
+onMounted(async () => {
+  mounted = true
+  await ensureSession()
+  if (mounted && attempt === 0) void load()
+})
 
 function resetFilters() {
   query.value = ''
@@ -24,23 +107,28 @@ function resetFilters() {
   tag.value = ''
 }
 
-async function copyPrompt(entry: (typeof prompts)[number]) {
+async function copyPrompt(entry: Prompt) {
+  if (!props.entries && !canAccess('prompts:read')) return
+  const revision = siteSession.revision
   copyError.value = ''
   copied.value = ''
   if (resetTimer) clearTimeout(resetTimer)
   try {
     await navigator.clipboard.writeText(entry.prompt)
+    if (!mounted || revision !== siteSession.revision) return
     copied.value = entry.id
     resetTimer = setTimeout(() => {
       copied.value = ''
     }, 2400)
   } catch {
+    if (!mounted || revision !== siteSession.revision) return
     copyError.value = entry.id
   }
 }
 
 onUnmounted(() => {
-  if (resetTimer) clearTimeout(resetTimer)
+  mounted = false
+  clearPrivateState()
 })
 </script>
 
@@ -106,7 +194,7 @@ onUnmounted(() => {
       <div class="prompt-collection-heading">
         <h2 id="collection-title">
           提示词库
-          <span>{{ props.entries.length }}</span>
+          <span>{{ entries.length }}</span>
         </h2>
         <p>持续收集，随时取用。</p>
       </div>
@@ -227,7 +315,12 @@ onUnmounted(() => {
           </div>
         </div>
       </article>
-      <div v-if="visible.length === 0" class="prompt-empty">
+      <p v-if="loading" role="status">正在加载提示词…</p>
+      <div v-else-if="error" class="prompt-empty" role="alert">
+        <p>{{ error }}</p>
+        <button type="button" @click="load">重新加载</button>
+      </div>
+      <div v-else-if="visible.length === 0" class="prompt-empty">
         <h3>还没有匹配的提示词</h3>
         <p>换个关键词，或者清除筛选再看看。</p>
         <button type="button" @click="resetFilters">清除筛选</button>

@@ -1,3 +1,11 @@
+---
+tags:
+  - RelationGraph
+  - Sigma.js
+  - 图谱布局
+  - 力导向布局
+---
+
 # 使用 Sigma.js 布局算法
 
 ## Vue2 版本

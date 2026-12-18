@@ -79,7 +79,7 @@ test('仅当前目录引用的精确版本可上传和读取，读取失败不�
   const response = await run(get())
   assert.equal(response.status, 200)
   assert.equal(await response.text(), content)
-  assert.equal(response.headers.get('vary'), 'Authorization')
+  assert.equal(response.headers.get('vary'), 'Cookie, Authorization')
   const otherManifest = JSON.stringify({ favorites: [] })
   const blocked = await favoriteBackup(
     get(),

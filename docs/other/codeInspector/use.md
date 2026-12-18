@@ -8,7 +8,11 @@
   categories:
     - 项目依赖
   tags:
-    - 项目依赖
+    - Code Inspector
+    - Vite
+    - Webpack
+    - 源码定位
+    - VS Code
 ---
 
 <BackTop />

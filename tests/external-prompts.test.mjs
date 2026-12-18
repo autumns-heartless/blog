@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFile } from 'node:fs/promises'
-import { prompts, filterPrompts } from '../docs/prompts/prompts.mjs'
+import { filterPrompts } from '../docs/prompts/prompts.mjs'
+import { prompts } from '../.private/personal-prompts/content.mjs'
 import { entries as externalPrompts } from '../scripts/data/prompt-translations.mjs'
 import { entries as trialPrompts } from '../scripts/data/prompt-translations-trial-100.mjs'
 import { evaluateOutput } from '../scripts/lib/prompt-translation-queue.mjs'
@@ -114,7 +115,18 @@ test('设计提案保留审阅约束，直译保留数字，编辑修订必须�
   assert.match(proposal.prompt, /字体|排版/)
   for (const entry of externalPrompts) {
     if (entry.editorialRepair) {
-      const fields = ['id', 'title', 'category', 'tags', 'summary', 'explanation', 'useWhen', 'result', 'inputs', 'prompt']
+      const fields = [
+        'id',
+        'title',
+        'category',
+        'tags',
+        'summary',
+        'explanation',
+        'useWhen',
+        'result',
+        'inputs',
+        'prompt',
+      ]
       const output = Object.fromEntries(fields.map((key) => [key, entry[key]]))
       const result = evaluateOutput([entry], [output])
       assert.equal(result.ok, true, `${entry.id}: ${JSON.stringify(result.errors)}`)

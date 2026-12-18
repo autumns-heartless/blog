@@ -39,13 +39,26 @@ async function harness() {
     backup: async () => ({}),
     dispose() {},
   }
+  const session = {
+    status: 'authenticated',
+    role: 'owner',
+    permissions: ['favorites:read'],
+    revision: 1,
+    error: '',
+  }
   const imports = {
     vue: {
       ...vue,
       onMounted: (fn) => mounted.push(fn),
       onBeforeUnmount: (fn) => unmounted.push(fn),
     },
-    '../.vitepress/theme/utils/auth/auth': { initAuth0() {}, login() {} },
+    '../.vitepress/theme/composables/useSiteSession': {
+      siteSession: session,
+      ensureSession: async () => {},
+      canAccess: (permission) => session.permissions.includes(permission),
+      openSiteLogin() {},
+      authFetch() {},
+    },
     '../.vitepress/theme/utils/pageReady': { beginPageLoad: () => () => {} },
     './collection.js': { defaultFilters },
     './favorites-client.js': {
@@ -90,6 +103,7 @@ async function harness() {
     unmounted,
     events,
     options,
+    session,
     setList: (value) => {
       handleList = value
     },
@@ -121,6 +135,7 @@ test('latest list request wins and a failed refresh retains the current page', a
       }),
   )
   const first = h.page.load({ page: 1 })
+  await flush()
   h.setList(async () => payload('page-two'))
   await h.page.load({ page: 2 })
   release(payload('page-one'))
@@ -143,4 +158,35 @@ test('session events clear rendered private data before retrying authentication'
   assert.equal(h.page.data.value, undefined)
   h.unmounted.forEach((fn) => fn())
   assert.equal(h.events.size, 0)
+})
+
+test('会话变更清空收藏并取消晚到列表，密友无收藏权限不重新取数', async () => {
+  const h = await harness()
+  h.mounted.forEach((fn) => fn())
+  await flush()
+  const credentials = await h.options.getCredentials()
+  assert.equal(credentials.cookie, true)
+  assert.equal(credentials.token, undefined)
+  let release, signal
+  h.setList((_query, options) => {
+    signal = options.signal
+    return new Promise((resolve) => {
+      release = resolve
+    })
+  })
+  const pending = h.page.load(undefined, true)
+  await flush()
+  h.session.role = 'friend'
+  h.session.permissions = []
+  h.session.revision++
+  h.events.get('site-session-changed')()
+  assert.equal(signal.aborted, true)
+  assert.equal(h.page.data.value, undefined)
+  release(payload('stale'))
+  await pending
+  await flush()
+  assert.equal(h.page.data.value, undefined)
+  assert.match(h.page.errorMessage.value, /没有收藏/)
+  assert.equal(await h.options.getCredentials(), null)
+  h.unmounted.forEach((fn) => fn())
 })

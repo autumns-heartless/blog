@@ -13,24 +13,26 @@ const source = readFileSync(
   new URL('../docs/.vitepress/theme/components/Tag.vue', import.meta.url),
   'utf8',
 )
-const shared = readFileSync(
-  new URL('../docs/.vitepress/theme/utils/functions.js', import.meta.url),
-  'utf8',
-)
 const { code: script } = await transformWithEsbuild(
   source.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1].replace(/^import .*$/gm, ''),
   'Tag.ts',
 )
-const legacyQuery = shared
-  .match(/export function getQueryParam\([^]*?\n}/)[0]
-  .replace('export ', '')
 const articles = [
   { title: 'older', path: 'older', date: '2024/01/01', tags: ['项目依赖', 'Git'] },
   { title: 'newer', path: 'newer', date: '2025/01/01', tags: ['项目依赖'] },
   { title: 'symbols', path: 'symbols', date: '2025/02/01', tags: ['A&B + C#中文', '%47it'] },
-]
+].map((entry) => ({
+  ...entry,
+  id: entry.path,
+  href: '/' + entry.path,
+  category: '示例',
+  dateSource: 'frontmatter',
+}))
 
-function mount(href = 'http://localhost/blog/tag/', { ssr = false } = {}) {
+function mount(
+  href = 'http://localhost/blog/tag/',
+  { ssr = false, payload = { entries: articles }, state = 'loading' } = {},
+) {
   let url = new URL(href)
   const writes = []
   const listeners = new Map()
@@ -40,7 +42,9 @@ function mount(href = 'http://localhost/blog/tag/', { ssr = false } = {}) {
     router.hookCalls++
   }
   const router = { onAfterRouteChange: originalHook, hookCalls: 0 }
-  const opened = []
+  const data = vue.shallowRef(payload)
+  let signIns = 0
+  let loads = 0
   const window = {
     get location() {
       return url
@@ -58,26 +62,33 @@ function mount(href = 'http://localhost/blog/tag/', { ssr = false } = {}) {
     removeEventListener(name, fn) {
       if (listeners.get(name) === fn) listeners.delete(name)
     },
-    open: (...args) => opened.push(args),
   }
   const context = vm.createContext({
     ...vue,
     URL,
     URLSearchParams,
-    articleData: articles,
+    useContentIndex: () => ({
+      data,
+      state: vue.ref(state),
+      slow: vue.ref(false),
+      errorMessage: vue.ref('fixture error'),
+      signIn: () => signIns++,
+      load: () => loads++,
+    }),
+    withBase: (path) => '/blog' + path,
     ...(ssr ? {} : { window }),
     useRouter: () => router,
     onMounted: (fn) => mounted.push(fn),
     onBeforeUnmount: (fn) => unmounted.push(fn),
   })
   vm.runInContext(
-    `${legacyQuery}\n${script}\nglobalThis.component = {
+    `${script}\nglobalThis.component = {
     get selected() { return selectTag.value },
     get grouped() { return tags.value },
     get invalid() { return typeof invalidTag !== 'undefined' && invalidTag.value },
     get list() { return typeof selectedArticles !== 'undefined' ? selectedArticles.value : (tags.value[selectTag.value] || []) },
-    toggleTag, toNewHref
-    , bindings: { tags, selectTag, selectedArticles, invalidTag, dataList, toggleTag, toNewHref }
+    toggleTag, displayDate,
+    bindings: { tags, selectTag, selectedArticles, invalidTag, dataList, toggleTag, displayDate, data, state, slow, errorMessage, signIn, load, tagQuery, tagList, visibleTags, taggedCount, withBase }
   }`,
     context,
   )
@@ -88,7 +99,16 @@ function mount(href = 'http://localhost/blog/tag/', { ssr = false } = {}) {
     listeners,
     router,
     originalHook,
-    opened,
+    get signIns() {
+      return signIns
+    },
+    get loads() {
+      return loads
+    },
+    async setData(value) {
+      data.value = value
+      await vue.nextTick()
+    },
     get url() {
       return url
     },
@@ -110,6 +130,25 @@ test('direct default-tag link selects it instead of toggling it off', () => {
   const app = mount('http://localhost/blog/tag/?tag=项目依赖')
   assert.equal(app.component.selected, '项目依赖')
   assert.equal(app.writes.length, 0)
+})
+
+test('large tag catalogs keep the cloud readable and all rare tags searchable', () => {
+  const entries = Array.from({ length: 80 }, (_, index) => ({
+    id: `entry-${index}`,
+    href: `/entry-${index}`,
+    title: `内容 ${index}`,
+    date: null,
+    tags: [`topic${String(index).padStart(2, '0')}`, '共同主题'],
+  }))
+  const app = mount(undefined, { payload: { entries } })
+  const bindings = app.component.bindings
+  assert.equal(bindings.dataList.value.length, 36)
+  assert.equal(bindings.dataList.value[0].name, '共同主题')
+  assert.equal(bindings.visibleTags.value.length, 81)
+  bindings.tagQuery.value = 'topic79'
+  assert.equal(bindings.visibleTags.value.length, 1)
+  app.component.toggleTag('topic79')
+  assert.equal(app.component.list[0].href, '/entry-79')
 })
 
 test('absent tag defaults without changing the address; empty and whitespace clear selection', () => {
@@ -195,23 +234,22 @@ test('SSR setup does not access browser APIs', () => {
   assert.equal(mount(undefined, { ssr: true }).component.selected, '项目依赖')
 })
 
-test('selected list is the counted group in descending date order and article target is retained', () => {
+test('selected list is the counted group in descending date order', () => {
   const app = mount()
   assert.deepEqual(
     Array.from(app.component.list, (article) => article.title),
     ['newer', 'older'],
   )
   assert.equal(app.component.list.length, app.component.grouped['项目依赖'].length)
-  app.component.toNewHref('https://qtmyx.netlify.app/older')
-  assert.deepEqual(app.opened, [['https://qtmyx.netlify.app/older', '_blank']])
+  assert.equal(app.component.list[0].href, '/newer')
 })
 
 test('rendered buttons and live status match selected, empty, and invalid states', async () => {
   const render = vue.compile(source.match(/<template>([\s\S]*)<\/template>/)[1])
   for (const [query, expected] of [
-    ['', '已选标签：项目依赖，共 2 篇文章'],
-    ['?tag=', '共 0 篇文章，请选择上方标签查看文章'],
-    ['?tag=constructor', '共 0 篇文章，链接中的标签无效，请重新选择上方标签'],
+    ['', '已选标签：项目依赖，共 2 条内容'],
+    ['?tag=', '请选择上方标签查看内容'],
+    ['?tag=constructor', '链接中的标签无效，请重新选择上方标签'],
   ]) {
     const app = mount(`http://localhost/blog/tag/${query}`)
     const component = vue.createSSRApp({ setup: () => app.component.bindings, render })
@@ -242,7 +280,7 @@ test('tag links encode reserved characters and use the deployment base', () => {
   assert.match(metadata, /target="_self"/)
 })
 
-test('dark selected color stays scoped to this component button', () => {
+test('selected colors stay scoped and both themes use readable tokens', () => {
   const { descriptor } = parse(source)
   const { code, errors } = compileStyle({
     source: descriptor.styles[0].content,
@@ -251,6 +289,72 @@ test('dark selected color stays scoped to this component button', () => {
     scoped: true,
   })
   assert.deepEqual(errors, [])
-  const darkRule = code.match(/([^{}]+)\{[^{}]*color: #8abaff;[^{}]*\}/)?.[1].trim()
-  assert.equal(darkRule, '.dark .main-container-tag .tag-checkable-checked[data-v-tag-test]')
+  assert.match(code, /\.tag-item\[aria-pressed='true'\]\[data-v-tag-test\]/)
+  assert.match(code, /\.dark \.tag-index\[data-v-tag-test\]/)
+  assert.match(code, /color: var\(--vp-c-bg\)/)
+})
+
+test('loading a private catalog restores the URL selection without emitting history writes', async () => {
+  const app = mount('http://localhost/blog/tag/?tag=Git', { payload: null })
+  assert.equal(app.component.list.length, 0)
+  await app.setData({ entries: articles })
+  assert.equal(app.component.selected, 'Git')
+  assert.equal(app.component.list.length, 1)
+  assert.equal(app.writes.length, 0)
+  app.unmount()
+})
+
+test('missing dates and repeated tags are handled without losing valid entries', async () => {
+  const app = mount(undefined, {
+    payload: {
+      entries: [
+        ...articles,
+        {
+          ...articles[0],
+          id: 'no-date',
+          href: '/no-date',
+          date: null,
+          tags: ['项目依赖', '项目依赖'],
+        },
+      ],
+    },
+  })
+  assert.equal(app.component.list.length, 3)
+  assert.equal(app.component.displayDate(app.component.list[2]), '时间未标注')
+  assert.equal(
+    app.component.displayDate({ date: '2026-12-19', dateSource: 'git' }),
+    '2026-12-19 收录',
+  )
+  app.unmount()
+})
+
+test('private states render login and retry without leaking index entries', async () => {
+  const render = vue.compile(source.match(/<template>([\s\S]*)<\/template>/)[1])
+  for (const [state, text] of [
+    ['guest', '登录后浏览完整标签'],
+    ['error', '暂时无法加载标签'],
+    ['loading', '正在整理标签'],
+  ]) {
+    const app = mount(undefined, { payload: null, state })
+    const component = vue.createSSRApp({ setup: () => app.component.bindings, render })
+    component.component('WordCloud', { render: () => null })
+    const html = await renderToString(component)
+    assert.ok(html.includes(text))
+    assert.ok(!html.includes('href="/blog/older"'))
+    assert.ok(!html.includes('互动标签云'))
+    app.unmount()
+  }
+})
+
+test('result links keep the deployment base and normal anchor behavior', async () => {
+  const app = mount()
+  const render = vue.compile(source.match(/<template>([\s\S]*)<\/template>/)[1])
+  const component = vue.createSSRApp({ setup: () => app.component.bindings, render })
+  component.component('WordCloud', { render: () => null })
+  const html = await renderToString(component)
+  assert.match(html, /href="\/blog\/newer"/)
+  assert.match(html, /href="\/blog\/older"/)
+  assert.match(html, /href="\/blog\/archiving\/"/)
+  assert.ok(!html.includes('https://qtmyx.netlify.app/older'))
+  app.unmount()
 })

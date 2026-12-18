@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { authorizeSiteRequest } from './site-auth.mjs'
 import { authConfig } from '../../docs/.vitepress/theme/utils/auth/auth_config.js'
 import {
   availableMetrics,
@@ -14,7 +15,8 @@ const headers = {
   'Cache-Control': 'private, no-store',
   'Netlify-CDN-Cache-Control': 'no-store',
   'X-Content-Type-Options': 'nosniff',
-  Vary: 'Authorization',
+  Vary: 'Cookie, Authorization',
+  'CDN-Cache-Control': 'no-store',
 }
 export const reply = (status, body = null, extra = {}) =>
   new Response(body, { status, headers: { ...headers, ...extra } })
@@ -27,33 +29,8 @@ export const createDeliveryRuntime = (now = Date.now) => ({
 })
 
 export async function authorize(request, userInfo, runtime) {
-  const authorization = request.headers.get('Authorization')
-  if (!/^Bearer [^\s]+$/i.test(authorization || '')) return 401
-  const key = hash(authorization)
-  const cached = runtime?.identities.get(key)
-  if (cached && cached.expires > runtime.now()) return 200
-  try {
-    const result = await userInfo('https://' + authConfig.domain + '/userinfo', {
-      headers: { Authorization: authorization },
-      redirect: 'error',
-      signal: AbortSignal.timeout(8000),
-    })
-    if ([401, 403].includes(result.status)) {
-      runtime?.identities.delete(key)
-      return 401
-    }
-    if (!result.ok) return 503
-    const { sub } = await result.json()
-    if (typeof sub !== 'string' || !sub.trim()) return 401
-    if (runtime) {
-      if (runtime.identities.size >= 128)
-        runtime.identities.delete(runtime.identities.keys().next().value)
-      runtime.identities.set(key, { expires: runtime.now() + 15000 })
-    }
-    return 200
-  } catch {
-    return 503
-  }
+  // Check the current session and policy on every request, before any content cache.
+  return authorizeSiteRequest(request, 'favorites:read', { domain: authConfig.domain, userInfo })
 }
 
 export async function readManifest(openStore, version, runtime) {

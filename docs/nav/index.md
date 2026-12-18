@@ -5,6 +5,9 @@ layoutClass: m-nav-layout
 aside: false
 sidebar: false
 comment: false
+tags:
+  - 内容导航
+  - 资源索引
 ---
 
 <BackTop />

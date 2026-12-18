@@ -1,5 +1,9 @@
 ---
 sidebar: false
+tags:
+  - 交互示例
+  - Vue 3
+  - 前端开发
 ---
 
 <AuthGuard>

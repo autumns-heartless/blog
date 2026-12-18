@@ -8,6 +8,10 @@ head:
   - - meta
     - name: robots
       content: noindex, noarchive
+tags:
+  - Windows
+  - 软件安装
+  - 开发环境
 ---
 
 <script setup>

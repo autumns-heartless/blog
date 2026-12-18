@@ -1,5 +1,10 @@
 ---
 sidebar: false
+tags:
+  - 入职须知
+  - 办公协作
+  - 工作汇报
+  - 文档模板
 ---
 
 <AuthGuard>

@@ -786,6 +786,66 @@
   color: var(--muted);
   font-size: 12px;
 }
+.article-bookshelf .book-contents {
+  min-width: 0;
+  margin-bottom: 24px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.article-bookshelf .book-contents h3 {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent);
+}
+.article-bookshelf .contents-list {
+  max-height: 240px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 0 12px 0 26px;
+  list-style: decimal;
+  color: var(--muted);
+  scrollbar-width: thin;
+}
+.article-bookshelf .contents-list li {
+  padding: 7px 0 7px 3px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.article-bookshelf .contents-list a {
+  display: block;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.article-bookshelf .contents-list a:hover {
+  color: var(--accent);
+}
+.article-bookshelf .dialog-info .contents-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.article-bookshelf .contents-status p {
+  margin: 0 0 10px;
+}
+.article-bookshelf .contents-action {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: transparent;
+  padding: 7px 12px;
+  font-size: 12px;
+}
+.article-bookshelf .contents-action:hover {
+  border-color: var(--accent);
+}
+.article-bookshelf .intro-stats {
+  flex-wrap: wrap;
+}
+.article-bookshelf .intro-stats > span {
+  white-space: nowrap;
+}
 .article-bookshelf .close-dialog {
   position: absolute;
   top: 10px;

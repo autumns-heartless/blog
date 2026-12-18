@@ -8,10 +8,15 @@
     - DeepSeek
   tags:
     - DeepSeek
+    - Ollama
+    - Docker
+    - Open WebUI
+    - 本地部署
 ---
 
 <script setup>
-import VueOfficePdf from "@vue-office/pdf";
+import { defineAsyncComponent } from 'vue'
+const VueOfficePdf = defineAsyncComponent(() => import('@vue-office/pdf'))
 </script>
 
 <style lang="scss" scoped>
@@ -25,4 +30,6 @@ import VueOfficePdf from "@vue-office/pdf";
 
 # DeepSeekR1 本地部署(Ollama+Docker+OpenWebUl)
 
-<VueOfficePdf src="/pdf/DeepSeek R1 本地部署.pdf" style="height: 100vh" class="w-[calc(100%_-_40px)] ml-[40px] my-[30px]" />
+<ClientOnly>
+  <VueOfficePdf src="/pdf/DeepSeek R1 本地部署.pdf" style="height: 100vh" class="w-[calc(100%_-_40px)] ml-[40px] my-[30px]" />
+</ClientOnly>

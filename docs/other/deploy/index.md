@@ -1,5 +1,10 @@
 ---
 sidebar: false
+tags:
+  - VS Code
+  - SFTP
+  - 文件同步
+  - 部署
 ---
 
 <AuthGuard>

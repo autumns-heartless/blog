@@ -1,6 +1,6 @@
 import { getStore } from '@netlify/blobs'
-import { createCatalogHandler } from '../lib/prompt-catalog.mjs'
+import { createProtectedCatalogHandler } from '../lib/protected-prompt-catalog.mjs'
 
-export default createCatalogHandler({
+export default createProtectedCatalogHandler({
   openStore: () => getStore({ name: 'prompt-square', consistency: 'strong' }),
 })

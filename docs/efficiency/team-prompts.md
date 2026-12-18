@@ -5,12 +5,11 @@ date: 2026/12/13
 categories:
   - 提效工具
 tags:
-  - AI
   - prompts.chat
+  - 提示词管理
   - Docker
-  - Codex
+  - 团队协作
   - MCP
-  - Skill
 ---
 
 # 搭建内部 AI 提示词管理系统

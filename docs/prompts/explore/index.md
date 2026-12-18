@@ -8,10 +8,17 @@ outline: false
 comment: false
 lastUpdated: false
 editLink: false
+tags:
+  - AI
+  - 提示词
+  - 社区资源
 ---
 
 <script setup>
+import SiteAccessGate from '../../.vitepress/theme/components/SiteAccessGate.vue'
 import PromptSquare from '../PromptSquare.vue'
 </script>
 
-<PromptSquare />
+<SiteAccessGate permission="prompts:read">
+  <PromptSquare />
+</SiteAccessGate>

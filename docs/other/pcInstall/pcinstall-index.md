@@ -1,5 +1,11 @@
 ---
 sidebar: false
+tags:
+  - Windows
+  - 开发环境
+  - 软件安装
+  - VS Code
+  - 浏览器配置
 ---
 
 <AuthGuard>

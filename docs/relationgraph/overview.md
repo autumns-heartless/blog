@@ -1,3 +1,14 @@
-## 概览
+---
+title: 概览
+tags:
+  - RelationGraph
+  - 数据可视化
+  - 图谱示例
+privateArticle: true
+---
 
-<iframe src="https://relation-graph.com/#/demo/list" class="w-full h-[100vh]"></iframe>
+<script setup>
+import PrivateArticle from '../.vitepress/theme/components/PrivateArticle.vue'
+</script>
+
+<PrivateArticle article="relationgraph/overview.md" />

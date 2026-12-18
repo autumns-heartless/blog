@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { authFetch } from '../.vitepress/theme/composables/useSiteSession'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { withBase } from 'vitepress'
 
@@ -131,7 +132,7 @@ async function loadList(nextPage = 1, append = false) {
   if (translated.value) params.set('translated', 'translated')
   const timeout = setTimeout(() => controller.abort(), 20000)
   try {
-    const response = await fetch(api + '?' + params, { signal: controller.signal })
+    const response = await authFetch(api + '?' + params, { signal: controller.signal })
     if (!response.ok) throw new Error('list unavailable')
     const data: Catalog = await response.json()
     if (!Array.isArray(data.entries) || !Number.isFinite(data.total))
@@ -201,7 +202,7 @@ function ensureDetail(id: string): Promise<Entry> {
   const timeout = setTimeout(() => controller.abort(), 20000)
   const request = (async () => {
     try {
-      const response = await fetch(api + '?id=' + encodeURIComponent(id), {
+      const response = await authFetch(api + '?id=' + encodeURIComponent(id), {
         signal: controller.signal,
       })
       if (!response.ok) throw new Error('detail unavailable')
