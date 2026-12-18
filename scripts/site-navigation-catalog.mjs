@@ -1,101 +1,70 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { collectContentCatalog, writeContentCatalog } from './content-catalog.mjs'
+import {
+  collectContentCatalog,
+  writeContentCatalog,
+  normalizeContentRoute,
+} from './content-catalog.mjs'
+import {
+  headerNavigation,
+  headerContentPrefixes,
+  symbiosis,
+} from '../docs/.vitepress/configs/navigation-links.mjs'
 
 const projectRoot = fileURLToPath(new URL('../', import.meta.url))
-const groups = [
-  ['everyday', '常用页面'],
-  ['ai-engineering', 'AI 与工程实践'],
-  ['frontend', '前端与组件'],
-  ['tools', '工具与部署'],
-  ['graph', '图谱与交互示例'],
-  ['archive', '归档文章'],
-  ['personal', '个人与其他'],
-]
-const labels = {
-  'articles/index.md': '全部文章',
-  'favorites/index.md': '我的收藏夹',
-  'install/index.md': '装机中心',
-  'install/share/index.md': '共享装机中心',
-  'steam/index.md': 'Steam 榜单',
-  'ai-resources/index.md': 'AI 工具榜',
-  'prompts/index.md': '提示词',
-  'prompts/explore/index.md': '提示词广场',
-  'inspiration/index.md': '灵感海洋',
-  'optimization/index.md': '博客进化日志',
-  'todoList/index.md': '26 周学习清单',
-  'todoList/recent.md': '近期规划',
-  'tag/index.md': '文章标签',
-  'archiving/index.md': '文章归档',
-  'me/index.md': '关于我',
-  'me/money-index.md': '工作述职',
-  'me/resume/index.md': '个人简历',
-  'other/index.md': '友情链接',
-  'firework/index.md': '烟花',
-  'test-index.md': '功能测试',
-  'other/homeApp/index.md': '装修之家电选择',
-  'other/pcInstall/pcinstall-index.md': '电脑软件与插件',
-  'other/pcInstall/company-index.md': '工作资料与 Office 预览',
-}
-const everyday = new Set([
-  'articles/index.md',
-  'favorites/index.md',
-  'install/index.md',
-  'install/share/index.md',
-  'steam/index.md',
-  'ai-resources/index.md',
-  'prompts/index.md',
-  'prompts/explore/index.md',
-  'inspiration/index.md',
-  'optimization/index.md',
-  'todoList/index.md',
-  'todoList/recent.md',
-  'tag/index.md',
-  'archiving/index.md',
-])
-function groupOf(file) {
-  if (everyday.has(file)) return 'everyday'
-  if (/^(workflow|efficiency|elpis)\//.test(file) || file.startsWith('other/deepseek/'))
-    return 'ai-engineering'
-  if (/^other\/(vue2|vue3|vben|css)\//.test(file)) return 'frontend'
-  if (/^other\/(codeInspector|deploy|tjq|soft|vscode|pcInstall|performance|jwc)\//.test(file))
-    return 'tools'
-  if (file.startsWith('relationgraph/')) return 'graph'
-  if (file.startsWith('archiving/')) return 'archive'
-  return 'personal'
-}
-function navigationFromCatalog(catalog) {
-  const result = groups.map(([id, title]) => ({ id, title, items: [] }))
-  for (const entry of catalog.entries) {
-    if (
-      entry.bookIds.length ||
-      entry.href === '/' ||
-      /^\/(?:archiving|tag|nav)(?:\/|$)/.test(entry.href)
-    )
-      continue
-    const file = entry.href.slice(1) + (entry.href.endsWith('/') ? 'index.md' : '.md')
-    result
-      .find((group) => group.id === groupOf(file))
-      .items.push({ title: labels[file] || entry.title, href: entry.href })
+const headerRoutes = new Set()
+// The signed-in header exposes this utility outside the main navigation list.
+headerRoutes.add('/access')
+function collectHeaderRoutes(items) {
+  for (const item of items) {
+    if (item.link) headerRoutes.add(normalizeContentRoute(item.link))
+    if (item.items) collectHeaderRoutes(item.items)
   }
-  for (const group of result)
-    group.items.sort((a, b) => {
-      const priority = Object.values(labels)
-      const ai = priority.indexOf(a.title),
-        bi = priority.indexOf(b.title)
-      if (ai !== bi && (ai !== -1 || bi !== -1))
-        return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi)
-      return a.title.localeCompare(b.title, 'zh-CN')
+}
+collectHeaderRoutes(headerNavigation)
+collectHeaderRoutes(symbiosis.items)
+
+function navigationFromCatalog(catalog) {
+  const items = catalog.entries
+    .filter((entry) => {
+      const route = normalizeContentRoute(entry.href)
+      return (
+        !entry.bookIds.length &&
+        route !== '/' &&
+        !headerRoutes.has(route) &&
+        !/^\/(?:archiving|tag|nav)(?:\/|$)/.test(route) &&
+        !headerContentPrefixes.some((prefix) => entry.href.startsWith(prefix))
+      )
     })
-  return { groups: result.filter((group) => group.items.length) }
+    .map(({ title, href }) => ({ title, href }))
+  const priority = [
+    '/favorites/',
+    '/install/',
+    '/install/share/',
+    '/steam/',
+    '/todoList/',
+    '/todoList/recent',
+    '/me/money-index',
+    '/me/resume/',
+    '/other/',
+    '/firework/',
+    '/test-index',
+    '/other/homeApp/',
+    '/access/',
+  ]
+  items.sort((a, b) => {
+    const ai = priority.indexOf(a.href),
+      bi = priority.indexOf(b.href)
+    return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi) || a.title.localeCompare(b.title, 'zh-CN')
+  })
+  return { groups: items.length ? [{ id: 'site', title: '站内入口', items }] : [] }
 }
 export async function collectSiteNavigation(root = projectRoot) {
   return navigationFromCatalog(await collectContentCatalog(root))
 }
 export async function writeSiteNavigation(root = projectRoot) {
-  const content = await writeContentCatalog(root)
-  const catalog = navigationFromCatalog(content)
+  const catalog = navigationFromCatalog(await writeContentCatalog(root))
   const destination = resolve(root, '.generated/site-navigation.mjs')
   await mkdir(dirname(destination), { recursive: true })
   await writeFile(destination, 'export default ' + JSON.stringify(catalog, null, 2) + '\n')

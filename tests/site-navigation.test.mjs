@@ -7,6 +7,9 @@ import vm from 'node:vm'
 import test from 'node:test'
 import { JSDOM } from 'jsdom'
 import { articles } from '../docs/articles/catalog.mjs'
+import { presentSiteEntry } from '../docs/nav/site-entry-presentation.mjs'
+import { headerNavigation } from '../docs/.vitepress/configs/navigation-links.mjs'
+import { collectContentCatalog, normalizeContentRoute } from '../scripts/content-catalog.mjs'
 import { collectSiteNavigation, writeSiteNavigation } from '../scripts/site-navigation-catalog.mjs'
 import { createSiteNavigationHandler } from '../netlify/functions/lib/site-navigation-handler.mjs'
 
@@ -137,13 +140,7 @@ test('目录生成保留真实入口、优先登录包装页，仅输出标题�
     const items = generated.groups.flatMap((group) => group.items)
     assert.deepEqual(
       new Set(items.map((item) => item.href)),
-      new Set([
-        '/favorites/',
-        '/todoList/recent',
-        '/other/example-index',
-        '/other/plain',
-        '/elpis/front-build/blocks/hmr',
-      ]),
+      new Set(['/favorites/', '/todoList/recent', '/other/example-index', '/other/plain']),
     )
     assert.equal(items.find((item) => item.href === '/other/plain').title, '示例标题')
     assert.equal(items.find((item) => item.href === '/other/example-index').title, '登录阅读入口')
@@ -172,36 +169,52 @@ test('实际站内目录排除文章栏目已有入口，保留其余页面且�
     assert.ok(!navigationRoutes.has(normalize(article.url)), `Duplicate article: ${article.url}`)
   assert.ok(generated.groups.every((group) => group.items.length > 0))
   for (const required of [
-    '/articles/',
     '/favorites/',
     '/install/',
     '/install/share/',
     '/steam/',
-    '/inspiration/',
     '/todoList/',
     '/todoList/recent',
-    '/other/performance/optimization',
-    '/other/pcInstall/pcinstall-index',
-    '/other/pcInstall/company-index',
-    '/other/pcInstall/nodeInstall',
-    '/other/pcInstall/vscode-setting-json',
-    '/elpis/front-build/FrontendBuildStudyGuide',
-    '/elpis/front-build/blocks/hmr',
-    '/elpis/front-build/blocks/happypack-thread',
-    '/elpis/front-build/blocks/splitChunks',
-    '/elpis/dsl/index1',
-    '/elpis/dynamic-components/index2',
+    '/me/money-index',
+    '/me/resume/',
+    '/other/',
+    '/firework/',
+    '/test-index',
+    '/other/homeApp/',
   ])
-    assert.ok(links.has(required), `Missing existing page: ${required}`)
+    assert.ok(links.has(required), 'Missing remaining page: ' + required)
+  const content = await collectContentCatalog()
+  for (const entry of content.entries.filter((entry) => entry.bookIds.length))
+    assert.ok(
+      !navigationRoutes.has(normalizeContentRoute(entry.href)),
+      'Collection duplicate: ' + entry.href,
+    )
+  const checkHeader = (entries) =>
+    entries.forEach((entry) => {
+      if (entry.link)
+        assert.ok(
+          !navigationRoutes.has(normalizeContentRoute(entry.link)),
+          'Header duplicate: ' + entry.link,
+        )
+      if (entry.items) checkHeader(entry.items)
+    })
+  checkHeader(headerNavigation)
   for (const removed of [
     '/tag/',
     '/archiving/',
     '/relationgraph/',
-    '/relationgraph/overview',
-    '/other/vue2/componentPackage/componentPackage0',
-    '/other/deploy/docker',
+    '/elpis/',
+    '/prompts/explore/',
+    '/ai-resources/data-sources',
+    '/access/',
+    '/other/pcInstall/nodeInstall',
+    '/other/performance/optimization',
   ])
-    assert.ok(!links.has(removed), `Moved to content index or article collection: ${removed}`)
+    assert.ok(!links.has(removed), 'Duplicate: ' + removed)
+  assert.deepEqual(
+    generated.groups.map((group) => group.id),
+    ['site'],
+  )
   const docs = new URL('../docs/', import.meta.url)
   for (const href of links) {
     assert.doesNotMatch(href, /openSource|^\/nav\/|^\/callback$/)
@@ -249,6 +262,7 @@ async function renderNavigation(value, { state = 'guest', query = '' } = {}) {
             }
           },
         }
+      if (id === './site-entry-presentation.mjs') return { presentSiteEntry }
       if (id === './data')
         return {
           NAV_DATA: [
@@ -288,11 +302,12 @@ test('匿名导航只渲染关注博客，不显示登录提示或站内私有�
   )
 })
 
-test('登录导航显示站内分组，搜索只留下匹配入口，关注博客始终保留', async () => {
+test('登录导航平铺站内卡片，搜索只留下匹配入口，关注博客始终保留', async () => {
   const html = await renderNavigation(catalog)
   assert.match(html, /href="\/favorites\/"/)
   assert.match(html, /href="\/todoList\/recent"/)
-  assert.match(html, /id="site-everyday"/)
+  assert.match(html, /id="站内入口"/)
+  assert.doesNotMatch(html, /<details|<summary|常用页面|个人与其他|工具与部署/)
   assert.match(html, /查找站内入口/)
   assert.match(html, /data-pagefind-ignore/)
   const filtered = await renderNavigation(catalog, { query: '近期' })
@@ -308,22 +323,11 @@ test('去重后的真实目录同步更新入口数量、分类和搜索结果',
   const document = new JSDOM(html).window.document
   assert.match(html, new RegExp(`${count} 个入口`))
   assert.doesNotMatch(html, /href="\/prompts\/"|href="\/optimization\/"|href="\/other\/deepseek\/"/)
-  for (const group of catalog.groups) {
-    assert.ok(html.includes(`id="site-${group.id}"`))
-    assert.ok(html.includes(`href="#site-${group.id}"`))
-    assert.equal(
-      document.getElementById(`site-${group.id}`).nextElementSibling.textContent,
-      String(group.items.length),
-    )
-  }
-  assert.deepEqual(
-    [...document.querySelectorAll('.site-navigation-toc a[href^="#site-"]')].map((link) =>
-      link.getAttribute('href').slice('#site-'.length),
-    ),
-    catalog.groups.map((group) => group.id),
-  )
+  assert.equal(document.querySelectorAll('.navigation-entries a').length, count)
+  assert.ok(document.querySelector('.site-navigation-toc a[href="#站内入口"]'))
+  assert.doesNotMatch(html, /<details|<summary|常用页面|个人与其他|工具与部署/)
   const filtered = await renderNavigation(catalog, { query: 'Vue3 Api' })
   assert.match(filtered, /没有找到对应页面/)
-  assert.doesNotMatch(filtered, /href="#site-/)
+  assert.doesNotMatch(filtered, /href="#站内入口"/)
   assert.match(filtered, /href="#关注博客"/)
 })

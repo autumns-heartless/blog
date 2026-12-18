@@ -26,6 +26,27 @@ async function fixture(files, run) {
   }
 }
 
+test('a complete Markdown include is indexed once at its reading wrapper', async () => {
+  await fixture(
+    {
+      'elpis/index.md': '---\ntitle: Elpis\ndate: 2026-08-01\n---\n# Elpis',
+      'elpis/build/index.md': '---\ndate: 2026-08-03\n---\n<!--@include: ./guide.md-->',
+      'elpis/build/guide.md': '---\ntitle: 构建指南\ntags: [Webpack]\n---\n# 构建指南\n正文',
+      'elpis/build/supplement.md': '# 独立补充\n补充内容\n<!--@include: ./guide.md-->',
+    },
+    async (root) => {
+      const catalog = await collectContentCatalog(root, { gitDates: false })
+      const wrapper = catalog.entries.find((entry) => entry.href === '/elpis/build/')
+      assert.equal(wrapper.title, '构建指南')
+      assert.deepEqual(wrapper.tags, ['Webpack'])
+      assert.equal(wrapper.date, '2026-08-03')
+      assert.ok(!catalog.entries.some((entry) => entry.href === '/elpis/build/guide'))
+      assert.ok(catalog.entries.some((entry) => entry.href === '/elpis/build/supplement'))
+      assert.equal(catalog.books.find((book) => book.url === '/elpis/index').count, 3)
+    },
+  )
+})
+
 test('index contains metadata only, folds reader duplicates and counts collection children', async () => {
   await fixture(
     {
