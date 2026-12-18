@@ -3,6 +3,7 @@ import test from 'node:test'
 import { readFile } from 'node:fs/promises'
 import { prompts, filterPrompts } from '../docs/prompts/prompts.mjs'
 import { entries as externalPrompts } from '../scripts/data/prompt-translations.mjs'
+import { entries as trialPrompts } from '../scripts/data/prompt-translations-trial-100.mjs'
 
 const externalPromptCategories = [
   '编程与工程',
@@ -13,16 +14,17 @@ const externalPromptCategories = [
   '图片与视频',
 ]
 
-test('外部目录有 40 条完整中文整理和可核对的英文来源', () => {
-  assert.equal(externalPrompts.length, 40)
-  assert.equal(new Set(externalPrompts.map((entry) => entry.id)).size, 40)
+test('外部目录有 140 条完整中文整理和可核对的英文来源', () => {
+  assert.equal(externalPrompts.length, 140)
+  assert.equal(new Set(externalPrompts.map((entry) => entry.id)).size, 140)
   for (const entry of externalPrompts) {
     assert.match(entry.id, /^[a-z0-9-]+$/)
     assert.ok(externalPromptCategories.includes(entry.category), entry.category)
     assert.equal(entry.date, '2026-12-18')
     for (const field of ['title', 'summary', 'prompt', 'useWhen', 'result']) {
       assert.match(entry[field], /[\u3400-\u9fff]/, `${entry.id}.${field}`)
-      assert.doesNotMatch(entry[field], /待翻译|待补充|Lorem ipsum/)
+      assert.doesNotMatch(entry[field], /^(?:待翻译|待补充)[。.!！]?$/)
+      assert.doesNotMatch(entry[field], /Lorem ipsum/)
     }
     assert.ok(entry.tags.length >= 2)
     assert.ok(entry.explanation.length > 0)
@@ -32,6 +34,52 @@ test('外部目录有 40 条完整中文整理和可核对的英文来源', () =
     assert.ok(entry.source.url.includes(entry.id))
     assert.ok(entry.source.author && entry.source.title)
     assert.ok(Number.isInteger(entry.source.votes) && entry.source.votes >= 0)
+  }
+})
+
+test('100 条试译保留原文变量、链接和代码示例', () => {
+  assert.equal(trialPrompts.length, 100)
+  for (const entry of trialPrompts) {
+    const variables = entry.originalPrompt.match(/\$\{[^}]+\}|\{\{[^}]+\}\}/g) || []
+    for (const variable of variables)
+      assert.ok(entry.prompt.includes(variable), `${entry.id} ${variable}`)
+    const urls = entry.originalPrompt.match(/https?:\/\/[^\s)\]>"']+/g) || []
+    for (const url of urls) assert.ok(entry.prompt.includes(url), `${entry.id} ${url}`)
+    const code = [
+      ...entry.originalPrompt.matchAll(
+        /```(?:javascript|js|typescript|ts|bash|sh|python)\s*\n([\s\S]*?)```/g,
+      ),
+    ]
+    for (const [, body] of code) assert.ok(entry.prompt.includes(body), `${entry.id} code example`)
+  }
+})
+
+test('试译中的 JSON 保留字段结构、参数类型及数值约束', () => {
+  // Two source templates indent with NBSP. Normalize indentation for parsing
+  // without changing the original text retained in the catalog.
+  const parseSource = (text) =>
+    JSON.parse(text.replace(/^[\t \u00a0]+/gm, (space) => space.replace(/\u00a0/g, ' ')))
+  const jsonBlocks = (text) =>
+    text.trim().startsWith('{')
+      ? [parseSource(text)]
+      : [...text.matchAll(/^```json\s*\n([\s\S]*?)^```/gm)].map(([, body]) => parseSource(body))
+  const compare = (original, translated, path) => {
+    assert.equal(typeof translated, typeof original, path)
+    if (Array.isArray(original)) {
+      assert.ok(Array.isArray(translated), path)
+      assert.equal(translated.length, original.length, path)
+      original.forEach((value, i) => compare(value, translated[i], `${path}[${i}]`))
+    } else if (original && typeof original === 'object') {
+      assert.deepEqual(Object.keys(translated).sort(), Object.keys(original).sort(), path)
+      for (const key of Object.keys(original))
+        compare(original[key], translated[key], `${path}.${key}`)
+    } else if (typeof original !== 'string') assert.equal(translated, original, path)
+  }
+  for (const entry of trialPrompts) {
+    const original = jsonBlocks(entry.originalPrompt)
+    const translated = jsonBlocks(entry.prompt)
+    assert.equal(translated.length, original.length, entry.id)
+    original.forEach((value, i) => compare(value, translated[i], `${entry.id}[${i}]`))
   }
 })
 

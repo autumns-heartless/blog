@@ -1,6 +1,7 @@
 // Public prompts.chat content, translated and reviewed on 2026-12-18.
 // Source prompt text is CC0 1.0; preserve per-entry attribution and original text.
 // This catalog is independent of the owner's personal collection in ../prompts.mjs.
+import { entries as trialEntries } from './prompt-translations-trial-100.mjs'
 export const entries = [
   {
     id: 'cmj5w8ysy000qrf0rzwgdwkxj',
@@ -971,4 +972,5 @@ export const entries = [
       votes: 2,
     },
   },
+  ...trialEntries,
 ]
