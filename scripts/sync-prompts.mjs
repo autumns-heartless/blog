@@ -6,14 +6,18 @@ import { hashSource, syncStep, PROMPT_TYPES } from '../netlify/lib/prompt-catalo
 const siteID = process.env.NETLIFY_SITE_ID
 const token = process.env.NETLIFY_AUTH_TOKEN
 if (!siteID || !token) throw new Error('Set NETLIFY_SITE_ID and NETLIFY_AUTH_TOKEN before running.')
+const args = new Set(process.argv.slice(2))
 const store = getStore({
   name: 'prompt-square',
   siteID,
   token,
   consistency: 'strong',
-  fetch: (url, options = {}) => fetch(url, { ...options, signal: AbortSignal.timeout(15000) }),
+  fetch: (url, options = {}) =>
+    fetch(url, {
+      ...options,
+      signal: AbortSignal.timeout(args.has('--full') ? 60000 : 15000),
+    }),
 })
-const args = new Set(process.argv.slice(2))
 
 // Bootstrap can capture a public source snapshot before uploading it. Keeping
 // collection separate from slower cloud writes narrows pagination drift.
