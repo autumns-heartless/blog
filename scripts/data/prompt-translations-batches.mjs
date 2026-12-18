@@ -19,5 +19,10 @@ import { entries as batch_0017 } from './prompt-translations-batches/0017.mjs'
 import { entries as batch_0018 } from './prompt-translations-batches/0018.mjs'
 import { entries as batch_0019 } from './prompt-translations-batches/0019.mjs'
 import { entries as batch_0020 } from './prompt-translations-batches/0020.mjs'
+import { entries as batch_0021 } from './prompt-translations-batches/0021.mjs'
+import { entries as batch_0022 } from './prompt-translations-batches/0022.mjs'
+import { entries as batch_0023 } from './prompt-translations-batches/0023.mjs'
+import { entries as batch_0024 } from './prompt-translations-batches/0024.mjs'
+import { entries as batch_0025 } from './prompt-translations-batches/0025.mjs'
 
-export const entries = [...new Map([...batch_0001, ...batch_0002, ...batch_0003, ...batch_0004, ...batch_0005, ...batch_0006, ...batch_0007, ...batch_0008, ...batch_0009, ...batch_0010, ...batch_0011, ...batch_0012, ...batch_0013, ...batch_0014, ...batch_0015, ...batch_0016, ...batch_0017, ...batch_0018, ...batch_0019, ...batch_0020].map((entry) => [entry.id, entry])).values()];
+export const entries = [...new Map([...batch_0001, ...batch_0002, ...batch_0003, ...batch_0004, ...batch_0005, ...batch_0006, ...batch_0007, ...batch_0008, ...batch_0009, ...batch_0010, ...batch_0011, ...batch_0012, ...batch_0013, ...batch_0014, ...batch_0015, ...batch_0016, ...batch_0017, ...batch_0018, ...batch_0019, ...batch_0020, ...batch_0021, ...batch_0022, ...batch_0023, ...batch_0024, ...batch_0025].map((entry) => [entry.id, entry])).values()];
