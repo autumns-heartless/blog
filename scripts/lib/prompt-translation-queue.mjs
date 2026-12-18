@@ -258,7 +258,9 @@ function variableTokens(value) {
   for (let index = 0; index < value.length; index++) {
     if (value.startsWith('{{', index)) {
       const end = value.indexOf('}}', index + 2)
-      if (end !== -1) {
+      const nextOpening = value.indexOf('{{', index + 2)
+      // An unclosed example must not swallow prose and the next valid token.
+      if (end !== -1 && (nextOpening === -1 || nextOpening > end)) {
         tokens.push(value.slice(index, end + 2))
         index = end + 1
       }

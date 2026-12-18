@@ -236,6 +236,22 @@ test('natural-language placeholder defaults preserve apostrophes and separate bo
   }
 })
 
+test('broken double-brace examples do not consume later valid placeholders', () => {
+  const source = sourceEntry('a', {
+    originalPrompt: 'Broken example: `{{name}`\nExplain the mismatch, then keep {{gender}} and {{\nlong_name\n}}.',
+  })
+  const prompt = '损坏示例：`{{name}`\n解释不匹配，然后保留 {{gender}} 和 {{\nlong_name\n}}。'
+  assert.equal(evaluateOutput([source], [translated('a', { prompt })]).ok, true)
+  for (const changed of [
+    prompt.replace('{{gender}}', '{{other}}'),
+    prompt.replace('{{\nlong_name\n}}', ''),
+    `${prompt} {{gender}}`,
+  ]) {
+    const result = evaluateOutput([source], [translated('a', { prompt: changed })])
+    assert.ok(result.errors.some((error) => error.code === 'changed_variables'))
+  }
+})
+
 test('Chinese punctuation delimits URLs without relaxing URL equality', () => {
   const source = sourceEntry('a', { originalPrompt: 'See https://example.com/guide.' })
   for (const prompt of [
