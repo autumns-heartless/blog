@@ -2,11 +2,16 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFile } from 'node:fs/promises'
 import { prompts, filterPrompts } from '../docs/prompts/prompts.mjs'
-import {
-  externalPrompts,
-  externalPromptCategories,
-  filterExternalPrompts,
-} from '../docs/prompts/external-prompts.mjs'
+import { entries as externalPrompts } from '../scripts/data/prompt-translations.mjs'
+
+const externalPromptCategories = [
+  '编程与工程',
+  '网页与产品设计',
+  '写作与表达',
+  '学习与研究',
+  '效率与工作',
+  '图片与视频',
+]
 
 test('外部目录有 40 条完整中文整理和可核对的英文来源', () => {
   assert.equal(externalPrompts.length, 40)
@@ -45,24 +50,13 @@ test('个人精选的正文、数量和搜索结果不含广场内容', async ()
   assert.doesNotMatch(personalSource, /external-prompts|prompts-chat/)
 })
 
-test('中文用途、英文原文、来源标题和作者均能搜索，分类标签交叉过滤', () => {
-  const entry = externalPrompts.find((item) => item.source.title.includes('Kickstart Prompt'))
-  assert.ok(entry)
-  assert.ok(filterExternalPrompts(externalPrompts, { query: entry.title }).includes(entry))
-  assert.ok(
-    filterExternalPrompts(externalPrompts, { query: 'senior creative director' }).includes(entry),
+test('广场通过云端接口加载，前端源码不再引入本地提示词目录', async () => {
+  const source = await readFile(
+    new URL('../docs/prompts/PromptSquare.vue', import.meta.url),
+    'utf8',
   )
-  assert.ok(filterExternalPrompts(externalPrompts, { query: entry.source.author }).includes(entry))
-  const result = filterExternalPrompts(externalPrompts, {
-    query: `  ${entry.title}  `,
-    category: entry.category,
-    tag: entry.tags[0],
-  })
-  assert.deepEqual(result, [entry])
-  assert.deepEqual(filterExternalPrompts(externalPrompts, { query: '不存在的提示词87964' }), [])
-  assert.deepEqual(filterExternalPrompts(externalPrompts, { category: '不存在的分类' }), [])
-  assert.deepEqual(filterExternalPrompts(externalPrompts, { tag: '不存在的标签' }), [])
-  assert.equal(filterExternalPrompts(externalPrompts).length, 40)
+  assert.doesNotMatch(source, /from ['"].*(?:external-prompts|prompts-chat|prompt-translations)/)
+  assert.match(source, /prompt-catalog/)
 })
 
 test('设计提案保留先审阅后写代码的约束，所有翻译保留来源数字', () => {

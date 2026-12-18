@@ -1,102 +1,291 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { withBase } from 'vitepress'
-import {
-  externalPrompts,
-  filterExternalPrompts,
-  externalPromptCategories,
-} from './external-prompts.mjs'
 
-const props = defineProps({
-  entries: { type: Array<(typeof externalPrompts)[number]>, default: () => externalPrompts },
-})
-const query = ref('')
-const category = ref('')
-const tag = ref('')
-const sort = ref('votes')
-const limit = ref(12)
-const copied = ref('')
-const copyError = ref('')
-const deepLinkId = ref('')
-const showAllTags = ref(false)
-let resetTimer: ReturnType<typeof setTimeout> | undefined
-
-const categories = computed(() => {
-  const available = new Set(props.entries.map((entry) => entry.category))
-  return [
-    ...externalPromptCategories.filter((item) => available.has(item)),
-    ...[...available].filter((item) => !externalPromptCategories.includes(item)),
-  ]
-})
-const tags = computed(() => [...new Set(props.entries.flatMap((entry) => entry.tags))])
-const visibleTags = computed(() => {
-  if (showAllTags.value || tags.value.length <= 12) return tags.value
-  const firstTags = tags.value.slice(0, 12)
-  return tag.value && !firstTags.includes(tag.value)
-    ? [...firstTags.slice(0, 11), tag.value]
-    : firstTags
-})
-const matches = computed(() => {
-  const entries = filterExternalPrompts(props.entries, {
-    query: query.value,
-    category: category.value,
-    tag: tag.value,
-  })
-  return [...entries].sort((a, b) =>
-    sort.value === 'title'
-      ? a.title.localeCompare(b.title, 'zh-CN')
-      : (b.source?.votes ?? 0) - (a.source?.votes ?? 0) || a.title.localeCompare(b.title, 'zh-CN'),
-  )
-})
-const visible = computed(() => matches.value.slice(0, limit.value))
-const activeFilters = computed(() => Boolean(query.value || category.value || tag.value))
-
-watch([query, category, tag, sort], () => {
-  limit.value = 12
-})
-
-function clearFilters() {
-  query.value = ''
-  category.value = ''
-  tag.value = ''
+type Source = { title: string; url: string; author: string; votes: number }
+type Entry = {
+  id: string
+  title: string
+  category: string
+  tags: string[]
+  date: string
+  summary: string
+  source: Source
+  type: string
+  translationStatus: 'translated' | 'pending'
+  prompt?: string
+  originalPrompt?: string
+  explanation?: string[]
+  useWhen?: string
+  result?: string
+  inputs?: string[]
+}
+type Facet = { value: string; label: string; count: number }
+type Sync = {
+  lastSyncedAt: string | null
+  total: number
+  translated: number
+  pending: number
+  status: 'ready' | 'syncing' | 'error'
+  lastAttemptAt?: string
+  translationConfigured: boolean
+}
+type Catalog = {
+  entries: Entry[]
+  total: number
+  page: number
+  pageSize: number
+  totalPages: number
+  categories: Facet[]
+  types: Facet[]
+  sync: Sync
 }
 
-async function copyPrompt(entry: (typeof externalPrompts)[number]) {
-  copied.value = ''
-  copyError.value = ''
-  if (resetTimer) clearTimeout(resetTimer)
+const query = ref('')
+const category = ref('')
+const type = ref('')
+const translated = ref(false)
+const sort = ref('votes')
+const entries = ref<Entry[]>([])
+const total = ref(0)
+const page = ref(0)
+const totalPages = ref(0)
+const categories = ref<Facet[]>([])
+const types = ref<Facet[]>([])
+const sync = ref<Sync | null>(null)
+const loading = ref(true)
+const loadingMore = ref(false)
+const listError = ref('')
+const moreError = ref('')
+const detailErrors = ref<Record<string, string>>({})
+const details = ref<Record<string, Entry>>({})
+const detailLoading = ref<Record<string, boolean>>({})
+const opened = ref<Record<string, boolean>>({})
+const linkedEntry = ref<Entry | null>(null)
+const linkError = ref('')
+const copied = ref('')
+const copyError = ref('')
+const copying = ref('')
+const detailRequests = new Map<string, Promise<Entry>>()
+const detailControllers = new Set<AbortController>()
+let mounted = false
+let sequence = 0
+let listController: AbortController | undefined
+let queryTimer: ReturnType<typeof setTimeout> | undefined
+let copyTimer: ReturnType<typeof setTimeout> | undefined
+const api = withBase('/.netlify/functions/prompt-catalog')
+const hasFilters = computed(() =>
+  Boolean(query.value || category.value || type.value || translated.value),
+)
+const visible = computed(() =>
+  linkedEntry.value && !entries.value.some((e) => e.id === linkedEntry.value?.id)
+    ? [linkedEntry.value, ...entries.value]
+    : entries.value,
+)
+const syncDate = computed(() => {
+  if (!sync.value?.lastSyncedAt) return '等待首次同步'
+  const date = new Date(sync.value.lastSyncedAt)
+  return Number.isNaN(date.getTime())
+    ? '同步时间暂不可用'
+    : date.toLocaleString('zh-CN', { hour12: false })
+})
+const isChinese = (entry: Entry) => entry.translationStatus === 'translated'
+const body = (entry: Entry) => details.value[entry.id]
+const typeLabel = (value: string) =>
+  types.value.find((item) => item.value === value)?.label || value
+function sourceHref(entry: Entry) {
   try {
-    await navigator.clipboard.writeText(entry.prompt)
-    copied.value = entry.id
-    resetTimer = setTimeout(() => (copied.value = ''), 2400)
+    const url = new URL(entry.source.url)
+    return url.protocol === 'https:' && url.hostname === 'prompts.chat'
+      ? url.href
+      : 'https://prompts.chat/prompts'
   } catch {
-    copyError.value = entry.id
+    return 'https://prompts.chat/prompts'
   }
 }
 
+async function loadList(nextPage = 1, append = false) {
+  if (!mounted) return
+  if (queryTimer) clearTimeout(queryTimer)
+  listController?.abort()
+  const controller = new AbortController()
+  listController = controller
+  const version = ++sequence
+  if (append) {
+    loadingMore.value = true
+    moreError.value = ''
+  } else {
+    entries.value = []
+    linkedEntry.value = null
+    loading.value = true
+    loadingMore.value = false
+    listError.value = ''
+    moreError.value = ''
+    total.value = 0
+    page.value = 0
+  }
+  const params = new URLSearchParams({ page: String(nextPage), pageSize: '12', sort: sort.value })
+  if (query.value.trim()) params.set('q', query.value.trim())
+  if (category.value) params.set('category', category.value)
+  if (type.value) params.set('type', type.value)
+  if (translated.value) params.set('translated', 'translated')
+  const timeout = setTimeout(() => controller.abort(), 20000)
+  try {
+    const response = await fetch(api + '?' + params, { signal: controller.signal })
+    if (!response.ok) throw new Error('list unavailable')
+    const data: Catalog = await response.json()
+    if (!Array.isArray(data.entries) || !Number.isFinite(data.total))
+      throw new Error('invalid catalog')
+    if (version !== sequence || !mounted) return
+    entries.value = append
+      ? [
+          ...entries.value,
+          ...data.entries.filter(
+            (item) => !entries.value.some((existing) => existing.id === item.id),
+          ),
+        ]
+      : data.entries
+    total.value = data.total
+    page.value = data.page
+    totalPages.value = data.totalPages
+    categories.value = data.categories || []
+    types.value = data.types || []
+    sync.value = data.sync
+  } catch {
+    if (version !== sequence || !mounted) return
+    if (append) moreError.value = '下一页暂时没加载出来，已显示的内容仍可使用。'
+    else listError.value = '提示词暂时无法加载，请稍后重试。'
+  } finally {
+    clearTimeout(timeout)
+    if (version === sequence) {
+      loading.value = false
+      loadingMore.value = false
+    }
+  }
+}
+
+function refreshFilters(delay = 0) {
+  if (!mounted) return
+  if (queryTimer) clearTimeout(queryTimer)
+  listController?.abort()
+  sequence++
+  entries.value = []
+  linkedEntry.value = null
+  linkError.value = ''
+  total.value = 0
+  page.value = 0
+  loading.value = true
+  loadingMore.value = false
+  listError.value = ''
+  moreError.value = ''
+  if (delay) queryTimer = setTimeout(() => loadList(), delay)
+  else loadList()
+}
+watch(query, () => refreshFilters(300))
+watch([category, type, translated, sort], () => refreshFilters())
+function clearFilters() {
+  query.value = ''
+  category.value = ''
+  type.value = ''
+  translated.value = false
+}
+
+function ensureDetail(id: string): Promise<Entry> {
+  if (details.value[id]) return Promise.resolve(details.value[id])
+  const current = detailRequests.get(id)
+  if (current) return current
+  const controller = new AbortController()
+  detailControllers.add(controller)
+  detailLoading.value[id] = true
+  detailErrors.value[id] = ''
+  const timeout = setTimeout(() => controller.abort(), 20000)
+  const request = (async () => {
+    try {
+      const response = await fetch(api + '?id=' + encodeURIComponent(id), {
+        signal: controller.signal,
+      })
+      if (!response.ok) throw new Error('detail unavailable')
+      const data = await response.json()
+      if (data.entry?.id !== id || typeof data.entry.originalPrompt !== 'string')
+        throw new Error('invalid detail')
+      if (mounted) details.value[id] = data.entry
+      return data.entry as Entry
+    } catch (error) {
+      if (mounted) detailErrors.value[id] = '正文暂时没加载出来，请重试。'
+      throw error
+    } finally {
+      clearTimeout(timeout)
+      detailControllers.delete(controller)
+      detailRequests.delete(id)
+      if (mounted) detailLoading.value[id] = false
+    }
+  })()
+  detailRequests.set(id, request)
+  return request
+}
+function toggleDetail(event: Event, entry: Entry) {
+  const open = (event.target as HTMLDetailsElement).open
+  opened.value[entry.id] = open
+  if (open) ensureDetail(entry.id).catch(() => {})
+}
+function retryDetail(entry: Entry) {
+  ensureDetail(entry.id).catch(() => {})
+}
+async function copyPrompt(entry: Entry) {
+  copying.value = entry.id
+  copied.value = ''
+  copyError.value = ''
+  if (copyTimer) clearTimeout(copyTimer)
+  try {
+    const full = await ensureDetail(entry.id)
+    await navigator.clipboard.writeText(
+      isChinese(full) ? full.prompt || '' : full.originalPrompt || '',
+    )
+    if (!mounted) return
+    copied.value = entry.id
+    copyTimer = setTimeout(() => (copied.value = ''), 2400)
+  } catch {
+    if (mounted) {
+      copyError.value = entry.id
+      opened.value[entry.id] = true
+    }
+  } finally {
+    if (mounted) copying.value = ''
+  }
+}
 async function revealHash() {
-  let id = ''
+  let id: string
   try {
     id = decodeURIComponent(window.location.hash.slice(1))
   } catch {
     return
   }
-  if (!props.entries.some((entry) => entry.id === id)) return
-  clearFilters()
-  await nextTick()
-  const index = matches.value.findIndex((entry) => entry.id === id)
-  limit.value = Math.max(12, index + 1)
-  deepLinkId.value = id
-  await nextTick()
-  document.getElementById(id)?.scrollIntoView?.({ block: 'start' })
+  if (!id || !/^[a-zA-Z0-9-]+$/.test(id)) return
+  linkError.value = ''
+  try {
+    const entry = await ensureDetail(id)
+    if (!mounted) return
+    linkedEntry.value = entry
+    opened.value[id] = true
+    await nextTick()
+    document.getElementById(id)?.scrollIntoView?.({ block: 'start' })
+  } catch {
+    if (mounted) linkError.value = '这条提示词暂时无法打开，可能已被来源站移除。'
+  }
 }
-
-onMounted(() => {
-  revealHash()
+onMounted(async () => {
+  mounted = true
   window.addEventListener('hashchange', revealHash)
+  await loadList()
+  if (mounted) revealHash()
 })
 onUnmounted(() => {
-  if (resetTimer) clearTimeout(resetTimer)
+  mounted = false
+  sequence++
+  listController?.abort()
+  for (const controller of detailControllers) controller.abort()
+  if (queryTimer) clearTimeout(queryTimer)
+  if (copyTimer) clearTimeout(copyTimer)
   window.removeEventListener('hashchange', revealHash)
 })
 </script>
@@ -110,25 +299,24 @@ onUnmounted(() => {
       </a>
       <a :href="withBase('/prompts/explore/')" aria-current="page">
         提示词广场
-        <span>社区中文整理</span>
+        <span>社区资源，自动同步</span>
       </a>
     </nav>
-
     <header class="square-hero">
       <div>
         <p class="square-kicker">从一个具体问题开始找</p>
         <h1>提示词广场</h1>
         <p class="square-lead">
-          社区里的好点子，整理成看得懂的中文。
+          社区里的好点子，随时来这里找。
           <br />
-          先了解用途，再复制去试试。
+          看懂用途，再复制去试试。
         </p>
       </div>
       <aside class="square-note" aria-label="关于这个提示词库">
         <strong>广场里发现，精选里常用。</strong>
         <p>
-          这里收录 prompts.chat
-          的外部资源，与我的收藏和原创分开。中文为翻译整理，保留英文原文和作者出处；收录不代表已经验证效果。
+          同步 prompts.chat
+          的公开资源，与个人收藏和原创分开。已有中文整理可以直接复制；新增内容先保留原文，标注待翻译。
         </p>
         <a :href="withBase('/prompts/')">
           回到我的精选
@@ -136,14 +324,25 @@ onUnmounted(() => {
         </a>
       </aside>
     </header>
-
     <section class="square-catalog" aria-labelledby="square-catalog-title">
       <div class="square-catalog-heading">
         <h2 id="square-catalog-title">
           找一个用得上的
-          <span>{{ props.entries.length }} 条中文整理</span>
+          <span v-if="sync">{{ sync.total }} 条公开资源 · {{ sync.translated }} 条中文</span>
         </h2>
-        <p>来源热度为收录时快照</p>
+      </div>
+      <div v-if="sync" class="square-sync">
+        <p>
+          最近完整同步：
+          <time :datetime="sync.lastSyncedAt || undefined">{{ syncDate }}</time>
+        </p>
+        <p v-if="sync.status === 'syncing'">正在同步新内容，当前显示上次完整同步的结果。</p>
+        <p v-else-if="sync.status === 'error'">本次同步暂未完成，仍可浏览上次同步成功的内容。</p>
+        <p v-if="sync.pending">
+          {{ sync.pending }} 条待翻译
+          <span v-if="!sync.translationConfigured">，翻译服务配置后逐步补齐中文</span>
+          。
+        </p>
       </div>
       <div class="square-controls" role="search" aria-label="搜索社区提示词">
         <label class="square-search">
@@ -163,130 +362,166 @@ onUnmounted(() => {
           <input
             v-model="query"
             type="search"
-            placeholder="搜用途、关键词，例如：网页设计、代码、写作…"
+            placeholder="搜中文整理或原文关键词…"
+            maxlength="200"
           />
         </label>
         <label class="square-select">
           <span class="square-sr-only">按分类筛选</span>
           <select v-model="category" aria-label="按分类筛选">
             <option value="">全部分类</option>
-            <option v-for="item in categories" :key="item" :value="item">{{ item }}</option>
+            <option v-for="item in categories" :key="item.value" :value="item.value">
+              {{ item.label }}（{{ item.count }}）
+            </option>
+          </select>
+        </label>
+        <label class="square-select">
+          <span class="square-sr-only">内容类型</span>
+          <select v-model="type" aria-label="内容类型">
+            <option value="">全部类型</option>
+            <option v-for="item in types" :key="item.value" :value="item.value">
+              {{ item.label }}（{{ item.count }}）
+            </option>
           </select>
         </label>
         <label class="square-select">
           <span class="square-sr-only">排序方式</span>
           <select v-model="sort" aria-label="排序方式">
             <option value="votes">来源热度</option>
+            <option value="newest">最新发布</option>
             <option value="title">标题排序</option>
           </select>
         </label>
       </div>
-      <div class="square-tags" aria-label="按标签筛选">
-        <button type="button" :aria-pressed="tag === ''" @click="tag = ''">全部标签</button>
-        <button
-          v-for="item in visibleTags"
-          :key="item"
-          class="square-tag-option"
-          type="button"
-          :aria-pressed="tag === item"
-          @click="tag = tag === item ? '' : item"
-        >
-          {{ item }}
-        </button>
-        <button
-          v-if="tags.length > 12"
-          type="button"
-          class="square-tags-toggle"
-          :aria-expanded="showAllTags"
-          @click="showAllTags = !showAllTags"
-        >
-          {{ showAllTags ? '收起标签' : `展开全部标签（${tags.length}）` }}
-        </button>
+      <div class="square-filter-line">
+        <label>
+          <input v-model="translated" type="checkbox" />
+          只看已有中文
+        </label>
+        <button v-if="hasFilters" type="button" @click="clearFilters">清除筛选</button>
       </div>
-      <div class="square-result-line">
-        <p role="status" aria-live="polite">
-          找到 {{ matches.length }} 条
-          <span v-if="matches.length > visible.length">，已显示 {{ visible.length }} 条</span>
-        </p>
-        <button v-if="activeFilters" type="button" @click="clearFilters">清除筛选</button>
+      <p v-if="!loading && !listError" class="square-result-line" role="status" aria-live="polite">
+        找到 {{ total }} 条
+        <span v-if="total > entries.length">，已显示 {{ entries.length }} 条</span>
+      </p>
+      <div v-if="loading" class="square-state" role="status">正在查找提示词…</div>
+      <div v-else-if="listError" class="square-state" role="alert">
+        <p>{{ listError }}</p>
+        <button type="button" @click="loadList()">重新加载</button>
       </div>
-
-      <div class="square-results">
+      <p v-if="linkError" class="square-feedback square-error" role="alert">{{ linkError }}</p>
+      <div v-if="!loading && !listError" class="square-results">
         <article
           v-for="entry in visible"
           :id="entry.id"
           :key="entry.id"
           class="square-card"
-          :aria-labelledby="`${entry.id}-title`"
+          :aria-labelledby="entry.id + '-title'"
         >
           <div class="square-card-top">
             <div class="square-card-copy">
               <p class="square-meta">
                 <span>{{ entry.category }}</span>
-                <span v-if="entry.source">来源获赞 {{ entry.source.votes }}</span>
+                <span>{{ typeLabel(entry.type) }}</span>
+                <span :class="{ 'square-pending': !isChinese(entry) }">
+                  {{ isChinese(entry) ? '中文已整理' : '待翻译' }}
+                </span>
+                <span>来源获赞 {{ entry.source.votes }}</span>
               </p>
-              <h3 :id="`${entry.id}-title`">
-                <a :href="`#${entry.id}`">{{ entry.title }}</a>
+              <h3 :id="entry.id + '-title'">
+                <a :href="'#' + entry.id">{{ entry.title }}</a>
               </h3>
               <p class="square-summary">{{ entry.summary }}</p>
             </div>
             <button
               class="square-copy"
               type="button"
-              :aria-label="`复制中文提示词：${entry.title}`"
+              :disabled="copying === entry.id"
+              :aria-label="(isChinese(entry) ? '复制中文提示词：' : '复制原文：') + entry.title"
               @click="copyPrompt(entry)"
             >
-              {{ copied === entry.id ? '已复制' : '复制中文提示词' }}
+              {{
+                copying === entry.id
+                  ? '正在准备…'
+                  : copied === entry.id
+                  ? '已复制'
+                  : isChinese(entry)
+                  ? '复制中文提示词'
+                  : '复制原文'
+              }}
             </button>
           </div>
           <p v-if="copied === entry.id" class="square-feedback" role="status">
-            已复制完整中文提示词，替换方括号里的内容后使用。
+            {{
+              isChinese(entry)
+                ? '已复制完整中文提示词，可按实际需求替换其中的内容。'
+                : '已复制完整原文。这条内容尚未翻译。'
+            }}
           </p>
           <p v-if="copyError === entry.id" class="square-feedback square-error" role="alert">
-            复制未成功，请展开下方中文提示词，选中文字后手动复制。
+            复制未成功，请展开正文，选中文字后手动复制。
           </p>
-          <details class="square-detail" :open="deepLinkId === entry.id">
+          <details
+            class="square-detail"
+            :open="opened[entry.id]"
+            @toggle="toggleDetail($event, entry)"
+          >
             <summary>
-              <span>看用途与完整提示词</span>
+              <span>{{ isChinese(entry) ? '看用途与完整提示词' : '查看原文' }}</span>
               <span aria-hidden="true">＋</span>
             </summary>
-            <div class="square-detail-body">
-              <div class="square-explanation">
+            <p v-if="detailLoading[entry.id]" class="square-detail-state" role="status">
+              正在加载正文…
+            </p>
+            <div v-else-if="detailErrors[entry.id]" class="square-detail-state" role="alert">
+              <p>{{ detailErrors[entry.id] }}</p>
+              <button type="button" @click="retryDetail(entry)">重试正文</button>
+            </div>
+            <div
+              v-else-if="body(entry)"
+              class="square-detail-body"
+              :class="{ 'square-original-only': !isChinese(body(entry)!) }"
+            >
+              <div v-if="isChinese(body(entry)!)" class="square-explanation">
                 <h4>它能帮你做什么</h4>
-                <p v-for="paragraph in entry.explanation" :key="paragraph">{{ paragraph }}</p>
+                <p v-for="paragraph in body(entry)?.explanation" :key="paragraph">
+                  {{ paragraph }}
+                </p>
                 <dl>
                   <dt>什么时候用</dt>
-                  <dd>{{ entry.useWhen }}</dd>
+                  <dd>{{ body(entry)?.useWhen }}</dd>
                   <dt>会得到什么</dt>
-                  <dd>{{ entry.result }}</dd>
+                  <dd>{{ body(entry)?.result }}</dd>
                 </dl>
-                <div v-if="entry.inputs?.length" class="square-inputs">
+                <div v-if="body(entry)?.inputs?.length" class="square-inputs">
                   <h4>使用前，准备这些信息</h4>
                   <ul>
-                    <li v-for="input in entry.inputs" :key="input">{{ input }}</li>
+                    <li v-for="input in body(entry)?.inputs" :key="input">{{ input }}</li>
                   </ul>
                 </div>
-                <p class="square-entry-tags">
-                  <span v-for="item in entry.tags" :key="item"># {{ item }}</span>
-                </p>
               </div>
               <div class="square-prompt">
-                <h4>中文提示词</h4>
-                <p class="square-hint">复制后，把 [方括号] 中的内容换成你的实际情况。</p>
-                <pre class="square-full-text">{{ entry.prompt }}</pre>
-                <details class="square-original">
-                  <summary>查看英文原文</summary>
-                  <pre class="square-full-text" lang="en">{{ entry.originalPrompt }}</pre>
+                <h4>{{ isChinese(body(entry)!) ? '中文提示词' : '来源原文 · 待翻译' }}</h4>
+                <p class="square-hint">
+                  {{
+                    isChinese(body(entry)!)
+                      ? '使用前，先把占位内容替换成你的实际情况。'
+                      : '这条内容暂未提供中文整理，可复制原文，或前往来源网站查看。'
+                  }}
+                </p>
+                <pre class="square-full-text">{{
+                  isChinese(body(entry)!) ? body(entry)?.prompt : body(entry)?.originalPrompt
+                }}</pre>
+                <details v-if="isChinese(body(entry)!)" class="square-original">
+                  <summary>查看来源原文</summary>
+                  <pre class="square-full-text">{{ body(entry)?.originalPrompt }}</pre>
                 </details>
               </div>
             </div>
           </details>
-          <footer v-if="entry.source" class="square-source">
-            <span>
-              中文翻译整理 · 来源作者：{{ entry.source.author }} ·
-              <time :datetime="entry.date">收录于 {{ entry.date }}</time>
-            </span>
-            <a :href="entry.source.url" target="_blank" rel="noopener noreferrer">
+          <footer class="square-source">
+            <span>来源作者：{{ entry.source.author }}</span>
+            <a :href="sourceHref(entry)" target="_blank" rel="noopener noreferrer">
               {{ entry.source.title }}
               <span aria-hidden="true">↗</span>
               <span class="square-sr-only">，在新窗口打开原文</span>
@@ -294,18 +529,19 @@ onUnmounted(() => {
           </footer>
         </article>
       </div>
-      <div v-if="matches.length === 0" class="square-empty">
+      <div v-if="!loading && !listError && total === 0" class="square-empty">
         <h3>没有找到匹配的提示词</h3>
-        <p>试试更短的关键词，或者清除筛选看看。</p>
+        <p>待翻译内容可以用原文关键词查找，或清除筛选再看看。</p>
         <button type="button" @click="clearFilters">清除筛选</button>
       </div>
-      <div v-if="matches.length > visible.length" class="square-load">
-        <button type="button" @click="limit += 12">
-          再看 {{ Math.min(12, matches.length - visible.length) }} 条
+      <div v-if="!loading && !listError && page < totalPages" class="square-load">
+        <p v-if="moreError" role="alert">{{ moreError }}</p>
+        <button type="button" :disabled="loadingMore" @click="loadList(page + 1, true)">
+          {{ loadingMore ? '正在加载…' : moreError ? '重试下一页' : '加载更多' }}
         </button>
       </div>
       <p class="square-bottom">
-        找到适合自己的，再决定是否收进个人精选。这里的内容不会自动加入收藏。
+        公开资源自动同步；收录不代表已验证效果，也不会自动加入个人精选。图片、视频和附件请前往来源查看。
       </p>
     </section>
   </main>
@@ -417,6 +653,72 @@ onUnmounted(() => {
   display: flex;
   gap: 10px;
 }
+.square-sync {
+  margin: -5px 0 20px;
+  color: var(--vp-c-text-2);
+  font-size: 12px;
+  line-height: 1.9;
+}
+.square-filter-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 12px 0 2px;
+  color: var(--vp-c-text-2);
+  font-size: 13px;
+}
+.square-filter-line label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.square-filter-line input {
+  accent-color: var(--square-accent);
+  width: 16px;
+  height: 16px;
+}
+.square-filter-line button {
+  color: var(--square-accent);
+  min-height: 44px;
+}
+.square-state,
+.square-detail-state {
+  padding: 28px;
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--vp-c-text-2);
+  background: var(--vp-c-bg-soft);
+}
+.square-state {
+  border-radius: 10px;
+  text-align: center;
+}
+.square-state button,
+.square-detail-state button {
+  min-height: 44px;
+  padding: 8px 14px;
+  margin-top: 10px;
+  color: var(--square-accent);
+  border: 1px solid var(--square-line);
+  border-radius: 6px;
+}
+.square-meta .square-pending {
+  color: var(--vp-c-text-2);
+  background: var(--vp-c-bg-soft);
+  padding: 0 5px;
+  border-radius: 3px;
+}
+.square-detail-body.square-original-only {
+  grid-template-columns: 1fr;
+}
+.square-copy:disabled,
+.square-load button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
 .square-search {
   display: flex;
   flex: 1;
@@ -453,33 +755,6 @@ onUnmounted(() => {
   border: 1px solid var(--vp-c-divider);
   border-radius: 7px;
   appearance: auto;
-}
-.square-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 15px 0 9px;
-}
-.square-tags button {
-  min-height: 32px;
-  padding: 4px 10px;
-  color: var(--vp-c-text-2);
-  font-size: 12px;
-  border: 1px solid transparent;
-  border-radius: 5px;
-}
-.square-tags button[aria-pressed='true'] {
-  background: var(--square-soft);
-  color: var(--square-accent);
-  border-color: var(--square-line);
-}
-.square-tags button:hover {
-  background: var(--vp-c-bg-soft);
-}
-.square-tags .square-tags-toggle {
-  color: var(--square-accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 .square-result-line {
   min-height: 40px;
@@ -543,7 +818,7 @@ onUnmounted(() => {
 }
 .square-copy {
   flex-shrink: 0;
-  min-height: 42px;
+  min-height: 44px;
   border: 1px solid var(--square-line);
   border-radius: 6px;
   padding: 8px 14px;
@@ -696,8 +971,15 @@ onUnmounted(() => {
 }
 .square-load {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
   justify-content: center;
   margin-top: 26px;
+}
+.square-load > p {
+  color: var(--vp-c-text-2);
+  font-size: 13px;
 }
 .square-load button,
 .square-empty button {
@@ -811,15 +1093,12 @@ onUnmounted(() => {
     font-size: 13px;
   }
   .square-select {
-    flex: 1;
+    flex: 1 1 calc(50% - 8px);
   }
   .square-select select {
     width: 100%;
     max-width: none;
-    height: 43px;
-  }
-  .square-tags {
-    gap: 5px;
+    height: 44px;
   }
   .square-card-top {
     padding: 20px 18px 17px;

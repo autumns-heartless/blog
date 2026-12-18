@@ -1,6 +1,6 @@
 ---
 title: 提示词广场
-description: 把 prompts.chat 的社区提示词整理成中文。按用途查找，看懂后复制；与个人精选独立浏览。
+description: 自动同步 prompts.chat 公开提示词、技能与其他社区资源，分页查找，按需读取原文和中文整理；与个人精选独立浏览。
 layout: page
 sidebar: false
 aside: false
