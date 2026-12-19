@@ -1350,6 +1350,24 @@ onBeforeUnmount(() => {
 
 <style>
 /* ==================== VitePress Page Layout Overrides ==================== */
+.work-report-page .VPNavBar,
+.work-report-page .VPNavBar:not(.home),
+.work-report-page .VPNavBar:not(.home.top) .content-body {
+  background-color: rgba(234, 233, 228, 0.92) !important;
+  backdrop-filter: blur(12px);
+}
+.work-report-page .VPNavBar:not(.home.top) .divider-line {
+  background-color: #c2bfb6 !important;
+}
+html.dark .work-report-page .VPNavBar,
+html.dark .work-report-page .VPNavBar:not(.home),
+html.dark .work-report-page .VPNavBar:not(.home.top) .content-body {
+  background-color: rgba(20, 23, 26, 0.94) !important;
+  backdrop-filter: blur(12px);
+}
+html.dark .work-report-page .VPNavBar:not(.home.top) .divider-line {
+  background-color: #2b2f35 !important;
+}
 .work-report-page .VPContent {
   background-color: #eae9e4;
   background-image: radial-gradient(rgba(26, 28, 30, 0.14) 1px, transparent 1px);
