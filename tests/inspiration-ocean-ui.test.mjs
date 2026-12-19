@@ -9,7 +9,7 @@ import * as helpers from '../docs/inspiration/ocean-layout.js'
 const require = createRequire(import.meta.url)
 const { transformWithEsbuild } = createRequire(require.resolve('vitepress/package.json'))('vite')
 
-test('海洋视图支持分页、搜索、暂停、清单、完整原文、复制及关闭恢复焦点', async () => {
+test('双拟物灵感海洋支持漂流海景潮汐翻页、标本展柜切换、清单视图、搜索与复制原文', async () => {
   const dom = new JSDOM('<div id="app"></div>', { url: 'https://example.test/inspiration/' })
   const old = new Map()
   for (const key of ['window', 'document', 'Element', 'HTMLElement', 'SVGElement', 'navigator']) {
@@ -17,12 +17,6 @@ test('海洋视图支持分页、搜索、暂停、清单、完整原文、复�
     Object.defineProperty(globalThis, key, { configurable: true, value: dom.window[key] })
   }
   dom.window.matchMedia = () => ({ matches: false })
-  dom.window.HTMLDialogElement.prototype.showModal = function () {
-    this.open = true
-  }
-  dom.window.HTMLDialogElement.prototype.close = function () {
-    this.open = false
-  }
   let copied = ''
   Object.defineProperty(dom.window.navigator, 'clipboard', {
     value: {
@@ -50,63 +44,82 @@ test('海洋视图支持分页、搜索、暂停、清单、完整原文、复�
     window: dom.window,
     document: dom.window.document,
     navigator: dom.window.navigator,
+    setTimeout: dom.window.setTimeout.bind(dom.window),
+    clearTimeout: dom.window.clearTimeout.bind(dom.window),
     require: (name) => (name === 'vue' ? vue : helpers),
   })
-  const items = Array.from(
-    { length: 16 },
-    (_, i) => `测试念头 ${i + 1}。${'完整的原文不能被截断。'.repeat(20)}`,
-  )
+
+  const items = Array.from({ length: 16 }, (_, i) => {
+    const prefix = i === 0 ? '✦ 共生计划测试 ' : i % 2 === 0 ? 'AI Skill 测试 ' : '成长与学习 '
+    return `${prefix}念头 ${i + 1}。${'完整的原文不能被截断。'.repeat(10)}`
+  })
   const app = vue.createApp(module.exports.default, { items })
   const flush = async () => {
     await vue.nextTick()
     await Promise.resolve()
     await vue.nextTick()
   }
-  const click = async (label) => {
+  const click = async (labelPrefix) => {
     const button = [...document.querySelectorAll('button')].find(
-      (b) => b.textContent.trim() === label || b.getAttribute('aria-label') === label,
+      (b) =>
+        b.textContent.replace(/\s+/g, ' ').trim().startsWith(labelPrefix) ||
+        b.getAttribute('aria-label') === labelPrefix,
     )
-    assert.ok(button, label)
+    assert.ok(button, `Expected button starting with "${labelPrefix}"`)
     button.click()
     await flush()
     return button
   }
+
   try {
     app.mount('#app')
     await flush()
-    assert.equal(document.querySelectorAll('.thought-bubble').length, 12)
-    await click('下一片海')
-    assert.match(document.querySelector('.thought-bubble').getAttribute('aria-label'), /念头 13/)
-    await click('暂停漂浮')
-    assert.ok(document.querySelector('.is-paused'))
-    const input = document.querySelector('input')
-    input.value = '测试念头 16'
-    input.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
-    await flush()
-    assert.equal(document.querySelectorAll('.thought-bubble').length, 1)
-    const trigger = document.querySelector('.thought-bubble')
-    trigger.focus()
-    trigger.click()
-    await flush()
-    assert.equal(document.querySelector('.thought-original').textContent, items[15])
-    assert.equal(document.querySelector('dialog').open, true)
+
+    // Ocean view: 7 rotating drift bottles + settled shell + full verbatim text
+    assert.equal(document.querySelectorAll('.ocean-bottle-tag').length, 7)
+    assert.ok(document.querySelectorAll('.ocean-shell-tag').length >= 1)
+    assert.equal(document.querySelector('.thought-original').textContent.trim(), items[0])
+
+    // Tide rotation
+    await click('换一片潮汐')
+    assert.match(document.querySelector('.ocean-bottle-tag').textContent, /#08/)
+
+    // Copy verbatim text
     await click('复制原文')
-    assert.equal(copied, items[15])
-    await click('关闭原文')
-    assert.equal(document.activeElement, trigger)
-    await click('清单视图')
-    assert.equal(document.querySelectorAll('.ocean-list li').length, 1)
+    assert.equal(copied, items[0])
+
+    // Put back and fish again
+    await click('放回海里')
+    assert.ok(document.querySelector('.letter-empty'))
+    await click('再捞一瓶')
+    assert.ok(document.querySelector('.parchment-sheet'))
+
+    // Switch to cabinet mode & test shelf switching
+    await click('标本展柜')
+    assert.equal(
+      document.querySelector('.stage-cabinet').style.display !== 'none',
+      true,
+    )
+    assert.ok(document.querySelectorAll('.cabinet-slot-tag').length >= 1)
+    assert.ok(document.querySelector('.desk-stationery'))
+    await click('AI 与 Skill柜')
+    assert.ok(document.querySelectorAll('.cabinet-slot-tag').length >= 1)
+
+    // Search & empty state
+    const input = document.querySelector('input[type="search"]')
     input.value = '找不到的词'
     input.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
     await flush()
     assert.ok(document.querySelector('.ocean-empty'))
     await click('看看所有念头')
+    assert.equal(document.querySelectorAll('.ocean-empty').length, 0)
+
+    // List view
+    await click('清单视图')
     assert.equal(document.querySelectorAll('.ocean-list li').length, 16)
-    Object.defineProperty(dom.window, 'innerWidth', { configurable: true, value: 390 })
-    dom.window.dispatchEvent(new dom.window.Event('resize'))
+    document.querySelectorAll('.ocean-list .list-card')[5].click()
     await flush()
-    await click('气泡视图')
-    assert.equal(document.querySelectorAll('.thought-bubble').length, 6)
+    assert.equal(document.querySelector('.thought-original').textContent.trim(), items[5])
   } finally {
     app.unmount()
     dom.window.close()
@@ -115,18 +128,27 @@ test('海洋视图支持分页、搜索、暂停、清单、完整原文、复�
   }
 })
 
-test('气泡间距预留漂浮空间，减少动效偏好具有静态展示规则', async () => {
-  assert.equal(helpers.oceanPageSize(390), 6)
-  assert.equal(helpers.oceanPageSize(800), 9)
-  assert.equal(helpers.oceanPageSize(1400), 12)
+test('数据结构化辅助函数与减弱动效偏好规则正确', async () => {
+  const records = helpers.buildThoughtRecords([
+    '✦ 共生计划沉淀：把碎片想法做成系统。',
+    '研究 MCP 与 Skill 自动化工作流',
+    '记录日常痛点与效率提升',
+    'https://example.com/note',
+  ])
+  assert.equal(records.length, 4)
+  assert.equal(records[0].settled, true)
+  assert.equal(records[0].cat, '共生工作台')
+  assert.equal(records[1].cat, 'AI 与 Skill')
+  assert.equal(records[2].cat, '成长与效率')
+  assert.equal(records[3].cat, '随手拾遗')
   assert.equal(helpers.excerpt('一个\n念头', 10), '一个 念头')
+
   const source = await readFile(
     new URL('../docs/inspiration/OceanScene.vue', import.meta.url),
     'utf8',
   )
   assert.match(source, /prefers-reduced-motion: reduce/)
   assert.match(source, /animation: none/)
-  for (let i = 0; i < 12; i++) assert.ok(parseFloat(helpers.bubbleStyle(i)['--scale']) <= 98)
   const { parse, compileStyle } = require('vue/compiler-sfc')
   const { descriptor } = parse(source)
   const style = compileStyle({
