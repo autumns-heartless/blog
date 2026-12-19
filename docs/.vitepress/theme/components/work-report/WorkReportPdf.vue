@@ -1,10 +1,16 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, ref } from 'vue'
+import { inject, nextTick, onBeforeUnmount, ref } from 'vue'
 import { withBase } from 'vitepress'
 import type { PDFDocumentProxy, PDFDocumentLoadingTask, RenderTask } from 'pdfjs-dist'
 import MediaDialog from './MediaDialog.vue'
 
 const props = defineProps<{ src: string; title: string }>()
+const registry = inject<{
+  registerPdf: (pdf: { src: string; title: string }) => void
+} | null>('workReportRegistry', null)
+if (registry) {
+  registry.registerPdf({ src: props.src, title: props.title })
+}
 const opened = ref(false)
 const loading = ref(false)
 const rendering = ref(false)
@@ -137,95 +143,104 @@ onBeforeUnmount(close)
 </script>
 
 <template>
-  <div class="report-pdf-card">
-    <div class="report-pdf-icon" aria-hidden="true">
-      <span>PDF</span>
-      <i></i>
-      <i></i>
-      <i></i>
+  <template v-if="!registry">
+    <div class="report-pdf-card">
+      <div class="report-pdf-icon" aria-hidden="true">
+        <span>PDF</span>
+        <i></i>
+        <i></i>
+        <i></i>
+      </div>
+      <div class="report-pdf-description">
+        <strong>{{ title }}</strong>
+        <p>在页面内阅读，支持翻页、缩放与全屏查看。</p>
+        <span>点击后加载文档</span>
+      </div>
+      <button class="report-control report-primary" type="button" @click="open">打开文档 ↗</button>
     </div>
-    <div class="report-pdf-description">
-      <strong>{{ title }}</strong>
-      <p>在页面内阅读，支持翻页、缩放与全屏查看。</p>
-      <span>点击后加载文档</span>
-    </div>
-    <button class="report-control report-primary" type="button" @click="open">打开文档 ↗</button>
-  </div>
-  <MediaDialog :open="opened" :title="title" @close="close">
-    <div class="report-pdf-reader" @keydown="keydown">
-      <div class="report-pdf-toolbar">
-        <div class="report-pdf-paging">
-          <button
-            class="report-control"
-            :disabled="!pdf || page <= 1"
-            aria-label="上一页"
-            @click="changePage(page - 1)"
-          >
-            ←
-          </button>
-          <label>
-            第
-            <input
-              :value="page"
-              type="number"
-              min="1"
-              :max="total || 1"
-              :disabled="!total"
-              aria-label="页码"
-              @change="changePage(Number(($event.target as HTMLInputElement).value))"
-            />
-            / {{ total || '…' }} 页
-          </label>
-          <button
-            class="report-control"
-            :disabled="!pdf || page >= total"
-            aria-label="下一页"
-            @click="changePage(page + 1)"
-          >
-            →
-          </button>
+    <MediaDialog :open="opened" :title="title" @close="close">
+      <div class="report-pdf-reader" @keydown="keydown">
+        <div class="report-pdf-toolbar">
+          <div class="report-pdf-paging">
+            <button
+              class="report-control"
+              :disabled="!pdf || page <= 1"
+              aria-label="上一页"
+              @click="changePage(page - 1)"
+            >
+              ←
+            </button>
+            <label>
+              第
+              <input
+                :value="page"
+                type="number"
+                min="1"
+                :max="total || 1"
+                :disabled="!total"
+                aria-label="页码"
+                @change="changePage(Number(($event.target as HTMLInputElement).value))"
+              />
+              / {{ total || '…' }} 页
+            </label>
+            <button
+              class="report-control"
+              :disabled="!pdf || page >= total"
+              aria-label="下一页"
+              @click="changePage(page + 1)"
+            >
+              →
+            </button>
+          </div>
+          <div class="report-pdf-zoom">
+            <button
+              class="report-control"
+              aria-label="缩小"
+              :disabled="!pdf || scale <= 0.5"
+              @click="zoom(scale - 0.25)"
+            >
+              −
+            </button>
+            <button class="report-control" :disabled="!pdf" @click="zoom(1)">
+              {{ Math.round(scale * 100) }}% · 适宽
+            </button>
+            <button
+              class="report-control"
+              aria-label="放大"
+              :disabled="!pdf || scale >= 3"
+              @click="zoom(scale + 0.25)"
+            >
+              ＋
+            </button>
+            <a class="report-control" :href="src" target="_blank" rel="noopener">原文件 ↗</a>
+          </div>
         </div>
-        <div class="report-pdf-zoom">
-          <button
-            class="report-control"
-            aria-label="缩小"
-            :disabled="!pdf || scale <= 0.5"
-            @click="zoom(scale - 0.25)"
-          >
-            −
-          </button>
-          <button class="report-control" :disabled="!pdf" @click="zoom(1)">
-            {{ Math.round(scale * 100) }}% · 适宽
-          </button>
-          <button
-            class="report-control"
-            aria-label="放大"
-            :disabled="!pdf || scale >= 3"
-            @click="zoom(scale + 0.25)"
-          >
-            ＋
-          </button>
-          <a class="report-control" :href="src" target="_blank" rel="noopener">原文件 ↗</a>
+        <p v-if="loading" class="report-status" role="status">
+          正在打开文档，首次加载可能需要几秒…
+        </p>
+        <div v-if="error" class="report-status" role="alert">
+          <p>{{ error }}</p>
+          <button class="report-control" @click="pdf ? draw() : open()">重试</button>
+          <a class="report-control" :href="src" target="_blank" rel="noopener">打开原文件</a>
+        </div>
+        <div
+          v-show="!loading && !error"
+          ref="stage"
+          class="report-pdf-stage"
+          :aria-busy="rendering"
+        >
+          <span v-if="rendering" class="report-pdf-progress" role="status">
+            正在渲染第 {{ page }} 页…
+          </span>
+          <canvas
+            ref="canvas"
+            role="img"
+            :aria-label="`${title}，第 ${page} 页；完整文档可通过原文件打开`"
+          />
         </div>
       </div>
-      <p v-if="loading" class="report-status" role="status">正在打开文档，首次加载可能需要几秒…</p>
-      <div v-if="error" class="report-status" role="alert">
-        <p>{{ error }}</p>
-        <button class="report-control" @click="pdf ? draw() : open()">重试</button>
-        <a class="report-control" :href="src" target="_blank" rel="noopener">打开原文件</a>
-      </div>
-      <div v-show="!loading && !error" ref="stage" class="report-pdf-stage" :aria-busy="rendering">
-        <span v-if="rendering" class="report-pdf-progress" role="status">
-          正在渲染第 {{ page }} 页…
-        </span>
-        <canvas
-          ref="canvas"
-          role="img"
-          :aria-label="`${title}，第 ${page} 页；完整文档可通过原文件打开`"
-        />
-      </div>
-    </div>
-  </MediaDialog>
+    </MediaDialog>
+  </template>
 </template>
 
 <style>

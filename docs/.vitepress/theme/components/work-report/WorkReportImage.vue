@@ -1,10 +1,21 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import MediaDialog from './MediaDialog.vue'
 const props = withDefaults(
   defineProps<{ src: string; alt: string; width?: number; height?: number }>(),
   { width: 16, height: 9 },
 )
+const registry = inject<{
+  registerImage: (img: { src: string; alt: string; width: number; height: number }) => void
+} | null>('workReportRegistry', null)
+if (registry) {
+  registry.registerImage({
+    src: props.src,
+    alt: props.alt,
+    width: props.width,
+    height: props.height,
+  })
+}
 const host = ref<HTMLElement>()
 const visible = ref(false)
 const loaded = ref(false)
@@ -33,6 +44,7 @@ watch(
   },
 )
 onMounted(() => {
+  if (registry) return
   if (!('IntersectionObserver' in window)) {
     visible.value = true
     return
@@ -53,6 +65,7 @@ onBeforeUnmount(() => observer?.disconnect())
 
 <template>
   <div
+    v-if="!registry"
     ref="host"
     class="report-image"
     :class="{ 'is-ready': loaded }"

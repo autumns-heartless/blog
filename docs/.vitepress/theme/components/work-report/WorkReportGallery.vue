@@ -1,9 +1,15 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, inject, ref, watch } from 'vue'
 import WorkReportImage from './WorkReportImage.vue'
 import MediaDialog from './MediaDialog.vue'
 type Training = { title: string; date: string; image: string; youku: string; youtube: string }
 const props = defineProps<{ items: Training[] }>()
+const registry = inject<{
+  registerTrainings: (items: Training[]) => void
+} | null>('workReportRegistry', null)
+if (registry) {
+  registry.registerTrainings(props.items)
+}
 const selected = ref(0)
 const search = ref('')
 const page = ref(0)
@@ -24,7 +30,7 @@ watch(search, () => {
 </script>
 
 <template>
-  <div class="report-gallery">
+  <div v-if="!registry" class="report-gallery">
     <div class="report-gallery-top">
       <p>{{ items.length }} 场培训记录</p>
       <input
