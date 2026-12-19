@@ -5,6 +5,7 @@ import { createRecentPlansHandler } from '../../../netlify/functions/lib/recent-
 export function inspirationOceanPlugin(): Plugin {
   const handler = createRecentPlansHandler({
     domain: authConfig.domain,
+    resource: 'inspiration:read',
     loadPlans: async () =>
       (
         await import(
@@ -26,6 +27,7 @@ export function inspirationOceanPlugin(): Plugin {
         const headers = new Headers()
         if (request.headers.authorization)
           headers.set('Authorization', request.headers.authorization)
+        if (request.headers.cookie) headers.set('Cookie', request.headers.cookie)
         const result = await handler(new Request(url, { method: request.method || 'GET', headers }))
         response.statusCode = result.status
         result.headers.forEach((value, name) => response.setHeader(name, value))

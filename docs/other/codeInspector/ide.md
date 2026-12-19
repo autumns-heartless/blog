@@ -8,7 +8,10 @@
   categories:
     - 项目依赖
   tags:
-    - 项目依赖
+    - Code Inspector
+    - IDE 配置
+    - VS Code
+    - 环境变量
 ---
 
 <BackTop />

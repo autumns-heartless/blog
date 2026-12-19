@@ -8,7 +8,10 @@
   categories:
     - 打包部署
   tags:
-    - 打包部署
+    - Node.js
+    - SFTP
+    - 自动化部署
+    - ssh2-sftp-client
 ---
 
 <BackTop />

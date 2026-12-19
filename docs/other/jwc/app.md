@@ -7,7 +7,11 @@
   categories:
     - uniapp
   tags:
-    - uniapp
+    - uni-app
+    - 高德地图
+    - 地理定位
+    - 范围打卡
+    - 移动开发
 ---
 
 # 1.项目难点

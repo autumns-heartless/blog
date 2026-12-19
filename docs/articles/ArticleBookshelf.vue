@@ -3,6 +3,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { withBase } from 'vitepress'
 import ArticleBook from './ArticleBook.vue'
 import { articles, categories, filterArticles } from './catalog.mjs'
+import { data as bookStats } from './book-stats.data.mjs'
+import { useContentIndex } from '../.vitepress/theme/composables/useContentIndex'
 import './bookshelf.css'
 
 type Article = (typeof articles)[number]
@@ -12,6 +14,17 @@ const view = ref<'shelf' | 'index'>('shelf')
 const columns = ref(7)
 const selected = ref<Article | null>(null)
 const dialog = ref<HTMLDialogElement | null>(null)
+const { data: contentIndex, state: contentState, errorMessage, signIn, load } = useContentIndex()
+const selectedCount = computed(
+  () => bookStats.books.find((book) => book.id === selected.value?.id)?.count || 0,
+)
+const selectedContents = computed(() =>
+  (contentIndex.value?.entries || []).filter(
+    (entry) => entry.kind !== 'page' && entry.bookIds.includes(selected.value?.id ?? -1),
+  ),
+)
+const categoryCount = (id: string) =>
+  bookStats.categories.find((group) => group.id === id)?.count || 0
 const filtered = computed(() => filterArticles(category.value, query.value))
 const visibleGroups = computed(() =>
   categories.flatMap((group) => {
@@ -29,7 +42,8 @@ const selectedCategory = computed(() =>
 const resultLabel = computed(() => {
   if (query.value.trim()) return `找到 ${filtered.value.length} 本与“${query.value.trim()}”有关的书`
   const label = categories.find((group) => group.id === category.value)?.title || '全部藏书'
-  return `${label} · ${filtered.value.length} 本`
+  const count = category.value ? categoryCount(category.value) : bookStats.total
+  return `${label} · ${filtered.value.length} 个入口 · ${count} 篇文章 / 示例`
 })
 
 let lastFocused: HTMLElement | null = null
@@ -113,15 +127,15 @@ onBeforeUnmount(() => {
         <div class="intro-stats">
           <span>
             <b>{{ articles.length }}</b>
-            本在架
+            个合集入口
+          </span>
+          <span>
+            <b>{{ bookStats.total }}</b>
+            篇文章 / 示例
           </span>
           <span>
             <b>{{ categories.length }}</b>
             个主题
-          </span>
-          <span>
-            持续写作中
-            <span class="writing-mark" aria-hidden="true">✳</span>
           </span>
         </div>
       </div>
@@ -223,7 +237,9 @@ onBeforeUnmount(() => {
       >
         <div class="section-head">
           <h2 :id="`shelf-${group.id}`">{{ group.title }}</h2>
-          <span class="count">{{ group.books.length }} 本</span>
+          <span class="count">
+            {{ group.books.length }} 个入口 · {{ categoryCount(group.id) }} 篇内容
+          </span>
         </div>
         <div v-for="(shelf, index) in group.shelves" :key="index" class="rack">
           <div class="books">
@@ -262,12 +278,40 @@ onBeforeUnmount(() => {
           <div class="book-stage"><ArticleBook :book="selected" preview /></div>
           <div class="dialog-info">
             <div class="dialog-category">
-              {{ selectedCategory?.title }} / 文章 {{ String(selected.id + 1).padStart(2, '0') }}
+              {{ selectedCategory?.title }} / 入口 {{ String(selected.id + 1).padStart(2, '0') }}
             </div>
             <h2 id="book-detail-title">{{ selected.title }}</h2>
             <p>{{ selectedCategory?.description }}</p>
             <p v-if="selected.requiresLogin" class="detail-note">这篇文章需要登录后阅读。</p>
-            <a class="read-link" :href="withBase(selected.url)" @click="closeBook">打开原文 ↗</a>
+            <section class="book-contents" aria-labelledby="book-contents-heading">
+              <h3 id="book-contents-heading">
+                {{ selectedCount ? `收录 ${selectedCount} 篇文章 / 示例` : '独立功能入口' }}
+              </h3>
+              <p v-if="!selectedCount" class="contents-status">从下方入口打开此功能。</p>
+              <ol v-else-if="contentIndex" class="contents-list">
+                <li v-for="entry in selectedContents" :key="entry.id">
+                  <a :href="withBase(entry.href)" @click="closeBook">{{ entry.title }}</a>
+                </li>
+                <li v-if="!selectedContents.length" class="contents-status">
+                  暂未收录子目录，可从下方入口继续阅读。
+                </li>
+              </ol>
+              <div v-else-if="contentState === 'guest'" class="contents-status">
+                <p>登录后查看完整目录。</p>
+                <button type="button" class="contents-action" @click="signIn">登录查看目录</button>
+              </div>
+              <div v-else-if="contentState === 'error'" class="contents-status" role="status">
+                <p>{{ errorMessage || '目录暂时无法加载。' }}</p>
+                <button type="button" class="contents-action" @click="load">重新加载目录</button>
+              </div>
+              <p v-else-if="contentState === 'mirror'" class="contents-status">
+                完整目录请前往主站登录查看。
+              </p>
+              <p v-else class="contents-status" role="status">正在加载目录…</p>
+            </section>
+            <a class="read-link" :href="withBase(selected.url)" @click="closeBook">
+              {{ selectedCount > 1 ? '打开合集' : '打开阅读入口' }}
+            </a>
             <button class="back-link" @click="closeBook">放回书架</button>
           </div>
         </div>

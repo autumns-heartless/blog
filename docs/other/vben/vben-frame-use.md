@@ -7,7 +7,11 @@ duration: 10
 categories:
   - vben
 tags:
-  - vben
+  - Vben Admin
+  - Vue 3
+  - 表格组件
+  - 搜索表单
+  - Schema
 ---
 
 <BackTop />

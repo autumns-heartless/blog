@@ -14,6 +14,7 @@ const CYCLE_INTERVAL = 6 * 60 * 60_000
 const SOURCES = [
   { name: 'GitHub 公开 AI 生态仓库', url: 'https://docs.github.com/en/rest/search/search' },
   { name: 'SkillsMP 独立 Skill 目录', url: 'https://skillsmp.com' },
+  { name: 'AgentSkillsHub 公开仓库线索', url: 'https://agentskillshub.top/?tab=explore' },
   { name: 'SkillHub 分类与中文用途目录', url: 'https://skillhub.cn/skills' },
   { name: 'Vibe Coding 雷达精选线索', url: 'https://radar.lyihub.com/skills.html' },
   { name: 'skills.sh 热门 Skill 目录', url: 'https://skills.sh' },
@@ -158,7 +159,9 @@ export function createAiResourcesHandler(options = {}) {
       return json(request, { error: '仅支持 GET 和 HEAD 请求' }, 405)
     const params = new URL(request.url).searchParams
     if (
-      [...params.keys()].some((key) => !['type', 'category'].includes(key)) ||
+      [...params.keys()].some((key) => !['type', 'category', 'cached'].includes(key)) ||
+      [...params.keys()].some((key) => params.getAll(key).length !== 1) ||
+      (params.has('cached') && params.get('cached') !== '1') ||
       (params.has('type') && !['skill', 'plugin', 'mcp'].includes(params.get('type'))) ||
       (params.has('category') && !CATEGORIES.includes(params.get('category')))
     )
@@ -173,6 +176,16 @@ export function createAiResourcesHandler(options = {}) {
             (!params.has('category') || resource.categories.includes(params.get('category'))),
         ),
       })
+    if (params.get('cached') === '1') {
+      const board = lastBoard || (snapshot?.resources?.length ? snapshot : null)
+      if (!board) return json(request, { error: '暂无可用榜单缓存，请稍后刷新。' }, 503)
+      return respond({
+        ...board,
+        stale: true,
+        partial: true,
+        warnings: [...(board.warnings || []), '先显示已保存的榜单缓存，最新数据将在刷新后显示。'],
+      })
+    }
     try {
       let state = await storage.read()
       if (state?.version !== 2 || now() - (state._lastAdvancedAt || 0) >= ADVANCE_INTERVAL) {

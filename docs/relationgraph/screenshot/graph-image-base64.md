@@ -1,3 +1,11 @@
+---
+tags:
+  - RelationGraph
+  - 导出
+  - Base64
+  - 数据可视化
+---
+
 # 获取图谱图片的 Base64 数据
 
 ## Vue2 版本

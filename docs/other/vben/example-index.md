@@ -1,5 +1,10 @@
 ---
 sidebar: false
+tags:
+  - Vben Admin
+  - Vue 3
+  - 表格组件
+  - 表单组件
 ---
 
 <AuthGuard>

@@ -1,7 +1,12 @@
 ---
 title: AI 工具榜的数据来源与排名规则
-date: 2026/12/18
+date: 2026/12/19
 comment: false
+tags:
+  - AI 工具
+  - Skill
+  - MCP
+  - 数据来源
 ---
 
 # AI 工具榜的数据来源与排名规则
@@ -35,9 +40,13 @@ SkillHub 的二级用途标签用作辅助证据，不直接照搬一级大类�
 
 ## 来源与边界
 
-页面顶部可切换「本站榜单」「Vibe Coding 雷达」「SkillsMP」「SkillHub」「Linkly AI」。雷达使用原站内嵌预览；其他站通过 `/api/ai-resource-directory` 的只读接口展示目录，支持主题、关键词和分页。目录视图沿用来源统计口径，与本站十个排行榜分开；浏览器或上游限制访问时可以打开原站。
+页面顶部可切换「本站榜单」「Vibe Coding 雷达」「SkillsMP」「SkillHub」「Linkly AI」「AgentSkillsHub」。雷达使用原站内嵌预览；其他站通过 `/api/ai-resource-directory` 的只读接口展示目录，支持主题、关键词和分页。目录视图沿用来源统计口径，与本站十个排行榜分开；浏览器或上游限制访问时可以打开原站。
 
 Linkly 禁止跨站嵌入，本页读取它公开提供的 `LinklyAI/best-skills` 每日综合榜 CSV 与单项 JSON，保留原站名次和 WIS 综合评分，不当成 GitHub Star。数据按 CC BY 4.0 使用，来源链接随界面展示；部分中文用途来自原站单项说明，缺失时按公开说明归纳或标记待补充。
+
+AgentSkillsHub 通过公开静态 `search-index.json` 提供仓库级元数据。目录只保留仓库地址、名称、原始描述、类别和仓库 Star，中文用途由本站按描述归纳；职业筛选是仓库层面的用途推断，不代表已核实每个独立 Skill。目录按该快照的仓库 Star 排序，显示来源更新时间；每页 12 条，最多前 50 页，可搜索缩小范围。索引在服务端共享缓存 5 分钟，翻页和筛选复用同一次下载；到期先检查 `search-index-meta.json`，版本与条目数不变时继续使用现有索引。排序、检索文本与用途分类也随该版索引复用。
+
+其 [公开 OpenAPI](https://agentskillshub.top/openapi.json) 将目录元数据标为 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，并明确列出上述静态索引；来源署名为 [AgentSkillsHub / Jason Zhu](https://agentskillshub.top/?tab=explore)。仓库的 [NOTICE](https://github.com/zhuyansen/agent-skills-hub/blob/main/NOTICE.md) 同时限制线上目录再发布，两份说明存在措辞差异。本次只依据 OpenAPI 对静态元数据的明确声明使用该端点，不连接仅供原站使用的 Supabase 数据库，也不复制安全评级、质量分析、生成的搜索词或子 Skill 页面正文。此范围不意味着整个网站的数据均获授权。
 
 目录接口每页 12 项，成功响应在服务端进程内缓存 5 分钟。更新失败时优先保留同一查询的缓存；没有缓存则显示明确的错误与原站入口。原站英文说明放入“查看原始描述”，中文用途按来源中文字段或公开说明归纳。内嵌预览只在切换到雷达时加载。
 
@@ -53,6 +62,7 @@ Linkly 禁止跨站嵌入，本页读取它公开提供的 `LinklyAI/best-skills
 
 - **SkillHub**：读取公开分类词表和目录分页，保留原始说明、中文说明、二级用途标签、来源链接和平台指标。只在 GitHub 文件路径一致，或名称和完整说明一致且唯一匹配时关联已有 Skill；同名不自动合并。没有明确 GitHub 归属的记录保留为目录候选，暂不参榜。
 - **Vibe Coding 雷达**：从精选页提取公开 GitHub 仓库线索，再核实是否包含独立 SKILL.md。推荐名次、静态 Star 和 CLI 条目不会直接作为本榜排名数据。
+- **AgentSkillsHub**：从上述公开索引发现 GitHub 仓库，加入独立 SKILL.md 核实队列。原站类别只作线索；仓库中没有有效 SKILL.md 的不会进入 Skill 榜。GitHub Star 从原仓库另行查询，不直接把目录仓库、平台评分或安全评级放入本站榜单。
 - **SkillsMP 分类页**：本次访问遇到安全验证，未取得其分类规则；现有搜索数据继续作为候选来源，不假定它的分类算法。
 
 采集范围大于展示范围，不会在第一次拿到 100 项时停止收集。GitHub 某个已按 Star 排序的查询，其后续候选已不可能超过当前第 100 名时，可以结束该查询；其他来源仍继续。搜索达到接口上限不代表全网已扫描完成。
@@ -69,7 +79,9 @@ SkillHub/ClawHub 的收藏数、安装量和下载量独立保存在来源记录
 
 ## 更新与持久化
 
-页面通过同域 `/api/ai-resources` 获取数据。采集期间每分钟检查进度，服务端每批最多推进 6 次上游请求，保存分页与重试时间。限流时暂停对应来源，不连续重试。
+页面首次进入先通过同域 `/api/ai-resources?cached=1` 读取进程内或随代码交付的榜单快照，不等待采集；快照保留原获取时间并标注缓存。随后通过 `/api/ai-resources` 获取更新。采集期间每分钟检查进度，服务端每批最多推进 6 次上游请求，保存分页与重试时间。限流时暂停对应来源，不连续重试。
+
+浏览器仅在当前标签页内存中短时保留最近查询，缓存有效期为 60 秒，上限 40 项、约 8 MiB；不写入持久化存储。返回已浏览来源或重复查询时优先复用缓存，手动刷新会请求更新。更新期间保留原结果，失败时显示提示；没有可用结果时显示与列表或卡片布局对应的骨架屏。切换来源或离开页面会取消不再需要的等待，登录状态变化和页面关闭会清空共享缓存。上述优化不改变分类、排名、来源署名或登录权限。
 
 榜内仓库的 Star 超过 6 小时后优先重新查询，不必等待所有候选发现完毕。实际完成时间受访问频率和 GitHub 配额影响。
 
@@ -94,6 +106,8 @@ pnpm collect:ai-resources --budget 30
 完成采集后，用 `pnpm collect:ai-resources --budget 0 --snapshot` 更新随代码交付的榜单快照。这个参数只生成本地文件，不部署、不推送。
 
 仅推进 SkillHub 新目录时可运行 `pnpm collect:ai-resources --source skillhub --budget 14`，其他来源的断点不会被重置。
+
+仅推进 AgentSkillsHub 仓库发现与 GitHub 核实时可运行 `pnpm collect:ai-resources --source agentskillshub --budget 30`。该来源覆盖大量仓库，预算用完保留断点，后续继续；本次接入不代表已核实整个目录。
 
 可在服务端环境设置只读 `AI_RESOURCES_GITHUB_TOKEN`，也兼容 `GITHUB_TOKEN`。令牌不得放进前端、Git 或命令参数。无令牌时也能运行，达到公开接口限额后会等待恢复。
 

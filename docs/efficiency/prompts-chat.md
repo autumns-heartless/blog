@@ -5,10 +5,10 @@ date: 2026/12/13
 categories:
   - 提效工具
 tags:
-  - AI
+  - prompts.chat
+  - 提示词
   - Codex
   - MCP
-  - prompts.chat
 ---
 
 # prompts.chat 使用指南

@@ -8,7 +8,10 @@
   categories:
     - vue3
   tags:
-    - vue3
+    - Vue 3
+    - 组件注册
+    - 组件封装
+    - 全局组件
 ---
 
 <BackTop />

@@ -7,6 +7,8 @@ import {
   readBoard,
   filterResources,
 } from './resource-model.mjs'
+import { resourceClient } from './resource-client.mjs'
+import ResourceSkeleton from './ResourceSkeleton.vue'
 
 const props = withDefaults(defineProps<{ active?: boolean }>(), { active: true })
 const board = ref<ReturnType<typeof readBoard> | null>(null)
@@ -29,6 +31,7 @@ const category = ref('前端开发')
 const query = ref('')
 const limit = ref(25)
 const busy = ref(false)
+const slow = ref(false)
 const error = ref('')
 const hidden = ref(false)
 const filtered = computed(() =>
@@ -60,6 +63,7 @@ const date = new Intl.DateTimeFormat('zh-CN', {
 let timer: ReturnType<typeof setTimeout> | undefined
 let controller: AbortController | undefined
 let disposed = false
+let sequence = 0
 
 watch([type, category, query], () => {
   limit.value = 25
@@ -68,41 +72,81 @@ watch([type, category, query], () => {
 function schedule() {
   clearTimeout(timer)
   if (!disposed && !document.hidden && props.active)
-    timer = setTimeout(refresh, (board.value?.refreshIntervalSeconds || 60) * 1000)
+    timer = setTimeout(() => refresh(true), (board.value?.refreshIntervalSeconds || 60) * 1000)
 }
 
-async function refresh() {
+async function refresh(force = false) {
   if (busy.value || disposed || !props.active) return
   clearTimeout(timer)
+  const stored = resourceClient.peek('/api/ai-resources')
+  if (stored) {
+    board.value = stored.data
+    error.value = stored.data.stale ? '当前包含上次成功获取的缓存数据，请留意获取时间。' : ''
+    if (stored.fresh && !force) {
+      schedule()
+      return
+    }
+  }
   busy.value = true
+  slow.value = false
+  const requestId = ++sequence
   const requestController = new AbortController()
   controller = requestController
-  const timeout = setTimeout(() => requestController.abort(), 45_000)
+  const slowTimer = setTimeout(() => {
+    if (requestId === sequence) slow.value = true
+  }, 8000)
   try {
-    const response = await fetch('/api/ai-resources', { signal: requestController.signal })
-    if (!response.ok) throw new Error('资源暂不可用')
-    const result = readBoard(await response.json())
-    if (disposed) return
+    if (!board.value) {
+      try {
+        const cached = await resourceClient.load('/api/ai-resources?cached=1', {
+          signal: requestController.signal,
+          timeoutMs: 8000,
+          parse: readBoard,
+        })
+        if (disposed || requestId !== sequence) return
+        board.value = cached
+      } catch {
+        // A fresh index can still be built when no quick snapshot exists.
+        if (requestController.signal.aborted) return
+      }
+    }
+    const result = await resourceClient.load('/api/ai-resources', {
+      signal: requestController.signal,
+      timeoutMs: 45_000,
+      force,
+      parse: readBoard,
+    })
+    if (disposed || requestId !== sequence) return
     board.value = result
     error.value = result.stale ? '当前包含上次成功获取的缓存数据，请留意获取时间。' : ''
   } catch {
-    if (!disposed)
+    if (!disposed && requestId === sequence && !requestController.signal.aborted)
       error.value = board.value
         ? '本次更新未成功，已保留现有榜单。稍后会自动重试。'
         : '暂时无法获取榜单，请稍后重试。'
   } finally {
-    clearTimeout(timeout)
-    if (!disposed) {
+    clearTimeout(slowTimer)
+    if (!disposed && requestId === sequence) {
       busy.value = false
+      slow.value = false
       controller = undefined
       schedule()
     }
   }
 }
 
+function pause() {
+  sequence++
+  clearTimeout(timer)
+  controller?.abort()
+  controller = undefined
+  busy.value = false
+  slow.value = false
+}
+
 function visibilityChanged() {
   hidden.value = document.hidden
-  if (document.hidden || !props.active) clearTimeout(timer)
+  if (document.hidden || !props.active) pause()
   else void refresh()
 }
 
@@ -115,7 +159,7 @@ watch(
   () => props.active,
   (active) => {
     if (active) void refresh()
-    else clearTimeout(timer)
+    else pause()
   },
 )
 
@@ -126,8 +170,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   disposed = true
-  clearTimeout(timer)
-  controller?.abort()
+  pause()
   document.removeEventListener('visibilitychange', visibilityChanged)
 })
 </script>
@@ -142,7 +185,7 @@ onBeforeUnmount(() => {
         <p class="heading-caption">按 GitHub 仓库 Star 排序，每榜最多 100 项。</p>
       </div>
       <div class="update-controls">
-        <button class="refresh-button" type="button" :disabled="busy" @click="refresh">
+        <button class="refresh-button" type="button" :disabled="busy" @click="refresh(true)">
           <svg
             :class="{ spinning: busy }"
             width="16"
@@ -273,17 +316,17 @@ onBeforeUnmount(() => {
       </details>
     </div>
 
-    <div v-if="!board" class="empty-state" role="status" :aria-busy="busy">
-      <template v-if="busy">
-        <div class="loading-line"></div>
-        <h2>正在收集工具与 Star 数据</h2>
-        <p>首次加载需要一些时间。</p>
-      </template>
-      <template v-else>
-        <h2>榜单暂未加载成功</h2>
-        <p>可以稍后再试，或者手动重新加载。</p>
-        <button type="button" @click="refresh">重新加载</button>
-      </template>
+    <ResourceSkeleton
+      v-if="!board && busy"
+      :layout="layout"
+      kind="leaderboard"
+      label="正在加载工具榜单…"
+      :slow="slow"
+    />
+    <div v-else-if="!board" class="empty-state" role="status">
+      <h2>榜单暂未加载成功</h2>
+      <p>可以稍后再试，或者手动重新加载。</p>
+      <button type="button" @click="refresh(true)">重新加载</button>
     </div>
     <div v-else-if="!filtered.length" class="empty-state" role="status">
       <h2>{{ board.resources.length ? '没有找到匹配的工具' : '暂未收集到资源' }}</h2>
@@ -1026,13 +1069,6 @@ onBeforeUnmount(() => {
   margin: 0 0 20px;
   font-size: 13px;
 }
-.loading-line {
-  height: 3px;
-  width: 80px;
-  border-radius: 3px;
-  background: var(--accent);
-  animation: breathe 1.2s ease-in-out infinite alternate;
-}
 .load-more {
   display: flex;
   flex-direction: column;
@@ -1077,15 +1113,8 @@ onBeforeUnmount(() => {
     transform: rotate(360deg);
   }
 }
-@keyframes breathe {
-  to {
-    opacity: 0.25;
-    transform: scaleX(0.6);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .spinning,
-  .loading-line {
+  .spinning {
     animation: none;
   }
 }

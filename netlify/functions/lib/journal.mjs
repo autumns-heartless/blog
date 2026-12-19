@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { authorizeSiteRequest } from '../../lib/site-auth.mjs'
 import { getStore } from '@netlify/blobs'
 import { authConfig } from '../../../docs/.vitepress/theme/utils/auth/auth_config.js'
 
@@ -11,7 +12,8 @@ function reply(status, html = null) {
       'Netlify-CDN-Cache-Control': 'no-store',
       'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
       'X-Content-Type-Options': 'nosniff',
-      Vary: 'Authorization',
+      Vary: 'Cookie, Authorization',
+      'CDN-Cache-Control': 'no-store',
     },
   })
 }
@@ -32,19 +34,11 @@ export function createJournal({ prefix, digest, previous }) {
         return reply(result.modified ? 201 : 409)
       }
       if (request.method !== 'GET') return reply(405)
-      const authorization = request.headers.get('Authorization')
-      if (!/^Bearer [^\s]+$/i.test(authorization || '')) return reply(401)
-
-      // The existing SPA requests an opaque access token for Auth0's UserInfo API.
-      const identity = await userInfo('https://' + authConfig.domain + '/userinfo', {
-        headers: { Authorization: authorization },
-        redirect: 'error',
-        signal: AbortSignal.timeout(8000),
+      const status = await authorizeSiteRequest(request, 'journals:read', {
+        domain: authConfig.domain,
+        userInfo,
       })
-      if (identity.status === 401 || identity.status === 403) return reply(401)
-      if (!identity.ok) return reply(503)
-      const { sub } = await identity.json()
-      if (typeof sub !== 'string' || !sub.trim()) return reply(401)
+      if (status !== 200) return reply(status)
       const store = openStore()
       const html = await store.get(key)
       // Keep the existing article readable between deploying and seeding a new edition.

@@ -5,9 +5,13 @@ import Notice from './Notice.vue'
 
 import { useData } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
-import { defineAsyncComponent, nextTick, provide } from 'vue'
+import { defineAsyncComponent, nextTick, onMounted, provide } from 'vue'
 
 import { usePageId } from '../composables'
+
+import { ensureSession } from '../composables/useSiteSession'
+import SiteLoginButton from './SiteLoginButton.vue'
+import SiteLoginDialog from './SiteLoginDialog.vue'
 
 import MNavVisitor from './MNavVisitor.vue'
 import MDocFooter from './MDocFooter.vue'
@@ -20,6 +24,7 @@ const { isDark, theme, frontmatter } = useData()
 const pageId = usePageId()
 
 const { comment } = theme.value
+onMounted(() => void ensureSession())
 
 const enableTransitions = () =>
   'startViewTransition' in document &&
@@ -78,11 +83,15 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: MouseEvent) => {
         <!-- <Lantern /> -->
       </ClientOnly>
       <Notice />
+      <ClientOnly><SiteLoginDialog /></ClientOnly>
     </template>
 
     <template #nav-bar-title-after>
       <MNavVisitor />
     </template>
+
+    <template #nav-bar-content-after><SiteLoginButton /></template>
+    <template #nav-screen-content-after><SiteLoginButton mobile /></template>
 
     <template #home-hero-actions-after>
       <!-- 梅林宝宝 -->

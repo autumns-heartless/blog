@@ -8,6 +8,10 @@ categories:
   - 学习
 tags:
   - Elpis
+  - Vue 3
+  - 动态组件
+  - 表单组件
+  - 组件复用
 aside: true
 editLink: false
 lastUpdated: false

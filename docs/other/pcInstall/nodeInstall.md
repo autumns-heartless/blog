@@ -1,14 +1,18 @@
 ---
   author: Write λ Code
   reprinted: true
-  title: code-inspector 之 API
+  title: 'Node.js 开发环境：nvm 与 Volta'
   date: 2024/10/08
   words: 1571
   duration: 6
   categories:
     - 项目依赖
   tags:
-    - 项目依赖
+    - Node.js
+    - nvm
+    - Volta
+    - 包管理
+    - 开发环境
 ---
 
 <BackTop />

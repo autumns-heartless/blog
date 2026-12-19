@@ -2,6 +2,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import ResourceLeaderboard from './ResourceLeaderboard.vue'
 import ResourceDirectory from './ResourceDirectory.vue'
+import { resourceClient } from './resource-client.mjs'
 
 const selected = ref('local')
 const focused = ref(false)
@@ -11,9 +12,18 @@ const tabs = [
   { key: 'skillsmp', label: 'SkillsMP', mark: 'S', caption: 'Skill 目录 · 仓库 Star' },
   { key: 'skillhub', label: 'SkillHub', mark: 'H', caption: 'Skill 目录 · 平台收藏' },
   { key: 'linkly', label: 'Linkly AI', mark: 'L', caption: '综合榜 · WIS 评分' },
+  { key: 'agentskillshub', label: 'AgentSkillsHub', mark: 'A', caption: '仓库目录 · 公开元数据' },
 ]
-onMounted(() => document.documentElement.classList.add('ai-resources-active'))
-onBeforeUnmount(() => document.documentElement.classList.remove('ai-resources-active'))
+onMounted(() => {
+  document.documentElement.classList.add('ai-resources-active')
+  window.addEventListener('site-session-changed', resourceClient.clear)
+  window.addEventListener('pagehide', resourceClient.clear)
+})
+onBeforeUnmount(() => {
+  document.documentElement.classList.remove('ai-resources-active')
+  window.removeEventListener('site-session-changed', resourceClient.clear)
+  window.removeEventListener('pagehide', resourceClient.clear)
+})
 const radarUrl = 'https://radar.lyihub.com/skills.html?v=weekly-refresh-20261214'
 const radarVersion = ref(0)
 const radarLoaded = ref(false)
@@ -101,7 +111,7 @@ function reloadRadar() {
         </section>
         <KeepAlive>
           <ResourceDirectory
-            v-if="selected === 'skillsmp' || selected === 'skillhub' || selected === 'linkly'"
+            v-if="['skillsmp', 'skillhub', 'linkly', 'agentskillshub'].includes(selected)"
             :key="selected"
             :source="selected"
           />

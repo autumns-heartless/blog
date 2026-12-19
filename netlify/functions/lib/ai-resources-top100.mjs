@@ -1,4 +1,5 @@
 import { CATEGORIES, githubRepository, mergeAndRank } from './ai-resources-catalog.mjs'
+import { AGENTSKILLSHUB_INDEX_URL, parseAgentSkillsHubIndex } from './agentskillshub-directory.mjs'
 import {
   classifySkill,
   normalizeDirectorySkill,
@@ -71,6 +72,7 @@ export function createCrawlState({ now = Date.now } = {}) {
     directoryTaxonomy: {},
     sourceIndex: -1,
     sources: [
+      { id: 'agentskillshub', kind: 'agentskillshub', status: 'pending', scanned: 0 },
       {
         id: 'skillhub-taxonomy',
         kind: 'skillhub-taxonomy',
@@ -187,7 +189,7 @@ function addSkill(state, raw, now, source) {
     id,
     type: 'skill',
     starsFetchedAt: iso(now),
-    provenance: [...new Set([...(previous?.provenance || []), source])],
+    provenance: [...new Set([...(previous?.provenance || []), ...(raw.provenance || []), source])],
   }
   const repoKey = normalized.repository.toLowerCase()
   const known = state.repositories[repoKey]
@@ -348,6 +350,7 @@ export function crawlCoverage(state) {
               'skill-files': '独立 SKILL.md 核实',
               'repo-details': 'GitHub 仓库 Star 核实',
               'rank-stars': '榜内仓库 Star 定期更新',
+              agentskillshub: 'AgentSkillsHub 公开仓库线索',
             }[source.kind],
       status: source.status,
       scanned: source.scanned,
@@ -384,7 +387,11 @@ export async function advanceCrawl(state, options = {}) {
     }
     const response = await fetcher(url, {
       headers,
-      signal: AbortSignal.timeout(options.timeoutMs || 8000),
+      signal: AbortSignal.timeout(
+        url === AGENTSKILLSHUB_INDEX_URL
+          ? Math.max(options.timeoutMs || 8000, 15000)
+          : options.timeoutMs || 8000,
+      ),
     })
     if (!response.ok) {
       const error = new Error(`来源返回 HTTP ${response.status}`)
@@ -447,6 +454,8 @@ export async function advanceCrawl(state, options = {}) {
             ? 'api.skillhub.cn'
             : source.kind === 'skills-sh'
             ? 'skills.sh'
+            : source.kind === 'agentskillshub'
+            ? 'agentskillshub.top'
             : ''
         return (
           (!options.sourceKinds || options.sourceKinds.includes(source.kind)) &&
@@ -473,7 +482,21 @@ export async function advanceCrawl(state, options = {}) {
     let selectedSkill
     let selectedTree
     try {
-      if (source.kind === 'radar') {
+      if (source.kind === 'agentskillshub') {
+        const result = parseAgentSkillsHubIndex(await fetchJson(AGENTSKILLSHUB_INDEX_URL))
+        for (const item of result.items) {
+          const repository = githubRepository(item.repository)
+          if (!repository) continue
+          const key = repository.toLowerCase()
+          // Directory metadata supplies leads only. GitHub independently supplies stars and files.
+          state.repositories[key] ||= { repository, stars: null }
+          const tree = (state.skillTrees[key] ||= { repository, status: 'pending' })
+          tree.provenance = [...new Set([...(tree.provenance || []), 'agentskillshub'])]
+        }
+        source.scanned = result.items.length
+        source.generatedAt = result.generatedAt
+        source.status = 'complete'
+      } else if (source.kind === 'radar') {
         const html = await fetchSource('https://radar.lyihub.com/skills.html', 'text')
         const repositories = discoverRadarRepositories(html)
         if (!repositories.length) throw new Error('精选页面没有可核实的 GitHub 线索')
@@ -655,7 +678,8 @@ export async function advanceCrawl(state, options = {}) {
             { ...known, repository: tree.repository },
             { fetch: fetcher, token, now, timeoutMs: options.timeoutMs || 8000 },
           )
-          for (const skill of result.skills) state.pendingSkills[skill.id] ||= skill
+          for (const skill of result.skills)
+            state.pendingSkills[skill.id] ||= { ...skill, provenance: tree.provenance || [] }
           tree.status = result.truncated ? 'limited' : 'complete'
           source.scanned += result.skills.length
         }

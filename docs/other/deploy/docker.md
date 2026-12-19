@@ -7,7 +7,11 @@
   categories:
     - 部署
   tags:
-    - 部署
+    - CI/CD
+    - Docker
+    - 自动化部署
+    - 构建发布
+    - 回滚
 ---
 
 <BackTop />

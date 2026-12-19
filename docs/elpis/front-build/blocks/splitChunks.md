@@ -7,7 +7,11 @@ duration: 16
 categories:
   - 学习
 tags:
-  - 学习
+  - Webpack
+  - 代码分割
+  - 浏览器缓存
+  - 构建优化
+  - 多页面应用
 aside: true
 editLink: false
 lastUpdated: false

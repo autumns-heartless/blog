@@ -7,7 +7,11 @@ duration: 5
 categories:
   - vben
 tags:
-  - vben
+  - Vben Admin
+  - Vue 3
+  - Modal
+  - 表单组件
+  - 组件通信
 ---
 
 <BackTop />

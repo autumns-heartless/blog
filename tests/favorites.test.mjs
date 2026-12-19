@@ -60,7 +60,7 @@ test('只允许发布当前版本，回读成功后仅登录用户可取，不�
   assert.equal((await run(new Request(endpoint))).status, 401)
   const response = await run(request())
   assert.equal(response.status, 200)
-  assert.equal(response.headers.get('vary'), 'Authorization')
+  assert.equal(response.headers.get('vary'), 'Cookie, Authorization')
   assert.equal(response.headers.get('netlify-cdn-cache-control'), 'no-store')
   assert.match(response.headers.get('cache-control'), /private, no-store/)
   assert.equal(await response.text(), body)

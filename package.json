@@ -10,7 +10,7 @@
     "preview": "vitepress preview docs --port 8730",
     "test:steam": "node --test tests/steam-mostplayed.test.mjs",
     "test:prompts": "node --test tests/prompts.test.mjs tests/external-prompts.test.mjs tests/prompt-square-ui.test.mjs tests/prompt-catalog.test.mjs tests/prompt-translation-queue.test.mjs tests/prompt-translation-publish.test.mjs tests/content-cleanup.test.mjs tests/site-navigation.test.mjs",
-    "test:ai-resources": "node --test tests/ai-resources.test.mjs tests/ai-resources-ui.test.mjs tests/ai-resources-top100.test.mjs tests/ai-skills-discovery.test.mjs tests/ai-skill-directory.test.mjs tests/ai-resource-directory.test.mjs tests/ai-resource-portal-ui.test.mjs tests/linkly-directory.test.mjs",
+    "test:ai-resources": "node --test tests/ai-resources.test.mjs tests/ai-resources-ui.test.mjs tests/ai-resources-top100.test.mjs tests/ai-skills-discovery.test.mjs tests/ai-skill-directory.test.mjs tests/ai-resource-directory.test.mjs tests/ai-resource-portal-ui.test.mjs tests/linkly-directory.test.mjs tests/agentskillshub-directory.test.mjs tests/agentskillshub-crawl.test.mjs tests/ai-resource-client.test.mjs tests/ai-resource-fast-load.test.mjs tests/ai-resource-loading-ui.test.mjs",
     "collect:ai-resources": "node scripts/collect-ai-resources.mjs",
     "test:loading": "node --test tests/private-loading.test.mjs",
     "test:performance": "node --test tests/performance.test.mjs",
@@ -25,7 +25,10 @@
     "format": "prettier --write .",
     "deploy": "gh-pages -d dist -m deploy",
     "deploy:build": "npm run build && npm run deploy",
-    "test:articles": "node --test tests/article-bookshelf.test.mjs"
+    "test:articles": "node --test tests/article-bookshelf.test.mjs",
+    "test:content-index": "node --test tests/content-catalog.test.mjs tests/content-index.test.mjs tests/content-tags.test.mjs tests/site-navigation.test.mjs tests/tag.test.mjs tests/tag-dev.test.mjs tests/word-cloud.test.mjs tests/article-bookshelf.test.mjs",
+    "test:access": "cross-env NODE_ENV=test node --test tests/site-auth.test.mjs tests/site-protection.test.mjs tests/site-session-ui.test.mjs tests/site-login-presentation.test.mjs tests/personal-prompts.test.mjs tests/private-articles.test.mjs tests/private-article-ui.test.mjs tests/private-build.test.mjs",
+    "check:private-build": "node scripts/check-private-build.mjs"
   },
   "repository": {
     "type": "git",
@@ -50,6 +53,7 @@
     "@mdit-vue/shared": "^0.12.1",
     "@mozilla/readability": "0.6.0",
     "@types/node": "^18.18.6",
+    "TagCloud": "2.5.0",
     "autoprefixer": "^10.4.17",
     "canvas-confetti": "^1.9.3",
     "cross-env": "^7.0.3",

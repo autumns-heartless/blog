@@ -1,18 +1,28 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref } from 'vue'
+import ResourceSkeleton from './ResourceSkeleton.vue'
+import { resourceClient } from './resource-client.mjs'
 
 const props = defineProps<{ source: string }>()
 const label = computed(() =>
-  props.source === 'linkly' ? 'Linkly AI' : props.source === 'skillsmp' ? 'SkillsMP' : 'SkillHub',
+  props.source === 'agentskillshub'
+    ? 'AgentSkillsHub'
+    : props.source === 'linkly'
+    ? 'Linkly AI'
+    : props.source === 'skillsmp'
+    ? 'SkillsMP'
+    : 'SkillHub',
 )
 const site = computed(() =>
-  props.source === 'linkly'
+  props.source === 'agentskillshub'
+    ? 'https://agentskillshub.top/?tab=explore'
+    : props.source === 'linkly'
     ? 'https://linkly.ai/zh/skills'
     : props.source === 'skillsmp'
     ? 'https://skillsmp.com/zh/categories'
     : 'https://skillhub.cn/skills?category=dev-programming&sortBy=stars',
 )
-const category = ref(props.source === 'linkly' ? '全部' : '前端开发')
+const category = ref(['linkly', 'agentskillshub'].includes(props.source) ? '全部' : '前端开发')
 const categories = [
   '全部',
   '前端开发',
@@ -30,8 +40,10 @@ const layout = ref<'list' | 'cards'>('list')
 const result = ref<any>(null)
 const busy = ref(false)
 const error = ref('')
+const slow = ref(false)
 let controller: AbortController | undefined
 let sequence = 0
+let activeKey = ''
 const number = new Intl.NumberFormat('zh-CN')
 const date = new Intl.DateTimeFormat('zh-CN', {
   month: '2-digit',
@@ -66,45 +78,76 @@ function readResult(value: any) {
       })),
   }
 }
-async function load(nextPage = 1) {
+async function load(nextPage = 1, force = false) {
+  const params = new URLSearchParams({
+    source: props.source,
+    category: category.value,
+    page: String(nextPage),
+  })
+  if (query.value.trim()) params.set('q', query.value.trim())
+  const key = `/api/ai-resource-directory?${params}`
+  if (busy.value && key === activeKey && !force) return
   const requestId = ++sequence
   controller?.abort()
+  const cached = resourceClient.peek(key)
+  if (cached) {
+    result.value = cached.data
+    page.value = nextPage
+    error.value = ''
+    if (cached.fresh && !force) {
+      busy.value = false
+      slow.value = false
+      return
+    }
+  }
   const current = new AbortController()
   controller = current
+  activeKey = key
   busy.value = true
   error.value = ''
-  result.value = null
-  const timeout = setTimeout(() => current.abort(), 20000)
+  slow.value = false
+  const timer = setTimeout(() => {
+    if (requestId === sequence) slow.value = true
+  }, 8000)
   try {
-    const params = new URLSearchParams({
-      source: props.source,
-      category: category.value,
-      page: String(nextPage),
+    const data = await resourceClient.load(key, {
+      signal: current.signal,
+      force,
+      parse: readResult,
     })
-    if (query.value.trim()) params.set('q', query.value.trim())
-    const response = await fetch(`/api/ai-resource-directory?${params}`, { signal: current.signal })
-    const data = await response.json()
-    if (!response.ok)
-      throw new Error(typeof data.error === 'string' ? data.error : '目录暂时无法读取')
     if (requestId !== sequence) return
-    result.value = readResult(data)
+    result.value = data
     page.value = nextPage
   } catch (cause) {
-    if (requestId === sequence)
+    if (requestId === sequence && !current.signal.aborted)
       error.value =
-        cause instanceof Error && cause.name !== 'AbortError'
-          ? cause.message
-          : '请求超时，请稍后重试或打开原站。'
+        (result.value ? '读取失败，已保留上次结果。' : '') +
+        (typeof (cause as any)?.message === 'string'
+          ? (cause as any).message
+          : '目录暂时无法读取，请重试。')
   } finally {
-    clearTimeout(timeout)
-    if (requestId === sequence) busy.value = false
+    clearTimeout(timer)
+    if (requestId === sequence) {
+      busy.value = false
+      slow.value = false
+      controller = undefined
+      activeKey = ''
+    }
   }
 }
 onMounted(() => load())
-onBeforeUnmount(() => {
+onActivated(() => {
+  if (!busy.value) void load(page.value)
+})
+function cancel() {
   sequence++
   controller?.abort()
-})
+  busy.value = false
+  slow.value = false
+  activeKey = ''
+}
+onDeactivated(cancel)
+onBeforeUnmount(cancel)
 </script>
 
 <template>
@@ -114,11 +157,16 @@ onBeforeUnmount(() => {
         <h2 :id="`directory-${source}`">{{ label }} 目录</h2>
         <p>发现值得尝试的 Skill，先了解用途，再查看使用方法。</p>
       </div>
-      <a :href="site" target="_blank" rel="noopener noreferrer">打开原站 ↗</a>
+      <div class="directory-actions">
+        <button type="button" :disabled="busy" @click="load(page, true)">刷新</button>
+        <a :href="site" target="_blank" rel="noopener noreferrer">打开原站 ↗</a>
+      </div>
     </header>
     <p class="directory-explainer">
       {{
-        source === 'linkly'
+        source === 'agentskillshub'
+          ? '原站按仓库收录 Skill、MCP 与工具。这里展示公开索引，中文用途由本站整理；仓库条目需核实独立 SKILL.md 后才进入本站 Skill 榜。'
+          : source === 'linkly'
           ? 'Linkly 综合榜 Top 100，按 WIS 综合评分排序；它不是 GitHub Star。保留原站名次，主题筛选使用原站大类。'
           : source === 'skillsmp'
           ? '按主题搜索 Skill，显示所属仓库 Star；搜索主题不等于本站的职业分类。'
@@ -133,13 +181,13 @@ onBeforeUnmount(() => {
         </select>
       </label>
       <label class="query-field">
-        搜索 Skill
+        {{ source === 'agentskillshub' ? '搜索工具仓库' : '搜索 Skill' }}
         <input v-model="query" maxlength="80" type="search" placeholder="输入名称或用途" />
       </label>
       <button type="submit" :disabled="busy">{{ busy ? '正在读取' : '搜索' }}</button>
     </form>
     <div class="directory-reading-bar">
-      <span>保留来源排序与评分</span>
+      <span>{{ source === 'agentskillshub' ? '按来源仓库 Star 排序' : '保留来源排序与评分' }}</span>
       <div class="directory-view-toggle" role="group" aria-label="目录显示方式">
         <button type="button" :aria-pressed="layout === 'list'" @click="layout = 'list'">
           列表
@@ -149,19 +197,28 @@ onBeforeUnmount(() => {
         </button>
       </div>
     </div>
-    <div v-if="busy" class="directory-state" role="status" aria-live="polite">
-      <span class="loading-dot"></span>
-      正在读取 {{ label }} 公开目录…
-    </div>
-    <div v-else-if="error" class="directory-state error-state" role="status">
+    <ResourceSkeleton
+      v-if="busy && !result"
+      :layout="layout"
+      :label="`正在读取 ${label} 公开目录…`"
+      :slow="slow"
+    />
+    <p v-if="busy && result" class="directory-feedback" role="status" aria-live="polite">
+      {{ slow ? '来源响应较慢，正在保留上次结果等待更新…' : '正在更新，暂时显示上次结果…' }}
+    </p>
+    <p v-if="error && result" class="directory-feedback" role="status">
+      {{ error }}
+      <button type="button" @click="load(page, true)">重新读取</button>
+    </p>
+    <div v-if="error && !result" class="directory-state error-state" role="status">
       <h2>暂时无法读取 {{ label }}</h2>
       <p>{{ error }}</p>
       <div>
-        <button type="button" @click="load(page)">重新读取</button>
+        <button type="button" @click="load(page, true)">重新读取</button>
         <a :href="site" target="_blank" rel="noopener noreferrer">前往原站查看 ↗</a>
       </div>
     </div>
-    <template v-else-if="result">
+    <div v-if="result" class="directory-results" :aria-busy="busy">
       <div class="directory-meta">
         <span>
           第 {{ page }} 页
@@ -174,8 +231,11 @@ onBeforeUnmount(() => {
         </time>
       </div>
       <p v-if="result.notice" class="source-notice" role="status">{{ result.notice }}</p>
+      <p v-if="source === 'agentskillshub' && result.sourceUpdatedAt" class="source-notice">
+        原站索引更新于 {{ date.format(new Date(result.sourceUpdatedAt)) }}
+      </p>
       <div v-if="!result.items.length" class="directory-state">
-        <h2>没有找到相关 Skill</h2>
+        <h2>{{ source === 'agentskillshub' ? '没有找到相关工具仓库' : '没有找到相关 Skill' }}</h2>
         <p>试试其他主题或关键词，也可以直接打开原站。</p>
       </div>
       <div v-else class="directory-grid" :class="`directory-${layout}`">
@@ -224,9 +284,11 @@ onBeforeUnmount(() => {
         </article>
       </div>
       <nav class="directory-pagination" aria-label="目录翻页">
-        <button type="button" :disabled="page <= 1" @click="load(page - 1)">上一页</button>
+        <button type="button" :disabled="busy || page <= 1" @click="load(page - 1)">上一页</button>
         <span>第 {{ page }} 页</span>
-        <button type="button" :disabled="!result.hasNext" @click="load(page + 1)">下一页</button>
+        <button type="button" :disabled="busy || !result.hasNext" @click="load(page + 1)">
+          下一页
+        </button>
       </nav>
       <p v-if="source === 'linkly'" class="source-notice">
         数据来源：
@@ -235,7 +297,25 @@ onBeforeUnmount(() => {
         </a>
         · CC BY 4.0。用途说明可能经过中文归纳，筛选与分页由本站提供。
       </p>
-    </template>
+      <p v-if="source === 'agentskillshub'" class="source-notice">
+        来源：
+        <a :href="site" target="_blank" rel="noopener noreferrer">AgentSkillsHub / Jason Zhu</a>
+        。 仅使用
+        <a href="https://agentskillshub.top/openapi.json" target="_blank" rel="noopener noreferrer">
+          公开 API 文档
+        </a>
+        标注为
+        <a
+          href="https://creativecommons.org/licenses/by/4.0/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          CC BY 4.0
+        </a>
+        的静态元数据；中文归纳、筛选与分页由本站提供。
+        <a href="/ai-resources/data-sources">使用范围与许可说明</a>
+      </p>
+    </div>
   </section>
 </template>
 
@@ -274,7 +354,13 @@ a {
 a:hover {
   text-decoration: underline;
 }
-.directory-header > a {
+.directory-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.directory-actions > a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -408,6 +494,31 @@ summary:focus-visible {
   line-height: 1.8;
   color: var(--vp-c-text-2);
   margin: 10px 0 18px;
+}
+.directory-feedback {
+  color: var(--vp-c-text-2);
+  font-size: 13px;
+  margin: 16px 0;
+  line-height: 1.7;
+}
+.directory-feedback button {
+  margin-left: 10px;
+}
+.directory-results {
+  animation: result-enter 140ms ease;
+}
+@keyframes result-enter {
+  from {
+    opacity: 0.65;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .directory-results {
+    animation: none;
+  }
 }
 .linkly-byline {
   font-size: 12px;
@@ -578,14 +689,6 @@ footer a {
   align-items: center;
   font-size: 13px;
 }
-.loading-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--vp-c-brand-1);
-  margin-right: 10px;
-}
 @media (max-width: 700px) {
   .directory-header {
     gap: 12px;
@@ -593,7 +696,7 @@ footer a {
   .directory-header h2 {
     font-size: 22px;
   }
-  .directory-header > a {
+  .directory-actions > a {
     padding: 0 10px;
     font-size: 12px;
   }

@@ -22,6 +22,12 @@ after(() => {
   }
 })
 const vue = require('vue')
+const session = vue.reactive({
+  status: 'authenticated',
+  role: 'friend',
+  revision: 1,
+  permissions: ['prompts:read'],
+})
 const source = await readFile(new URL('../docs/prompts/PromptSquare.vue', import.meta.url), 'utf8')
 const { descriptor } = parse(source)
 const fixtures = Array.from({ length: 25 }, (_, index) => ({
@@ -123,7 +129,20 @@ async function component(ssr = false) {
   const context = {
     module,
     exports: module.exports,
-    require: (id) => (id === 'vitepress' ? { withBase: (path) => `/blog${path}` } : require(id)),
+    require: (id) =>
+      id === 'vitepress'
+        ? { withBase: (path) => `/blog${path}` }
+        : id.includes('useSiteSession')
+        ? {
+            siteSession: session,
+            ensureSession: async () => {},
+            canAccess: (permission) => session.permissions.includes(permission),
+            authFetch: (...args) => {
+              requests.push(args)
+              return fetchHandler(...args)
+            },
+          }
+        : require(id),
     setTimeout,
     clearTimeout,
     URL,
@@ -162,7 +181,17 @@ async function mount(handler = defaultFetch, hash = '') {
   denyCopy = false
   dom.window.history.replaceState(null, '', '/prompts/explore/' + hash)
   el('#app').innerHTML = ''
-  const app = vue.createApp(await component())
+  session.status = 'authenticated'
+  session.role = 'friend'
+  session.permissions = ['prompts:read']
+  session.revision++
+  const content = await component()
+  const app = vue.createApp({
+    setup: () => () =>
+      session.permissions.includes('prompts:read')
+        ? vue.h(content)
+        : vue.h('p', '请登录后查看此内容。'),
+  })
   app.mount('#app')
   await flush()
   return app
@@ -359,6 +388,35 @@ test('显示完整同步时间和翻译状态，CSS 保留明暗主题、手机�
     assert.match(style.code, /grid-template-columns: 1fr;/)
     assert.match(style.code, /focus-visible/)
     assert.match(style.code, /prefers-reduced-motion/)
+  } finally {
+    app.unmount()
+  }
+})
+
+test('页面权限门在退出时卸载广场，晚到正文不会恢复且请求被取消', async () => {
+  let release, signal
+  const app = await mount((url, options) => {
+    if (new URL(url, 'https://example.test').searchParams.has('id')) {
+      signal = options.signal
+      return new Promise((resolve) => {
+        release = resolve
+      })
+    }
+    return defaultFetch(url, options)
+  })
+  try {
+    await expand()
+    assert.ok(release)
+    session.permissions = []
+    session.status = 'guest'
+    session.revision++
+    await flush()
+    assert.equal(signal.aborted, true)
+    assert.equal(all('article').length, 0)
+    release(new Response(JSON.stringify({ entry: fixtures[0], sync: metadata })))
+    await flush()
+    assert.equal(all('.square-full-text').length, 0)
+    assert.doesNotMatch(el('#app').textContent, /请完成第 0 项任务/)
   } finally {
     app.unmount()
   }

@@ -30,19 +30,26 @@ export const initAuth0 = async () => {
   return auth0Client
 }
 
-export const login = async () => {
+export const loginOwner = async () => {
   const auth0 = await initAuth0()
   // 保存用户登录前的页面URL
-  localStorage.setItem('preLoginRedirect', window.location.href)
+  try {
+    localStorage.setItem('preLoginRedirect', window.location.href)
+  } catch {
+    /* Optional return address. */
+  }
   await auth0.loginWithRedirect()
 }
 
-export const logout = async () => {
+export const logoutOwner = async () => {
   const auth0 = await initAuth0()
-  auth0.logout({
-    returnTo: window.location.origin,
+  return auth0.logout({
+    logoutParams: { returnTo: window.location.origin },
   })
 }
+
+export const login = async () => (await import('../../composables/useSiteSession')).openSiteLogin()
+export const logout = async () => (await import('../../composables/useSiteSession')).signOut()
 
 export const isAuthenticated = async () => {
   const auth0 = await initAuth0()

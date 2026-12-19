@@ -6,6 +6,9 @@
   author: '张开朗呀~'
   date: 2024/11/28
   title: 测试
+  tags:
+    - 个人简历
+    - 前端开发
 ---
 
 <!-- https://github.com/ZQ-jhon/resume/tree/master -->

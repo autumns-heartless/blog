@@ -8,8 +8,10 @@ import { tagQueryPlugin } from './plugins/tag-query'
 import { recentPlansPlugin } from './plugins/recent-plans'
 import { inspirationOceanPlugin } from './plugins/inspiration-ocean'
 import { siteNavigationPlugin } from './plugins/site-navigation'
+import { contentIndexPlugin } from './plugins/content-index'
 import { optimizationJournalPlugin } from './plugins/optimization-journal'
 import { deferPagefind } from './plugins/defer-pagefind'
+import { siteAuthPlugin } from './plugins/site-auth'
 
 /* RSS */
 import { genFeed, RSSSVG } from './genFeed.js'
@@ -143,10 +145,12 @@ export default defineConfig<ThemeConfig>({
       drop: ['debugger'], // 删除 debugger
     },
     plugins: [
+      siteAuthPlugin(),
       tagQueryPlugin(),
       recentPlansPlugin(),
       inspirationOceanPlugin(),
       siteNavigationPlugin(),
+      contentIndexPlugin(),
       optimizationJournalPlugin(),
       steamApiPlugin(),
       aiResourcesPlugin(),

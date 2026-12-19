@@ -1,6 +1,10 @@
 import { CATEGORIES, githubRepository, safeHomepage } from './lib/ai-resources-catalog.mjs'
 import { classifySkill } from './lib/ai-skills-discovery.mjs'
 import { loadLinklyDirectory } from './lib/linkly-directory.mjs'
+import {
+  createAgentSkillsHubDirectory,
+  AGENTSKILLSHUB_URL,
+} from './lib/agentskillshub-directory.mjs'
 
 const CACHE_MS = 5 * 60 * 1000
 const MAX_CACHE_KEYS = 250
@@ -8,6 +12,7 @@ const SOURCES = {
   skillhub: { label: 'SkillHub', url: 'https://skillhub.cn' },
   skillsmp: { label: 'SkillsMP', url: 'https://skillsmp.com' },
   linkly: { label: 'Linkly AI', url: 'https://linkly.ai/zh/skills' },
+  agentskillshub: { label: 'AgentSkillsHub', url: AGENTSKILLSHUB_URL },
 }
 const HUB_CATEGORIES = {
   全部: '',
@@ -123,8 +128,10 @@ export function createDirectoryHandler(options = {}) {
   const now = typeof options.now === 'function' ? options.now : () => options.now ?? Date.now()
   const cache = new Map()
   const pending = new Map()
+  const loadAgentSkillsHub = createAgentSkillsHubDirectory({ fetch: fetcher, now })
 
   async function load(source, page, category, query) {
+    if (source === 'agentskillshub') return loadAgentSkillsHub({ page, category, query })
     if (source === 'linkly')
       return loadLinklyDirectory({ fetch: fetcher, now, page, category, query })
     const details = SOURCES[source]

@@ -1,8 +1,14 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { initAuth0, login } from '../.vitepress/theme/utils/auth/auth'
+import {
+  authFetch,
+  canAccess,
+  ensureSession,
+  openSiteLogin,
+  siteSession,
+} from '../.vitepress/theme/composables/useSiteSession'
 
-const state = ref<'loading' | 'login' | 'ready' | 'error'>('loading')
+const state = ref<'loading' | 'login' | 'ready' | 'error' | 'forbidden'>('loading')
 const items = ref<string[]>([])
 let attempt = 0
 let controller: AbortController | undefined
@@ -18,18 +24,19 @@ async function load() {
   clear()
   const current = attempt
   try {
-    const auth = await initAuth0()
-    const authenticated = await auth.isAuthenticated()
+    await ensureSession()
     if (current !== attempt) return
-    if (!authenticated) {
-      state.value = 'login'
+    if (!canAccess('recent-plans:read')) {
+      state.value =
+        siteSession.status === 'authenticated'
+          ? 'forbidden'
+          : siteSession.status === 'error'
+          ? 'error'
+          : 'login'
       return
     }
-    const token = await auth.getTokenSilently()
-    if (current !== attempt) return
     controller = new AbortController()
-    const response = await fetch('/.netlify/functions/recent-plans', {
-      headers: { Authorization: 'Bearer ' + token },
+    const response = await authFetch('/.netlify/functions/recent-plans', {
       cache: 'no-store',
       redirect: 'error',
       signal: controller.signal,
@@ -37,6 +44,10 @@ async function load() {
     if (current !== attempt) return
     if (response.status === 401) {
       state.value = 'login'
+      return
+    }
+    if (response.status === 403) {
+      state.value = 'forbidden'
       return
     }
     if (!response.ok) throw new Error('Cannot read plans')
@@ -66,7 +77,7 @@ async function load() {
 async function signIn() {
   clear()
   try {
-    await login()
+    openSiteLogin()
   } catch {
     state.value = 'error'
   }
@@ -78,6 +89,7 @@ function sessionChanged(event: StorageEvent) {
   if (!event.key || event.key.startsWith('@@auth0spa')) load()
 }
 onMounted(() => {
+  window.addEventListener('site-session-changed', load)
   window.addEventListener('pagehide', clear)
   window.addEventListener('pageshow', restore)
   window.addEventListener('storage', sessionChanged)
@@ -85,6 +97,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   clear()
+  window.removeEventListener('site-session-changed', load)
   window.removeEventListener('pagehide', clear)
   window.removeEventListener('pageshow', restore)
   window.removeEventListener('storage', sessionChanged)
@@ -101,6 +114,10 @@ onBeforeUnmount(() => {
       <template v-if="state === 'login'">
         <p>请登录后查看近期规划。</p>
         <button type="button" @click="signIn">登录</button>
+      </template>
+      <template v-else-if="state === 'forbidden'">
+        <p>当前身份没有此内容的访问权限。</p>
+        <button type="button" @click="openSiteLogin('auth0')">站主登录</button>
       </template>
       <template v-else-if="state === 'error'">
         <p>暂时无法读取，请稍后重试。</p>

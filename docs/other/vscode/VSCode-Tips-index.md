@@ -1,5 +1,10 @@
 ---
 sidebar: false
+tags:
+  - VS Code
+  - 快捷键
+  - 代码片段
+  - 开发效率
 ---
 
 <AuthGuard>

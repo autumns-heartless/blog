@@ -12,8 +12,10 @@ function parseArgs(args) {
     else if (argument === '--snapshot') options.snapshot = true
     else if (argument === '--source') {
       const source = args[++index]
-      if (source !== 'skillhub') throw new Error('--source 目前仅支持 skillhub')
-      options.sourceKinds = ['skillhub', 'skillhub-taxonomy']
+      if (source === 'skillhub') options.sourceKinds = ['skillhub', 'skillhub-taxonomy']
+      else if (source === 'agentskillshub')
+        options.sourceKinds = ['agentskillshub', 'skill-files', 'repo-details']
+      else throw new Error('--source 目前仅支持 skillhub 或 agentskillshub')
     } else if (argument === '--budget') options.budget = Number(args[++index])
     else if (argument === '--state') options.state = args[++index]
     else throw new Error(`不支持的参数：${argument}`)

@@ -256,6 +256,54 @@ const entries = [
     category: 'data',
     coverTitle: ['FnMap'],
   },
+  {
+    title: 'Elpis 全栈架构与工程实践',
+    url: '/elpis/index',
+    category: 'engineering',
+    coverTitle: ['Elpis', '全栈架构', '工程实践'],
+  },
+  {
+    title: '电脑软件与插件',
+    url: '/other/pcInstall/pcinstall-index',
+    category: 'tools',
+    coverTitle: ['电脑软件', '与插件'],
+    requiresLogin: true,
+    contentKind: 'article',
+  },
+  {
+    title: '工作资料与 Office 预览',
+    url: '/other/pcInstall/company-index',
+    category: 'tools',
+    coverTitle: ['工作资料', 'Office 预览'],
+    requiresLogin: true,
+    contentKind: 'article',
+  },
+  {
+    title: '前端开发装机流程',
+    url: '/other/pcInstall/index',
+    category: 'tools',
+    coverTitle: ['前端开发', '装机流程'],
+    collection: false,
+    requiresLogin: true,
+  },
+  {
+    title: '性能优化',
+    url: '/other/performance/optimization',
+    category: 'engineering',
+    coverTitle: ['性能优化'],
+  },
+  {
+    title: '自用 VS Code 配置',
+    url: '/other/pcInstall/vscode-setting-json',
+    category: 'tools',
+    coverTitle: ['VS Code', '自用配置'],
+  },
+  {
+    title: 'Node.js 开发环境：nvm 与 Volta',
+    url: '/other/pcInstall/nodeInstall',
+    category: 'tools',
+    coverTitle: ['Node.js 环境', 'nvm 与 Volta'],
+  },
 ]
 
 const palette = [

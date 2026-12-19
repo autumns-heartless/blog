@@ -43,6 +43,9 @@ features:
     details: 永远会被技术所折服
     link: /me/
     linkText: 关于我
+tags:
+  - 个人博客
+  - 内容导航
 ---
 
 <!-- 纸屑效果 -->
