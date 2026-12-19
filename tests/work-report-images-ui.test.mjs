@@ -17,6 +17,27 @@ const { parse, compileScript } = require('vue/compiler-sfc')
 const { transformWithEsbuild } = createRequire(require.resolve('vitepress/package.json'))('vite')
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
 
+test('获准替代的两张PNG纳入私有编译物，原图床不再被引用', async () => {
+  const js = bundle.articles['me/money.md'].js
+  assert.doesNotMatch(js, /zx-picture-bed|code-old\.png|code-new\.png|_v1\.svg/)
+  for (const file of ['code-comparison.png', 'frontend-plan-20240908.png']) {
+    const data = await readFile(
+      new URL(`../.private/private-articles/assets/work-report/${file}`, import.meta.url),
+    )
+    const id = hash(data)
+    assert.equal(data.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
+    assert.equal(bundle.assets[id].bytes, data.length)
+    assert.equal(bundle.assets[id].contentType, 'image/png')
+    assert.ok(js.includes(id))
+    const uploaded = await readFile(
+      new URL(`../.private/private-articles/upload-assets/${id}`, import.meta.url),
+    )
+    assert.deepEqual(uploaded, data)
+  }
+  assert.ok(js.includes('历史截图，清晰度有限'))
+  assert.ok(js.includes('2024 年 9 月旧版'))
+})
+
 test('20张真实备份经鉴权返回PNG，大图和两种模式均使用同一资源映射', async () => {
   const source = await readFile(
     new URL('../.private/private-articles/source/me/Swiper.vue', import.meta.url),

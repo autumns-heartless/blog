@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { dirname, extname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { privateArticleRoutes } from './lib/private-article-routes.mjs'
-import { restoreWorkReportImages } from './lib/work-report-images.mjs'
+import { restoreWorkReportImages, restoreWorkReportArticle } from './lib/work-report-images.mjs'
 
 const rootDefault = fileURLToPath(new URL('../', import.meta.url))
 const digest = (data) => createHash('sha256').update(data).digest('hex')
@@ -119,6 +119,7 @@ export async function buildPrivateArticles(root = rootDefault) {
       ? await preview.load(join(sourceRoot, route).replaceAll('\\', '/'))
       : source
     let html = md.render(typeof renderedSource === 'string' ? renderedSource : source, env)
+    if (route === 'me/money.md') html = restoreWorkReportArticle(html)
     const urls = [...html.matchAll(/(?<![:\w-])(?:src|href|poster)="([^"]+)"/g)].map(
       (match) => match[1],
     )

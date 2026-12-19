@@ -1,6 +1,31 @@
 const oss = 'https://zx-picture-bed.oss-cn-beijing.aliyuncs.com/images/'
 const backup = 'https://fastly.jsdelivr.net/gh/autumns-heartless/DrawBoard@main/money/'
 
+// Approved substitutes: a crop of the user's historical screenshot and the
+// original PNG recovered from the blog's 2024-09-08 history. Keep originals intact.
+export function restoreWorkReportArticle(html) {
+  const images = [...html.matchAll(/<img\b[^>]*>/g)]
+  const locate = (name) => images.filter(([tag]) => tag.includes(`${oss}${name}`))
+  const old = locate('code-old.png')
+  const recent = locate('code-new.png')
+  const plan = images.filter(
+    ([tag]) =>
+      tag.includes(oss) && /(?:%E5%89%8D%E7%AB%AF%E8%A7%84%E5%88%92|前端规划)_v1\.svg/i.test(tag),
+  )
+  if (old.length !== 1 || recent.length !== 1) throw new Error('工作述职代码对比图片结构已变化')
+  if (plan.length !== 1) throw new Error('工作述职规划图片结构已变化')
+  return html
+    .replace(
+      old[0][0],
+      '<figure style="margin: 24px auto; max-width: 100%; text-indent: 0; text-align: center;"><img src="/work-report/code-comparison.png" alt="组件封装前后的代码量对比（历史截图）" width="406" height="535" style="max-width: 100%; height: auto; margin: 0 auto;" /><figcaption style="margin-top: 8px; font-size: 13px; opacity: 0.7;">历史截图，清晰度有限</figcaption></figure>',
+    )
+    .replace(recent[0][0], '')
+    .replace(
+      plan[0][0],
+      '<figure style="margin: 30px auto; width: 80%; max-width: 100%; text-indent: 0; text-align: center;"><img src="/work-report/frontend-plan-20240908.png" alt="前端规划（2024 年 9 月旧版）" width="1940" height="1862" style="width: 100%; height: auto; display: block;" /><figcaption style="margin-top: 8px; font-size: 13px; opacity: 0.7;">前端规划 · 2024 年 9 月旧版</figcaption></figure>',
+    )
+}
+
 // Read the backup mapping already maintained by the original gallery. Never guess
 // a replacement image by its subject or alter the preserved article source.
 export function getWorkReportImageEntries(source) {

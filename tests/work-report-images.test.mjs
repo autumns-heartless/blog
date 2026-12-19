@@ -3,6 +3,7 @@ import test from 'node:test'
 import {
   getWorkReportImageEntries,
   restoreWorkReportImages,
+  restoreWorkReportArticle,
 } from '../scripts/lib/work-report-images.mjs'
 
 const source = `<template>
@@ -19,6 +20,31 @@ const imagesList = reactive([
 ])
 </script>
 <style>.bigBox { background: url(https://zx-picture-bed.oss-cn-beijing.aliyuncs.com/images/old-a.png) no-repeat center / cover; }</style>`
+
+const article = `<div style="display:flex">
+<img src="https://zx-picture-bed.oss-cn-beijing.aliyuncs.com/images/code-old.png" style="max-height:800px" />
+<img src="https://zx-picture-bed.oss-cn-beijing.aliyuncs.com/images/code-new.png" style="max-height:800px" />
+</div><img src="https://zx-picture-bed.oss-cn-beijing.aliyuncs.com/images/%E5%89%8D%E7%AB%AF%E8%A7%84%E5%88%92_v1.svg" style="height:500px" />`
+
+test('经用户确认的截图替代两张代码图，历史高清PNG替代失效SVG', () => {
+  const html = restoreWorkReportArticle(article)
+  assert.doesNotMatch(html, /zx-picture-bed|code-old|code-new|_v1\.svg/)
+  assert.equal((html.match(/<img\b/g) || []).length, 2)
+  assert.match(html, /src="\/work-report\/code-comparison.png"/)
+  assert.match(html, /src="\/work-report\/frontend-plan-20240908.png"/)
+  assert.match(html, /历史截图，清晰度有限/)
+  assert.match(html, /2024 年 9 月旧版/)
+  assert.match(html, /max-width: 100%/)
+  assert.match(html, /height: auto/)
+})
+
+test('正文替代源缺失或重复时停止构建，避免静默遗漏图片', () => {
+  assert.throws(
+    () => restoreWorkReportArticle(article.replace('code-new.png', 'missing.png')),
+    /代码对比/,
+  )
+  assert.throws(() => restoreWorkReportArticle(article + article), /代码对比/)
+})
 
 test('工作述职使用现有逐项备份关系，保留百分号编码的旧图片键', () => {
   assert.deepEqual(getWorkReportImageEntries(source), [
