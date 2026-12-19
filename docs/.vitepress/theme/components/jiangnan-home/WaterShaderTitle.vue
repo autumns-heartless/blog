@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { withBase } from 'vitepress'
+import type { JiangnanScene } from './scenes'
+import { resolveSceneImage } from './scenes'
+import { loadSceneImage } from './imageCache'
 import { prefersReducedMotion } from './useRainTransition'
 
 const props = defineProps<{
   eyebrow: string
   line1: string
   line2: string
-  sceneImage: string
+  scene: JiangnanScene
+  ready: boolean
 }>()
 
 const containerRef = ref<HTMLDivElement | null>(null)
@@ -21,8 +24,10 @@ let textTexture: WebGLTexture | null = null
 let bgTexture: WebGLTexture | null = null
 let textCanvas: HTMLCanvasElement | null = null
 let rafId = 0
+let idleHandle = 0
 let paused = false
 let destroyed = false
+let initialized = false
 let resizeObserver: ResizeObserver | null = null
 let texelX = 1 / 512
 let texelY = 1 / 160
@@ -55,7 +60,6 @@ const FRAGMENT_SHADER = `
     float alpha = center.a;
     if (alpha < 0.015) discard;
 
-    // Sobel-like alpha gradient for contour-based edge-lit water rim highlights
     float aL = texture2D(uTextTex, vUv - vec2(uTexel.x * 2.2, 0.0)).a;
     float aR = texture2D(uTextTex, vUv + vec2(uTexel.x * 2.2, 0.0)).a;
     float aU = texture2D(uTextTex, vUv - vec2(0.0, uTexel.y * 2.2)).a;
@@ -65,12 +69,10 @@ const FRAGMENT_SHADER = `
     float edgeMag = clamp(length(grad) * 1.45, 0.0, 1.0);
     float innerCore = smoothstep(0.15, 0.85, alpha);
 
-    // Flowing water refraction displacement inside glyph body
     float wave1 = sin(vUv.x * 16.0 - uTime * 1.35 + vUv.y * 6.0);
     float wave2 = cos(vUv.y * 13.0 + uTime * 1.05 - vUv.x * 8.0);
     vec2 flow = vec2(wave1, wave2) * 0.014;
 
-    // Pointer-proximity gentle specular shimmer
     float distToPointer = distance(vUv, uPointer);
     float pointerGlow = exp(-distToPointer * distToPointer * 9.5);
 
@@ -82,11 +84,9 @@ const FRAGMENT_SHADER = `
     vec3 refractedScene = texture2D(uBgTex, refractUv).rgb;
     vec3 waterBody = mix(refractedScene * 1.45 + vec3(0.22, 0.36, 0.37), vec3(0.84, 0.94, 0.94), 0.56);
 
-    // Subtle moving caustic light band across letterforms
     float sweep = smoothstep(0.68, 1.0, sin((vUv.x * 3.8 - vUv.y * 1.4) - uTime * 0.72) * 0.5 + 0.5);
     vec3 rimColor = mix(vec3(0.76, 0.96, 0.96), vec3(0.95, 0.89, 0.74), sweep * 0.28);
 
-    // Top-left directional rim specular
     float dirRim = clamp(dot(normalize(grad + vec2(0.0001)), normalize(vec2(-0.65, -0.75))), 0.0, 1.0);
     vec3 finalCol = waterBody;
     finalCol += rimColor * edgeMag * (0.42 + dirRim * 0.38);
@@ -155,16 +155,18 @@ function paintTitleCanvas(
   ctx.fillText(line2, 2, size1 + 16)
 }
 
-function loadBgImage(url: string) {
+function loadBgImage(scene: JiangnanScene) {
   if (!gl || !bgTexture || destroyed) return
-  const img = new Image()
-  img.decoding = 'async'
-  img.onload = () => {
-    if (!gl || !bgTexture || destroyed) return
-    gl.bindTexture(gl.TEXTURE_2D, bgTexture)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
-  }
-  img.src = url
+  const url = resolveSceneImage(scene)
+  loadSceneImage(url)
+    .then((img) => {
+      if (!gl || !bgTexture || destroyed) return
+      gl.bindTexture(gl.TEXTURE_2D, bgTexture)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
+    })
+    .catch(() => {
+      // Keep fallback tint
+    })
 }
 
 function syncSize() {
@@ -231,20 +233,14 @@ function handleVisibilityChange() {
   paused = document.hidden
 }
 
-watch(
-  () => props.sceneImage,
-  (next) => {
-    loadBgImage(withBase(next))
-  },
-)
-
-onMounted(() => {
-  if (typeof window === 'undefined') return
+function initShader() {
+  if (initialized || destroyed || typeof window === 'undefined') return
   if (prefersReducedMotion()) return
-
   const container = containerRef.value
   const canvas = canvasRef.value
   if (!container || !canvas) return
+
+  initialized = true
 
   const context =
     canvas.getContext('webgl', {
@@ -303,7 +299,6 @@ onMounted(() => {
   bgTexture = createLinearTexture(gl)
   if (!textTexture || !bgTexture) return
 
-  // 1x1 fallback tint until background photo loads
   gl.bindTexture(gl.TEXTURE_2D, bgTexture)
   gl.texImage2D(
     gl.TEXTURE_2D,
@@ -324,7 +319,7 @@ onMounted(() => {
     })
   }
 
-  loadBgImage(withBase(props.sceneImage))
+  loadBgImage(props.scene)
 
   resizeObserver = new ResizeObserver(() => syncSize())
   resizeObserver.observe(container)
@@ -336,6 +331,40 @@ onMounted(() => {
   shaderActive.value = true
   startTime = performance.now()
   rafId = window.requestAnimationFrame(renderFrame)
+}
+
+function scheduleShaderInit() {
+  if (initialized || destroyed || typeof window === 'undefined') return
+  if (prefersReducedMotion()) return
+  if ('requestIdleCallback' in window) {
+    idleHandle = window.requestIdleCallback(() => initShader(), { timeout: 1200 })
+  } else {
+    idleHandle = window.setTimeout(() => initShader(), 120)
+  }
+}
+
+watch(
+  () => props.scene.id,
+  () => {
+    loadBgImage(props.scene)
+  },
+)
+
+watch(
+  () => props.ready,
+  (isReady) => {
+    if (isReady) scheduleShaderInit()
+  },
+)
+
+onMounted(() => {
+  if (typeof window === 'undefined') return
+  // Defer WebGL takeover until hero backdrop is ready (with short fallback) so SSR CSS title paints at 0ms
+  if (props.ready) {
+    scheduleShaderInit()
+  } else {
+    idleHandle = window.setTimeout(() => scheduleShaderInit(), 900)
+  }
 })
 
 onBeforeUnmount(() => {
@@ -343,6 +372,14 @@ onBeforeUnmount(() => {
   if (rafId) {
     window.cancelAnimationFrame(rafId)
     rafId = 0
+  }
+  if (idleHandle && typeof window !== 'undefined') {
+    if ('cancelIdleCallback' in window) {
+      window.cancelIdleCallback(idleHandle)
+    } else {
+      window.clearTimeout(idleHandle)
+    }
+    idleHandle = 0
   }
   resizeObserver?.disconnect()
   resizeObserver = null
@@ -447,6 +484,7 @@ onBeforeUnmount(() => {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 2px 14px rgba(126, 204, 200, 0.24));
+  transition: opacity 0.45s ease;
 
   &.is-sr-only {
     opacity: 0;

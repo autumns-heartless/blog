@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { withBase } from 'vitepress'
 import type { JiangnanScene } from './scenes'
+import { isConstrainedNetwork, resolveSceneImage } from './scenes'
+import { loadSceneImage, registerLoadedImage } from './imageCache'
 import { prefersReducedMotion } from './useRainTransition'
 
 const props = defineProps<{
@@ -12,10 +13,13 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   transitionEnd: []
+  backdropReady: []
 }>()
 
+const heroImgRef = ref<HTMLImageElement | null>(null)
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 const webglReady = ref(false)
+const heroLoaded = ref(false)
 const reducedMotion = ref(false)
 const effectState = ref<'idle' | 'transition'>('idle')
 const outgoingIndex = ref<number | null>(null)
@@ -27,8 +31,17 @@ const currentScene = computed(() => props.scenes[props.activeIndex] ?? props.sce
 const outgoingScene = computed(() =>
   outgoingIndex.value !== null ? props.scenes[outgoingIndex.value] ?? null : null,
 )
-const currentBgStyle = computed(() => ({
-  backgroundImage: `url(${withBase(currentScene.value.image)})`,
+const constrainedNet = ref(isConstrainedNetwork())
+const currentSrcset = computed(() =>
+  constrainedNet.value
+    ? undefined
+    : `${currentScene.value.mobileImage} 768w, ${currentScene.value.image} 1248w`,
+)
+const preferredHeroSrc = computed(() =>
+  constrainedNet.value ? currentScene.value.mobileImage : currentScene.value.image,
+)
+const lqipStyle = computed(() => ({
+  backgroundImage: `url(${currentScene.value.lqip})`,
 }))
 const stageTransformStyle = computed(() => {
   if (reducedMotion.value) return {}
@@ -140,10 +153,11 @@ let transitionStart = 0
 let pausedAt = 0
 let isTransitioning = false
 let fallbackTransitionTimer: number | null = null
+let nextPreloadTimer: number | null = null
+let readyEmitted = false
 let fromIndex = props.activeIndex
 let toIndex = props.activeIndex
 
-// Dynamic pointer origin (defaults to [0.53, 0.62] and locks on transition start)
 let pointerOrigin: [number, number] = [0.53, 0.62]
 let lockedOrigin: [number, number] = [0.53, 0.62]
 
@@ -158,6 +172,38 @@ const textures = new Map<number, TextureEntry>()
 
 function getTransitionDuration(): number {
   return props.transitionDurationMs ?? 3000
+}
+
+function notifyBackdropReady() {
+  if (readyEmitted) return
+  readyEmitted = true
+  emit('backdropReady')
+}
+
+function scheduleNextScenePreload(currentIdx: number) {
+  if (destroyed || typeof window === 'undefined' || props.scenes.length <= 1) return
+  if (nextPreloadTimer !== null) {
+    window.clearTimeout(nextPreloadTimer)
+    nextPreloadTimer = null
+  }
+  const nextIdx = (currentIdx + 1) % props.scenes.length
+  if (textures.get(nextIdx)?.loaded) return
+
+  // Strictly preload ONLY the upcoming scene after the current scene is painted & browser is idle
+  nextPreloadTimer = window.setTimeout(() => {
+    nextPreloadTimer = null
+    if (destroyed || document.hidden) return
+    const run = () => {
+      if (!destroyed && !document.hidden) {
+        loadSceneTexture(nextIdx)
+      }
+    }
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(run, { timeout: 2200 })
+    } else {
+      run()
+    }
+  }, 1600)
 }
 
 function compileShader(
@@ -198,10 +244,32 @@ function createPlaceholderTexture(context: WebGLRenderingContext): TextureEntry 
   return { texture, width: 16, height: 9, loaded: false }
 }
 
-function loadSceneTexture(index: number) {
+function uploadImageToEntry(index: number, entry: TextureEntry, img: HTMLImageElement) {
+  if (!gl || destroyed) return
+  gl.bindTexture(gl.TEXTURE_2D, entry.texture)
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
+  entry.width = img.naturalWidth || 1344
+  entry.height = img.naturalHeight || 756
+  entry.loaded = true
+  if (index === props.activeIndex) {
+    heroLoaded.value = true
+    webglReady.value = true
+    notifyBackdropReady()
+    scheduleNextScenePreload(index)
+  }
+}
+
+function loadSceneTexture(index: number, alreadyLoadedImg?: HTMLImageElement | null) {
   if (!gl || destroyed) return
   const existing = textures.get(index)
-  if (existing?.loaded) return
+  if (existing?.loaded) {
+    if (index === props.activeIndex) {
+      webglReady.value = true
+      notifyBackdropReady()
+      scheduleNextScenePreload(index)
+    }
+    return
+  }
 
   const scene = props.scenes[index]
   if (!scene) return
@@ -214,20 +282,36 @@ function loadSceneTexture(index: number) {
     entry = created
   }
 
-  const img = new Image()
-  img.decoding = 'async'
-  img.onload = () => {
-    if (!gl || destroyed || !entry) return
-    gl.bindTexture(gl.TEXTURE_2D, entry.texture)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
-    entry.width = img.naturalWidth || 1600
-    entry.height = img.naturalHeight || 900
-    entry.loaded = true
-    if (index === props.activeIndex) {
-      webglReady.value = true
+  const url = resolveSceneImage(scene)
+  if (alreadyLoadedImg && alreadyLoadedImg.complete && alreadyLoadedImg.naturalWidth > 0) {
+    registerLoadedImage(alreadyLoadedImg.currentSrc || url, alreadyLoadedImg)
+    registerLoadedImage(url, alreadyLoadedImg)
+    uploadImageToEntry(index, entry, alreadyLoadedImg)
+    return
+  }
+
+  loadSceneImage(url)
+    .then((img) => {
+      if (!gl || destroyed || !entry) return
+      uploadImageToEntry(index, entry, img)
+    })
+    .catch(() => {
+      // Keep SSR hero / LQIP fallback cleanly on load error
+    })
+}
+
+function handleHeroImgLoad(event: Event) {
+  const img = event.target as HTMLImageElement | null
+  heroLoaded.value = true
+  if (img && img.complete && img.naturalWidth > 0) {
+    const url = resolveSceneImage(currentScene.value)
+    registerLoadedImage(img.currentSrc || url, img)
+    registerLoadedImage(url, img)
+    if (gl && props.activeIndex === 0 && !textures.get(0)?.loaded) {
+      loadSceneTexture(0, img)
     }
   }
-  img.src = withBase(scene.image)
+  notifyBackdropReady()
 }
 
 function resizeCanvas() {
@@ -249,6 +333,7 @@ function finishTransition() {
   outgoingIndex.value = null
   transitionProgress.value = 1
   effectState.value = 'idle'
+  scheduleNextScenePreload(toIndex)
   emit('transitionEnd')
 }
 
@@ -263,7 +348,6 @@ function renderFrame(now: number) {
       easedProgress = 1.0
       finishTransition()
     } else {
-      // Exact cubic smoothstep easing: t² * (3 - 2t)
       easedProgress = raw * raw * (3 - 2 * raw)
       transitionProgress.value = easedProgress
     }
@@ -384,6 +468,13 @@ watch(
 onMounted(() => {
   if (typeof window === 'undefined') return
   reducedMotion.value = prefersReducedMotion()
+
+  const domImg = heroImgRef.value
+  if (domImg && domImg.complete && domImg.naturalWidth > 0) {
+    heroLoaded.value = true
+    notifyBackdropReady()
+  }
+
   if (reducedMotion.value) return
 
   const canvas = canvasRef.value
@@ -441,14 +532,8 @@ onMounted(() => {
   resizeCanvas()
   fromIndex = props.activeIndex
   toIndex = props.activeIndex
-  loadSceneTexture(props.activeIndex)
-
-  window.setTimeout(() => {
-    if (destroyed) return
-    props.scenes.forEach((_, idx) => {
-      if (idx !== props.activeIndex) loadSceneTexture(idx)
-    })
-  }, 600)
+  // Reuse the SSR-discovered <img> immediately if already decoded, avoiding any duplicate fetch
+  loadSceneTexture(props.activeIndex, domImg)
 
   startTime = performance.now()
   window.addEventListener('resize', resizeCanvas, { passive: true })
@@ -465,6 +550,10 @@ onBeforeUnmount(() => {
   if (fallbackTransitionTimer !== null && typeof window !== 'undefined') {
     window.clearTimeout(fallbackTransitionTimer)
     fallbackTransitionTimer = null
+  }
+  if (nextPreloadTimer !== null && typeof window !== 'undefined') {
+    window.clearTimeout(nextPreloadTimer)
+    nextPreloadTimer = null
   }
   if (typeof window !== 'undefined') {
     window.removeEventListener('resize', resizeCanvas)
@@ -494,7 +583,25 @@ onBeforeUnmount(() => {
     aria-hidden="true"
   >
     <div class="jn-backdrop__stage" :style="stageTransformStyle">
-      <div class="jn-backdrop__fallback" :style="currentBgStyle"></div>
+      <!-- 0ms instant blurred LQIP layer eliminates blank dark void on first paint -->
+      <div class="jn-backdrop__lqip" :style="lqipStyle"></div>
+
+      <!-- SSR-rendered LCP hero image discovered immediately by browser preload scanner -->
+      <img
+        ref="heroImgRef"
+        class="jn-backdrop__hero"
+        :class="{ 'is-loaded': heroLoaded }"
+        :src="preferredHeroSrc"
+        :srcset="currentSrcset"
+        sizes="100vw"
+        width="1248"
+        height="702"
+        fetchpriority="high"
+        decoding="async"
+        alt=""
+        @load="handleHeroImgLoad"
+      />
+
       <canvas
         v-if="!reducedMotion"
         ref="canvasRef"
@@ -503,7 +610,6 @@ onBeforeUnmount(() => {
       ></canvas>
     </div>
 
-    <!-- Synchronized tonal cross-fade (plus-lighter) driven directly by transitionProgress -->
     <div class="jn-backdrop__tones">
       <div
         v-if="outgoingScene"
@@ -543,13 +649,25 @@ onBeforeUnmount(() => {
   transition: transform 0.7s ease-out;
 }
 
-.jn-backdrop__fallback {
+.jn-backdrop__lqip {
   position: absolute;
-  inset: 0;
+  inset: -24px;
   background-position: center center;
   background-size: cover;
   background-repeat: no-repeat;
-  transition: background-image 1.2s ease;
+  filter: blur(22px) saturate(1.08);
+  transform: scale(1.06);
+}
+
+.jn-backdrop__hero {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+  opacity: 1;
 }
 
 .jn-backdrop__canvas {
@@ -559,7 +677,7 @@ onBeforeUnmount(() => {
   height: 100%;
   display: block;
   opacity: 0;
-  transition: opacity 0.55s ease;
+  transition: opacity 0.45s ease;
 
   &.is-ready {
     opacity: 1;

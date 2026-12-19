@@ -12,7 +12,7 @@ import MNavLinks from './components/MNavLinks.vue'
 import AuthGuard from './components/AuthGuard.vue'
 import BackTop from './components/BackTop.vue'
 import ArticleMetadata from './components/ArticleMetadata.vue' // 字数阅读时间
-import JiangnanHome from './components/jiangnan-home/JiangnanHome.vue'
+import HomePortal from './components/home-portal/HomePortal.vue'
 
 import './styles/index.scss'
 
@@ -53,16 +53,16 @@ export default {
       defineAsyncComponent(() => import('./components/Firework.vue')),
     )
     app.component(
-      'BabyPulm',
-      defineAsyncComponent(() => import('./components/BabyPulm.vue')),
-    )
-    app.component(
       'AutoMusic',
       defineAsyncComponent(() => import('./components/AutoPlaymusic.vue')),
     )
     app.component('BackTop', BackTop)
     app.component('ArticleMetadata', ArticleMetadata)
-    app.component('JiangnanHome', JiangnanHome)
+    app.component('HomePortal', HomePortal)
+    app.component(
+      'JiangnanHome',
+      defineAsyncComponent(() => import('./components/jiangnan-home/JiangnanHome.vue')),
+    )
     app.component(
       'WorkReport',
       defineAsyncComponent(() => import('./components/work-report/WorkReport.vue')),
@@ -106,6 +106,7 @@ export default {
         () =>
           updateHomePageStyle(
             router.route.data.frontmatter?.layoutClass !== 'jiangnan-home-layout' &&
+              router.route.data.frontmatter?.layoutClass !== 'home-portal-layout' &&
               (/* /vitepress-nav-template/ 是为了兼容 GitHub Pages */
               location.pathname === '/' || location.pathname === '/vitepress-nav-template/'),
           ),
@@ -115,7 +116,12 @@ export default {
 
     if (!import.meta.env.SSR) {
       afterPageReady(async () => {
-        if (router.route.data.frontmatter.focusReading) return
+        if (
+          router.route.data.frontmatter.focusReading ||
+          router.route.data.frontmatter.layoutClass === 'jiangnan-home-layout' ||
+          router.route.data.frontmatter.layoutClass === 'home-portal-layout'
+        )
+          return
         const { loadOml2d } = await import('oh-my-live2d')
         loadOml2d({
           sayHello: false, // 不在控制台打印项目信息

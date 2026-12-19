@@ -1,8 +1,17 @@
+import pavilionDesktop from './assets/scene-pavilion.webp'
+import pavilionMobile from './assets/scene-pavilion-mobile.webp'
+import osmanthusDesktop from './assets/scene-osmanthus.webp'
+import osmanthusMobile from './assets/scene-osmanthus-mobile.webp'
+import pondDesktop from './assets/scene-pond.webp'
+import pondMobile from './assets/scene-pond-mobile.webp'
+
 export interface JiangnanScene {
   id: string
   name: string
   poem: string
   image: string
+  mobileImage: string
+  lqip: string
   rainIntensity: number
   tint: [number, number, number]
   toneGradient: string
@@ -32,12 +41,33 @@ export interface TeaMenuLink {
   href: string
 }
 
+interface NetworkInfoLike {
+  saveData?: boolean
+  effectiveType?: string
+}
+
+export function isConstrainedNetwork(): boolean {
+  if (typeof navigator === 'undefined') return false
+  const conn = (navigator as Navigator & { connection?: NetworkInfoLike }).connection
+  if (!conn) return false
+  if (conn.saveData) return true
+  return /^(slow-2g|2g|3g)$/i.test(conn.effectiveType || '')
+}
+
+export function resolveSceneImage(scene: JiangnanScene, viewportWidth?: number): string {
+  if (isConstrainedNetwork()) return scene.mobileImage
+  const w = viewportWidth ?? (typeof window !== 'undefined' ? window.innerWidth : 1440)
+  return w <= 820 ? scene.mobileImage : scene.image
+}
+
 export const JIANGNAN_SCENES: JiangnanScene[] = [
   {
     id: 'pavilion',
     name: '临水茶轩',
     poem: '黛瓦滴雨成帘，轩窗一盏暖灯映池烟',
-    image: '/images/jiangnan-home/scene-pavilion.jpg',
+    image: pavilionDesktop,
+    mobileImage: pavilionMobile,
+    lqip: 'data:image/webp;base64,UklGRpICAABXRUJQVlA4WAoAAAAgAAAAHwAAEQAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggpAAAAHAFAJ0BKiAAEgA+yViiTKelIyIwGAgA8BkJZwC4MDISqGxzU5qfdYFocF+qaixve1tSAEAA/u8/rXHta1u+cKrj85IGs7ZaUTR6y56m0a1S9DNEHxHTluEhqO1XjwFB/D/Fpmet7XNCMWxWMHTa9z+1ndhjPOmL9+v3U5VFn453ayztCBQg4cz4rwaXhufD4r2YqFDvLI9i4ZR0XwMYcGXKFyAA',
     rainIntensity: 0.55,
     tint: [0.05, 0.13, 0.14],
     toneGradient:
@@ -47,7 +77,9 @@ export const JIANGNAN_SCENES: JiangnanScene[] = [
     id: 'osmanthus',
     name: '桂雨轩窗',
     poem: '细雨润瓦金桂落，暮色微澜暖茶烟',
-    image: '/images/jiangnan-home/scene-osmanthus.jpg',
+    image: osmanthusDesktop,
+    mobileImage: osmanthusMobile,
+    lqip: 'data:image/webp;base64,UklGRoYCAABXRUJQVlA4WAoAAAAgAAAAHwAAEQAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggmAAAAFAFAJ0BKiAAEgA+vVChSyclIyGwDADgF4ljALTtssFz20ld9dVP6fPwGGv80+nBBFTMoADOKb1YpQrRgwhe5zmmTj2Ln276B+B4+WMNEe9IwT/r/dwsT4hCTQOfh00tkDqZDfq7RQqKle6wOZKkPKIiNQGKtVnJEB1GZNXN3+4y9MUt4R1mYurYFWp6QCDnEAYuPXARdgAA',
     rainIntensity: 0.48,
     tint: [0.08, 0.12, 0.13],
     toneGradient:
@@ -57,7 +89,9 @@ export const JIANGNAN_SCENES: JiangnanScene[] = [
     id: 'pond',
     name: '雨打荷池',
     poem: '青石拱桥锁薄雾，千点微澜散碧波',
-    image: '/images/jiangnan-home/scene-pond.jpg',
+    image: pondDesktop,
+    mobileImage: pondMobile,
+    lqip: 'data:image/webp;base64,UklGRpYCAABXRUJQVlA4WAoAAAAgAAAAHwAAEQAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggqAAAABAFAJ0BKiAAEgA+yVqnTaelI6IoCqjwGQllAL1YMHpDYJ58SRX/DOB3MAgmfISVVygA/ve+i38Q53/bv34Ntqzu/gdNmZtP/eHuXKrD0+8ExmZh9CIbHZ8rbQmaJeXGVfSPgpXwMbO//0KpoGD7b05IH0cPmjRNUT4JqP0gGKlwpYCekStF4n1xGdxqYrTwDTNk/1HOQAukIQlh4qBk6OwTJgmlmqAAAA==',
     rainIntensity: 0.65,
     tint: [0.04, 0.12, 0.14],
     toneGradient:
