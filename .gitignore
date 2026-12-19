@@ -38,3 +38,4 @@ package-lock.json
 /.private/recent-plans/
 /.private/inspiration-ocean/
 /.private/optimization-journal/
+docs/public/pdfjs/

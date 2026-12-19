@@ -62,6 +62,22 @@ export default {
     app.component('BackTop', BackTop)
     app.component('ArticleMetadata', ArticleMetadata)
     app.component(
+      'WorkReport',
+      defineAsyncComponent(() => import('./components/work-report/WorkReport.vue')),
+    )
+    app.component(
+      'WorkReportImage',
+      defineAsyncComponent(() => import('./components/work-report/WorkReportImage.vue')),
+    )
+    app.component(
+      'WorkReportGallery',
+      defineAsyncComponent(() => import('./components/work-report/WorkReportGallery.vue')),
+    )
+    app.component(
+      'WorkReportPdf',
+      defineAsyncComponent(() => import('./components/work-report/WorkReportPdf.vue')),
+    )
+    app.component(
       'Friends',
       defineAsyncComponent(() => import('../../other/friends/index.vue')),
     )
@@ -96,6 +112,7 @@ export default {
 
     if (!import.meta.env.SSR) {
       afterPageReady(async () => {
+        if (router.route.data.frontmatter.focusReading) return
         const { loadOml2d } = await import('oh-my-live2d')
         loadOml2d({
           sayHello: false, // 不在控制台打印项目信息

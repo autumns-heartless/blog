@@ -5,6 +5,7 @@ import { dirname, extname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { privateArticleRoutes } from './lib/private-article-routes.mjs'
 import { restoreWorkReportImages, restoreWorkReportArticle } from './lib/work-report-images.mjs'
+import { workReportLayout, workReportTraining } from './lib/work-report-layout.mjs'
 
 const rootDefault = fileURLToPath(new URL('../', import.meta.url))
 const digest = (data) => createHash('sha256').update(data).digest('hex')
@@ -119,7 +120,11 @@ export async function buildPrivateArticles(root = rootDefault) {
       ? await preview.load(join(sourceRoot, route).replaceAll('\\', '/'))
       : source
     let html = md.render(typeof renderedSource === 'string' ? renderedSource : source, env)
-    if (route === 'me/money.md') html = restoreWorkReportArticle(html)
+    if (route === 'me/money.md') {
+      html = restoreWorkReportArticle(html)
+      const gallery = await readFile(join(sourceRoot, 'me/Swiper.vue'), 'utf8')
+      html = workReportLayout(html, await workReportTraining(gallery, protectAsset))
+    }
     const urls = [...html.matchAll(/(?<![:\w-])(?:src|href|poster)="([^"]+)"/g)].map(
       (match) => match[1],
     )
@@ -128,9 +133,9 @@ export async function buildPrivateArticles(root = rootDefault) {
       html = html.split(`="${url}"`).join(`="${protectedUrl}"`)
     }
     const sfc = [
-      ...(env.sfcBlocks?.scripts || []).map((item) => item.content),
+      ...(route === 'me/money.md' ? [] : env.sfcBlocks?.scripts || []).map((item) => item.content),
       `<template><div class="private-article-body">${html}</div></template>`,
-      ...(env.sfcBlocks?.styles || []).map((item) => item.content),
+      ...(route === 'me/money.md' ? [] : env.sfcBlocks?.styles || []).map((item) => item.content),
     ].join('\n')
     const result = await build({
       configFile: false,

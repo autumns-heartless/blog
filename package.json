@@ -5,8 +5,8 @@
   "description": "基于 VitePress 打造个人前端导航网站",
   "private": true,
   "scripts": {
-    "dev": "vitepress dev docs --host --port 8372",
-    "build": "node scripts/site-navigation-catalog.mjs && vitepress build docs",
+    "dev": "node scripts/copy-pdf-runtime.mjs && vitepress dev docs --host --port 8372",
+    "build": "node scripts/copy-pdf-runtime.mjs && node scripts/site-navigation-catalog.mjs && vitepress build docs",
     "preview": "vitepress preview docs --port 8730",
     "test:steam": "node --test tests/steam-mostplayed.test.mjs",
     "test:prompts": "node --test tests/prompts.test.mjs tests/external-prompts.test.mjs tests/prompt-square-ui.test.mjs tests/prompt-catalog.test.mjs tests/prompt-translation-queue.test.mjs tests/prompt-translation-publish.test.mjs tests/content-cleanup.test.mjs tests/site-navigation.test.mjs",
@@ -26,6 +26,7 @@
     "deploy": "gh-pages -d dist -m deploy",
     "deploy:build": "npm run build && npm run deploy",
     "test:articles": "node --test tests/article-bookshelf.test.mjs",
+    "test:work-report": "node --test tests/work-report-layout.test.mjs tests/work-report-images.test.mjs tests/work-report-images-ui.test.mjs tests/private-articles.test.mjs tests/private-article-ui.test.mjs",
     "test:content-index": "node --test tests/content-catalog.test.mjs tests/content-index.test.mjs tests/content-tags.test.mjs tests/site-navigation.test.mjs tests/tag.test.mjs tests/tag-dev.test.mjs tests/word-cloud.test.mjs tests/article-bookshelf.test.mjs",
     "test:access": "cross-env NODE_ENV=test node --test tests/site-auth.test.mjs tests/site-protection.test.mjs tests/site-session-ui.test.mjs tests/site-login-presentation.test.mjs tests/personal-prompts.test.mjs tests/private-articles.test.mjs tests/private-article-ui.test.mjs tests/private-build.test.mjs",
     "check:private-build": "node scripts/check-private-build.mjs"
@@ -103,6 +104,7 @@
     "markdown-it-custom-attrs": "^1.0.2",
     "oh-my-live2d": "^0.19.3",
     "pagefind": "^1.0.4",
+    "pdfjs-dist": "5.5.207",
     "vitepress-markdown-timeline": "^1.2.1",
     "vitepress-plugin-pagefind": "^0.4.10",
     "vue3-toastify": "^0.2.1"

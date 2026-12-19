@@ -135,7 +135,7 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: MouseEvent) => {
     </template>
 
     <template #doc-after>
-      <AutoMusic />
+      <AutoMusic v-if="!frontmatter.focusReading" />
       <MDocFooter />
     </template>
   </Layout>

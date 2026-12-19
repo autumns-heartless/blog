@@ -10,6 +10,9 @@ tags:
   - 前端工程化
   - 团队管理
 privateArticle: true
+layoutClass: work-report-page
+aside: false
+focusReading: true
 ---
 
 <script setup>
