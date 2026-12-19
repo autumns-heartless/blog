@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { dirname, extname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { privateArticleRoutes } from './lib/private-article-routes.mjs'
+import { restoreWorkReportImages } from './lib/work-report-images.mjs'
 
 const rootDefault = fileURLToPath(new URL('../', import.meta.url))
 const digest = (data) => createHash('sha256').update(data).digest('hex')
@@ -95,8 +96,13 @@ export async function buildPrivateArticles(root = rootDefault) {
     return `/.netlify/functions/private-article-asset?id=${id}`
   }
   const dependencyTransforms = new Map()
-  for (const dependency of manifest.dependencies.filter((path) => path.endsWith('.ts'))) {
+  for (const dependency of manifest.dependencies.filter(
+    (path) => path.endsWith('.ts') || path === 'me/Swiper.vue',
+  )) {
     let source = await readFile(join(sourceRoot, dependency), 'utf8')
+    if (dependency === 'me/Swiper.vue') {
+      source = await restoreWorkReportImages(source, (url) => protectAsset(url, dependency))
+    }
     for (const match of [...source.matchAll(/\b(?:icon|src|link)\s*:\s*(['"])([^'"]+)\1/g)]) {
       const replacement = await protectAsset(match[2], dependency)
       source = source.split(match[1] + match[2] + match[1]).join(match[1] + replacement + match[1])
