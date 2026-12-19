@@ -1,717 +1,1791 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { bubbleStyle, excerpt, oceanPageSize } from './ocean-layout.js'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { buildThoughtRecords, excerpt, THOUGHT_CATEGORIES } from './ocean-layout.js'
+
+interface ThoughtRecord {
+  index: number
+  id: string
+  cat: string
+  settled: boolean
+  short: string
+  title: string
+  text: string
+}
+
+type ViewMode = 'ocean' | 'cabinet' | 'list'
+
+const BOTTLE_SLOTS = [
+  { left: '30.5%', top: '32%', alt: false },
+  { left: '20.5%', top: '43%', alt: true },
+  { left: '34.5%', top: '48%', alt: false },
+  { left: '42.5%', top: '43%', alt: true },
+  { left: '13.5%', top: '58%', alt: false },
+  { left: '27.5%', top: '65%', alt: true },
+  { left: '43.5%', top: '62%', alt: false },
+]
+
+const SHELL_SLOTS = [
+  { left: '6%', top: '77%', alt: true },
+  { left: '17.5%', top: '74%', alt: false },
+  { left: '36.5%', top: '78%', alt: true },
+  { left: '47.5%', top: '83%', alt: false },
+]
+
+const CABINET_SLOTS = [
+  { left: '9.5%', top: '47%' },
+  { left: '23.5%', top: '47%' },
+  { left: '11%', top: '67.5%' },
+  { left: '24.5%', top: '67.5%' },
+  { left: '44%', top: '27.5%' },
+  { left: '38.5%', top: '47%' },
+  { left: '52.5%', top: '47%' },
+  { left: '44%', top: '67.5%' },
+  { left: '67%', top: '67.5%' },
+]
 
 const props = defineProps<{ items: string[] }>()
+
+const mode = ref<ViewMode>('ocean')
+const lastWorld = ref<'ocean' | 'cabinet'>('ocean')
 const query = ref('')
-const paused = ref(false)
-const listMode = ref(false)
-const page = ref(1)
-const pageSize = ref(12)
-const active = ref<{ text: string; index: number } | null>(null)
-const dialog = ref<HTMLDialogElement>()
-const copyState = ref('复制原文')
-let trigger: HTMLElement | null = null
-let oldOverflow = ''
-const records = computed(() => props.items.map((text, index) => ({ text, index })))
-const filtered = computed(() =>
-  records.value.filter((item) =>
-    item.text.toLocaleLowerCase().includes(query.value.trim().toLocaleLowerCase()),
-  ),
-)
-const totalPages = computed(() => Math.max(1, Math.ceil(filtered.value.length / pageSize.value)))
-const visible = computed(() =>
-  filtered.value.slice((page.value - 1) * pageSize.value, page.value * pageSize.value),
-)
-watch(query, () => {
-  page.value = 1
-})
-watch(totalPages, (count) => {
-  page.value = Math.min(page.value, count)
+const activeCategory = ref<string>('全部')
+const settledOnly = ref(false)
+const tidePage = ref(0)
+const activeShelf = ref<string>('精选荣誉')
+const shelfPage = ref(0)
+const letterOpen = ref(true)
+const copyLabel = ref('复制原文')
+
+const records = computed<ThoughtRecord[]>(() => buildThoughtRecords(props.items))
+const settledCount = computed(() => records.value.filter((item) => item.settled).length)
+
+const categoryCounts = computed(() => {
+  const counts: Record<string, number> = { 全部: records.value.length }
+  for (const cat of THOUGHT_CATEGORIES) counts[cat] = 0
+  for (const item of records.value) {
+    counts[item.cat] = (counts[item.cat] || 0) + 1
+  }
+  return counts
 })
 
-async function open(item: { text: string; index: number }, event?: Event) {
-  trigger = (event?.currentTarget as HTMLElement) || null
-  active.value = item
-  copyState.value = '复制原文'
-  oldOverflow = document.body.style.overflow
-  document.body.style.overflow = 'hidden'
-  await nextTick()
-  dialog.value?.showModal()
+const currentId = ref<string>('')
+
+watch(
+  records,
+  (list) => {
+    if (!list.length) {
+      currentId.value = ''
+      return
+    }
+    if (!list.some((item) => item.id === currentId.value)) {
+      const firstSettled = list.find((item) => item.settled)
+      currentId.value = (firstSettled || list[0]).id
+    }
+  },
+  { immediate: true },
+)
+
+const filtered = computed(() => {
+  const q = query.value.trim().toLowerCase()
+  return records.value.filter((item) => {
+    if (activeCategory.value !== '全部' && item.cat !== activeCategory.value) return false
+    if (settledOnly.value && !item.settled) return false
+    if (
+      q &&
+      !item.title.toLowerCase().includes(q) &&
+      !item.text.toLowerCase().includes(q) &&
+      !item.id.includes(q)
+    )
+      return false
+    return true
+  })
+})
+
+const tideTotalPages = computed(() => Math.max(1, Math.ceil(filtered.value.length / 7)))
+const safeTidePage = computed(() => tidePage.value % tideTotalPages.value)
+const visibleBottles = computed(() => {
+  const start = safeTidePage.value * 7
+  return filtered.value.slice(start, start + 7)
+})
+const visibleShells = computed(() => records.value.filter((item) => item.settled).slice(0, 4))
+
+const shelfItems = computed(() => {
+  const q = query.value.trim().toLowerCase()
+  return records.value.filter((item) => {
+    if (activeShelf.value === '精选荣誉') {
+      if (!item.settled) return false
+    } else if (item.cat !== activeShelf.value) {
+      return false
+    }
+    if (
+      q &&
+      !item.title.toLowerCase().includes(q) &&
+      !item.text.toLowerCase().includes(q) &&
+      !item.id.includes(q)
+    )
+      return false
+    return true
+  })
+})
+
+const shelfTotalPages = computed(() => Math.max(1, Math.ceil(shelfItems.value.length / 9)))
+const safeShelfPage = computed(() => shelfPage.value % shelfTotalPages.value)
+const visibleCabinetItems = computed(() => {
+  const start = safeShelfPage.value * 9
+  return shelfItems.value.slice(start, start + 9)
+})
+
+const currentThought = computed<ThoughtRecord | null>(() => {
+  if (!records.value.length) return null
+  return records.value.find((item) => item.id === currentId.value) || records.value[0]
+})
+
+const oceanPositionLabel = computed(() => {
+  if (!currentThought.value) return ''
+  const idx = filtered.value.findIndex((item) => item.id === currentThought.value?.id)
+  if (idx >= 0) return `第 ${idx + 1} / ${filtered.value.length} 瓶`
+  return `第 ${Number(currentThought.value.id)} / ${records.value.length} 瓶`
+})
+
+const cabinetPositionLabel = computed(() => {
+  if (!currentThought.value) return ''
+  const idx = shelfItems.value.findIndex((item) => item.id === currentThought.value?.id)
+  if (idx >= 0) return `第 ${idx + 1} / ${shelfItems.value.length} 签`
+  return `第 ${Number(currentThought.value.id)} / ${records.value.length} 签`
+})
+
+const footerModeLabel = computed(() => {
+  if (mode.value === 'cabinet') return '灵感海洋 · 胡桃木海边标本柜'
+  if (mode.value === 'list') return '灵感海洋 · 全览清单视图'
+  return '灵感海洋 · 月光漂流瓶海景'
+})
+
+let copyTimer: ReturnType<typeof setTimeout> | undefined
+
+watch([query, activeCategory, settledOnly], () => {
+  tidePage.value = 0
+})
+
+watch([query, activeShelf], () => {
+  shelfPage.value = 0
+})
+
+function setMode(next: ViewMode) {
+  mode.value = next
+  if (next === 'ocean' || next === 'cabinet') lastWorld.value = next
 }
-function close() {
-  dialog.value?.close()
-  active.value = null
-  document.body.style.overflow = oldOverflow
-  trigger?.focus()
+
+function openThought(id: string) {
+  currentId.value = id
+  letterOpen.value = true
+  copyLabel.value = '复制原文'
 }
-function backdrop(event: MouseEvent) {
-  if (event.target !== dialog.value) return
-  const bounds = dialog.value.getBoundingClientRect()
-  if (
-    event.clientX < bounds.left ||
-    event.clientX > bounds.right ||
-    event.clientY < bounds.top ||
-    event.clientY > bounds.bottom
-  )
-    close()
+
+function openFromList(id: string) {
+  openThought(id)
+  setMode(lastWorld.value)
 }
-async function copy() {
-  if (!active.value) return
+
+function putBack() {
+  letterOpen.value = false
+}
+
+function activePool(): ThoughtRecord[] {
+  if (mode.value === 'cabinet') {
+    return shelfItems.value.length ? shelfItems.value : records.value
+  }
+  return filtered.value.length ? filtered.value : records.value
+}
+
+function fishRandom() {
+  if (mode.value === 'list') setMode(lastWorld.value)
+  const pool = activePool()
+  if (!pool.length) return
+  const candidates = pool.length > 1 ? pool.filter((item) => item.id !== currentId.value) : pool
+  const picked = candidates[Math.floor(Math.random() * candidates.length)]
+  if (picked) openThought(picked.id)
+}
+
+function stepThought(dir: number) {
+  const pool = activePool()
+  if (!pool.length) return
+  const idx = pool.findIndex((item) => item.id === currentId.value)
+  const nextIdx = idx === -1 ? 0 : (idx + dir + pool.length) % pool.length
+  openThought(pool[nextIdx].id)
+}
+
+function rotateTide() {
+  tidePage.value = (safeTidePage.value + 1) % tideTotalPages.value
+}
+
+function rotateShelf() {
+  shelfPage.value = (safeShelfPage.value + 1) % shelfTotalPages.value
+}
+
+function resetFilters() {
+  query.value = ''
+  activeCategory.value = '全部'
+  settledOnly.value = false
+  activeShelf.value = '精选荣誉'
+  tidePage.value = 0
+  shelfPage.value = 0
+}
+
+async function copyCurrent() {
+  if (!currentThought.value) return
   try {
-    await navigator.clipboard.writeText(active.value.text)
-    copyState.value = '已复制'
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(currentThought.value.text)
+    }
+    copyLabel.value = '已复制 ✓'
+    clearTimeout(copyTimer)
+    copyTimer = setTimeout(() => {
+      copyLabel.value = '复制原文'
+    }, 1600)
   } catch {
-    copyState.value = '复制失败，请选中文本复制'
+    copyLabel.value = '复制失败，请选中文本复制'
   }
 }
-function randomThought(event: Event) {
-  if (filtered.value.length)
-    open(filtered.value[Math.floor(Math.random() * filtered.value.length)], event)
-}
-function resize() {
-  pageSize.value = oceanPageSize(window.innerWidth)
-}
-onMounted(() => {
-  resize()
-  window.addEventListener('resize', resize)
-  paused.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-})
+
 onBeforeUnmount(() => {
-  window.removeEventListener('resize', resize)
-  if (active.value) document.body.style.overflow = oldOverflow
+  clearTimeout(copyTimer)
 })
 </script>
 
 <template>
-  <section
-    class="ocean-world"
-    :class="{ 'is-paused': paused || active, 'is-list': listMode }"
-    data-pagefind-ignore
-  >
-    <div class="ocean-light" aria-hidden="true"></div>
-    <header class="ocean-heading">
-      <div>
-        <p class="ocean-prelude">念头不必完整，也值得留下。</p>
-        <h1>
-          灵感海洋
-          <span class="heading-wave" aria-hidden="true">～</span>
-        </h1>
-        <p class="ocean-description">让零散的想法，在这里慢慢相遇。</p>
-      </div>
-      <button
-        class="ocean-discover"
-        type="button"
-        @click="randomThought"
-        :disabled="!filtered.length"
-      >
-        <svg viewBox="0 0 32 32" aria-hidden="true">
-          <path d="M16 3v26M3 16h26M7 7l18 18M25 7 7 25" />
-          <circle cx="16" cy="16" r="8" />
-        </svg>
-        捞一个念头
-      </button>
-    </header>
+  <section class="ocean-world" data-pagefind-ignore>
+    <div class="ocean-shell">
+      <header class="ocean-header">
+        <div class="header-top">
+          <div class="brand-group">
+            <div>
+              <p class="brand-prelude">念头不必完整，也值得留下。</p>
+              <div class="brand-title-row">
+                <h1>灵感海洋</h1>
+                <span class="brand-subtitle">让零散的想法，在这里慢慢相遇。</span>
+              </div>
+            </div>
+            <span class="stats-pill font-mono-sc">
+              {{ records.length }} 个念头 · {{ settledCount }} 个已沉淀
+            </span>
+          </div>
 
-    <div class="ocean-tools">
-      <label class="ocean-search">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="10.5" cy="10.5" r="6.5" />
-          <path d="m16 16 4 4" />
-        </svg>
-        <input
-          v-model="query"
-          type="search"
-          placeholder="寻找一个词，一种想法…"
-          aria-label="搜索灵感"
-        />
-      </label>
-      <div class="ocean-modes">
-        <button type="button" :aria-pressed="paused" :disabled="listMode" @click="paused = !paused">
-          {{ paused ? '继续漂浮' : '暂停漂浮' }}
-        </button>
-        <button type="button" :aria-pressed="listMode" @click="listMode = !listMode">
-          {{ listMode ? '气泡视图' : '清单视图' }}
-        </button>
-      </div>
-    </div>
+          <div class="header-controls">
+            <label class="search-wrap">
+              <input
+                v-model="query"
+                type="search"
+                placeholder="寻找一个词…"
+                aria-label="搜索灵感"
+                class="search-input"
+              />
+              <span class="search-icon" aria-hidden="true">⌕</span>
+            </label>
 
-    <p class="ocean-count" role="status" aria-live="polite">
-      {{ query ? `找到 ${filtered.length} 个念头` : `${items.length} 个念头，正在这片海里` }}
-      <span v-if="!listMode && filtered.length">轻触气泡，展开原文</span>
-    </p>
+            <button type="button" class="buoy-btn" :disabled="!records.length" @click="fishRandom">
+              <span aria-hidden="true">✦</span>
+              <span>捞一个念头</span>
+            </button>
 
-    <div v-if="!filtered.length" class="ocean-empty">
-      <span aria-hidden="true">◌</span>
-      <h2>这片海还没有这个词</h2>
-      <button type="button" @click="query = ''">看看所有念头</button>
-    </div>
-    <ul v-else-if="listMode" class="ocean-list" aria-label="灵感清单">
-      <li v-for="item in filtered" :key="item.index">
-        <button type="button" @click="open(item, $event)">
-          <span class="thought-number">{{ String(item.index + 1).padStart(2, '0') }}</span>
-          <span>{{ excerpt(item.text, 150) }}</span>
-          <span aria-hidden="true">↗</span>
-        </button>
-      </li>
-    </ul>
-    <div v-else class="ocean-surface" role="list" aria-label="漂浮的灵感气泡">
-      <div
-        v-for="(item, index) in visible"
-        :key="item.index"
-        class="bubble-cell"
-        role="listitem"
-        :style="bubbleStyle(index)"
-      >
-        <button
-          class="thought-bubble"
-          type="button"
-          :aria-label="`念头 ${item.index + 1}：${excerpt(item.text, 100)}`"
-          @click="open(item, $event)"
-        >
-          <span class="bubble-glint" aria-hidden="true"></span>
-          <span class="bubble-copy">{{ excerpt(item.text) }}</span>
-          <span class="bubble-open">
-            {{ item.text.length > 52 ? '展开念头' : '读一读' }}
-            <span aria-hidden="true">↗</span>
-          </span>
-        </button>
-      </div>
-    </div>
-
-    <footer class="ocean-footer">
-      <p>不急着给答案，先让想法有个归处。</p>
-      <nav v-if="!listMode && filtered.length" aria-label="灵感分页">
-        <button type="button" :disabled="page <= 1" @click="page--" aria-label="上一片海">←</button>
-        <span>{{ page }} / {{ totalPages }}</span>
-        <button type="button" :disabled="page >= totalPages" @click="page++" aria-label="下一片海">
-          →
-        </button>
-      </nav>
-    </footer>
-
-    <dialog
-      v-if="active"
-      ref="dialog"
-      class="thought-dialog"
-      aria-labelledby="thought-title"
-      @cancel.prevent="close"
-      @click="backdrop"
-    >
-      <header>
-        <div>
-          <p>从海里捞起的念头</p>
-          <h2 id="thought-title">灵感 {{ String(active.index + 1).padStart(2, '0') }}</h2>
+            <div class="mode-capsule" role="tablist" aria-label="视图切换">
+              <button
+                type="button"
+                role="tab"
+                :aria-selected="mode === 'ocean'"
+                class="mode-capsule-btn"
+                :class="{ 'is-active': mode === 'ocean' }"
+                @click="setMode('ocean')"
+              >
+                漂流海景
+              </button>
+              <button
+                type="button"
+                role="tab"
+                :aria-selected="mode === 'cabinet'"
+                class="mode-capsule-btn"
+                :class="{ 'is-active': mode === 'cabinet' }"
+                @click="setMode('cabinet')"
+              >
+                标本展柜
+              </button>
+              <button
+                type="button"
+                role="tab"
+                :aria-selected="mode === 'list'"
+                class="mode-capsule-btn"
+                :class="{ 'is-active': mode === 'list' }"
+                @click="setMode('list')"
+              >
+                清单视图
+              </button>
+            </div>
+          </div>
         </div>
-        <button class="thought-close" type="button" aria-label="关闭原文" @click="close" autofocus>
-          ×
-        </button>
+
+        <div v-if="mode !== 'cabinet'" class="filter-bar">
+          <div class="pill-group">
+            <button
+              v-for="cat in ['全部', ...THOUGHT_CATEGORIES]"
+              :key="cat"
+              type="button"
+              class="cat-pill"
+              :class="{ 'is-active': activeCategory === cat }"
+              @click="activeCategory = cat"
+            >
+              {{ cat }} ({{ categoryCounts[cat] || 0 }})
+            </button>
+          </div>
+
+          <div class="filter-actions">
+            <button
+              type="button"
+              class="settled-filter-btn"
+              :class="{ 'is-active': settledOnly }"
+              :aria-pressed="settledOnly"
+              @click="settledOnly = !settledOnly"
+            >
+              ✦ 只看已沉淀 ({{ settledCount }})
+            </button>
+            <button
+              v-if="mode === 'ocean'"
+              type="button"
+              class="glass-tide-btn"
+              :disabled="tideTotalPages <= 1"
+              @click="rotateTide"
+            >
+              <span>换一片潮汐</span>
+              <span class="tide-dot" aria-hidden="true">·</span>
+              <span class="font-mono-sc tide-page">
+                {{ safeTidePage + 1 }} / {{ tideTotalPages }}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div v-else class="filter-bar">
+          <div class="pill-group">
+            <button
+              type="button"
+              class="shelf-pill"
+              :class="{ 'is-active': activeShelf === '精选荣誉' }"
+              @click="activeShelf = '精选荣誉'"
+            >
+              ✦ 精选荣誉柜 ({{ settledCount }})
+            </button>
+            <button
+              v-for="cat in THOUGHT_CATEGORIES"
+              :key="cat"
+              type="button"
+              class="shelf-pill"
+              :class="{ 'is-active': activeShelf === cat }"
+              @click="activeShelf = cat"
+            >
+              {{ cat }}柜 ({{ categoryCounts[cat] || 0 }})
+            </button>
+          </div>
+
+          <button
+            type="button"
+            class="museum-plaque shelf-rotate-btn"
+            :disabled="shelfTotalPages <= 1"
+            @click="rotateShelf"
+          >
+            <span>换一组展品</span>
+            <span class="font-mono-sc shelf-page-ind">
+              {{ safeShelfPage + 1 }} / {{ shelfTotalPages }}
+            </span>
+          </button>
+        </div>
       </header>
-      <div class="thought-original" tabindex="0">{{ active.text }}</div>
-      <footer>
-        <span>保留当时的表达</span>
-        <button type="button" @click="copy">{{ copyState }}</button>
+
+      <!-- WORLD 1: OCEAN DRIFT BOTTLES -->
+      <main v-show="mode === 'ocean'" class="stage-ocean">
+        <img
+          src="/images/inspiration/ocean_drift_bottles.jpg"
+          alt="月光深海与玻璃漂流瓶实景"
+          class="stage-bg"
+        />
+        <div class="stage-scrim-right" aria-hidden="true"></div>
+
+        <div v-if="!filtered.length" class="ocean-empty">
+          <p class="empty-title">这片海还没有这个词</p>
+          <p class="empty-desc">换个关键词，或重置筛选查看全部念头。</p>
+          <button type="button" class="buoy-btn" @click="resetFilters">看看所有念头</button>
+        </div>
+
+        <template v-else>
+          <div class="ocean-hotspots">
+            <button
+              v-for="(item, idx) in visibleBottles"
+              :key="`bottle-${item.id}`"
+              type="button"
+              class="hotspot-tag twine-tag ocean-bottle-tag"
+              :class="[
+                BOTTLE_SLOTS[idx]?.alt ? 'float-drift-alt' : 'float-drift',
+                { 'is-active': letterOpen && currentThought?.id === item.id },
+              ]"
+              :style="{
+                left: BOTTLE_SLOTS[idx]?.left,
+                top: BOTTLE_SLOTS[idx]?.top,
+              }"
+              :aria-label="`展开第 ${item.id} 条念头：${item.title}`"
+              @click="openThought(item.id)"
+            >
+              <span class="font-mono-sc tag-num">#{{ item.id }}</span>
+              <span>{{ item.short }}</span>
+            </button>
+
+            <button
+              v-for="(item, idx) in visibleShells"
+              :key="`shell-${item.id}`"
+              type="button"
+              class="hotspot-tag twine-tag is-settled ocean-shell-tag"
+              :class="[
+                SHELL_SLOTS[idx]?.alt ? 'float-drift-alt' : 'float-drift',
+                { 'is-active': letterOpen && currentThought?.id === item.id },
+              ]"
+              :style="{
+                left: SHELL_SLOTS[idx]?.left,
+                top: SHELL_SLOTS[idx]?.top,
+              }"
+              :aria-label="`展开已沉淀念头 ${item.id}：${item.title}`"
+              @click="openThought(item.id)"
+            >
+              <span class="shell-star" aria-hidden="true">✦</span>
+              <span class="font-mono-sc tag-num">#{{ item.id }}</span>
+              <span>{{ item.short }}</span>
+            </button>
+          </div>
+
+          <aside class="ocean-aside">
+            <article v-if="letterOpen && currentThought" class="parchment-sheet">
+              <div class="parchment-head">
+                <div class="parchment-meta">
+                  <span class="font-mono-sc meta-id">#{{ currentThought.id }}</span>
+                  <span class="meta-cat">{{ currentThought.cat }}</span>
+                  <span v-if="currentThought.settled" class="meta-settled">✦ 已沉淀</span>
+                </div>
+                <div class="wax-seal" aria-hidden="true" title="软木塞封蜡">印</div>
+              </div>
+
+              <h2 class="parchment-title">{{ currentThought.title }}</h2>
+
+              <div class="parchment-body-wrap">
+                <p class="parchment-body thought-original">
+                  {{ currentThought.text }}
+                </p>
+              </div>
+
+              <div class="parchment-foot-meta">
+                <span class="quote-note">「保留当时的表达」</span>
+                <span class="font-mono-sc">{{ oceanPositionLabel }}</span>
+              </div>
+
+              <div class="parchment-actions">
+                <button type="button" class="parchment-btn-primary" @click="fishRandom">
+                  再捞一瓶
+                </button>
+                <button type="button" class="parchment-btn" @click="copyCurrent">
+                  {{ copyLabel }}
+                </button>
+                <button
+                  type="button"
+                  class="parchment-btn parchment-btn-sm"
+                  @click="stepThought(-1)"
+                >
+                  ← 上一条
+                </button>
+                <button
+                  type="button"
+                  class="parchment-btn parchment-btn-sm"
+                  @click="stepThought(1)"
+                >
+                  下一条 →
+                </button>
+              </div>
+
+              <button type="button" class="put-back-btn" @click="putBack">放回海里</button>
+            </article>
+
+            <div v-else class="letter-empty">
+              <p class="empty-title">漂流瓶已放回深海</p>
+              <p class="empty-desc">点击左侧海面上的任意麻绳纸签，或再捞一瓶新的念头。</p>
+              <button type="button" class="buoy-btn" @click="fishRandom">再捞一瓶</button>
+            </div>
+          </aside>
+        </template>
+      </main>
+
+      <!-- WORLD 2: WALNUT CURIO CABINET -->
+      <section v-show="mode === 'cabinet'" class="stage-cabinet">
+        <img
+          src="/images/inspiration/walnut_curio_cabinet.jpg"
+          alt="胡桃木暖光射灯海边标本柜与实木桌面"
+          class="stage-bg"
+        />
+
+        <div v-if="!shelfItems.length" class="ocean-empty">
+          <p class="empty-title">这格展柜还没有这个词</p>
+          <p class="empty-desc">换个展柜分类，或清空关键词查看全部藏品。</p>
+          <button type="button" class="museum-plaque empty-reset-btn" @click="resetFilters">
+            看看所有念头
+          </button>
+        </div>
+
+        <template v-else>
+          <div class="cabinet-hotspots">
+            <button
+              v-for="(item, idx) in visibleCabinetItems"
+              :key="`cabinet-${item.id}`"
+              type="button"
+              class="hotspot-tag museum-plaque cabinet-slot-tag"
+              :class="{
+                'is-settled': item.settled,
+                'is-active': letterOpen && currentThought?.id === item.id,
+              }"
+              :style="{
+                left: CABINET_SLOTS[idx]?.left,
+                top: CABINET_SLOTS[idx]?.top,
+              }"
+              :aria-label="`查看标本 ${item.id}：${item.title}`"
+              @click="openThought(item.id)"
+            >
+              <span v-if="item.settled" aria-hidden="true">✦</span>
+              <span>#{{ item.id }} {{ item.short }}</span>
+            </button>
+
+            <button type="button" class="museum-plaque is-settled cylinder-cta" @click="fishRandom">
+              ✦ 捞一个念头 · 轻叩抽签筒
+            </button>
+          </div>
+
+          <div class="cabinet-desk-wrap">
+            <article v-if="letterOpen && currentThought" class="desk-stationery">
+              <div class="desk-left">
+                <div class="crimson-seal" aria-hidden="true">印</div>
+                <div class="desk-copy">
+                  <div class="desk-meta">
+                    <span class="font-mono-sc desk-id">#{{ currentThought.id }}</span>
+                    <span class="desk-cat">{{ currentThought.cat }}</span>
+                    <span v-if="currentThought.settled" class="meta-settled">✦ 已沉淀</span>
+                    <span class="desk-quote">保留当时的表达</span>
+                  </div>
+                  <h2 class="desk-title">{{ currentThought.title }}</h2>
+                  <p class="desk-body thought-original">
+                    {{ currentThought.text }}
+                  </p>
+                </div>
+              </div>
+
+              <div class="desk-right">
+                <div class="desk-btn-grid">
+                  <button type="button" class="walnut-btn" @click="fishRandom">再抽一签</button>
+                  <button type="button" class="ivory-btn" @click="copyCurrent">
+                    {{ copyLabel }}
+                  </button>
+                </div>
+                <div class="desk-btn-grid">
+                  <button type="button" class="ivory-btn ivory-btn-sm" @click="stepThought(-1)">
+                    ← 上一条
+                  </button>
+                  <button type="button" class="ivory-btn ivory-btn-sm" @click="stepThought(1)">
+                    下一条 →
+                  </button>
+                </div>
+                <div class="desk-foot">
+                  <span class="font-mono-sc">{{ cabinetPositionLabel }}</span>
+                  <button type="button" class="desk-put-back" @click="putBack">放回标本柜</button>
+                </div>
+              </div>
+            </article>
+
+            <div v-else class="desk-empty">
+              <div>
+                <p class="desk-empty-title">标本信笺已收回木柜</p>
+                <p class="desk-empty-desc">轻触上方任意黄铜铭牌，或轻叩右上角抽签筒再抽一签。</p>
+              </div>
+              <button type="button" class="museum-plaque desk-empty-btn" @click="fishRandom">
+                再抽一签
+              </button>
+            </div>
+          </div>
+        </template>
+      </section>
+
+      <!-- WORLD 3: LIST VIEW -->
+      <section v-show="mode === 'list'" class="stage-list">
+        <div class="list-head">
+          <div>
+            <h2>全部念头清单</h2>
+            <p class="list-summary">
+              当前显示 {{ filtered.length }} 条念头 · 点击任意条目可在实景中展开
+            </p>
+          </div>
+          <button type="button" class="buoy-btn" @click="setMode(lastWorld)">返回实景</button>
+        </div>
+
+        <div v-if="!filtered.length" class="ocean-empty ocean-empty-inline">
+          <p class="empty-title">这片海还没有这个词</p>
+          <p class="empty-desc">换个关键词，或重置筛选查看全部念头。</p>
+          <button type="button" class="buoy-btn" @click="resetFilters">看看所有念头</button>
+        </div>
+
+        <ul v-else class="ocean-list" aria-label="灵感清单">
+          <li v-for="item in filtered" :key="item.id">
+            <button
+              type="button"
+              class="list-card"
+              :class="{ 'is-settled': item.settled }"
+              @click="openFromList(item.id)"
+            >
+              <div class="list-card-top">
+                <div class="list-card-title-wrap">
+                  <span class="font-mono-sc list-card-id">#{{ item.id }}</span>
+                  <span class="list-card-title">{{ item.title }}</span>
+                </div>
+                <div class="list-card-badges">
+                  <span v-if="item.settled" class="list-settled-badge">✦ 已沉淀</span>
+                  <span class="list-cat-badge">{{ item.cat }}</span>
+                </div>
+              </div>
+              <p class="list-card-text">{{ excerpt(item.text, 110) }}</p>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <footer class="ocean-footer">
+        <span>不急着给答案，先让想法有个归处。</span>
+        <span>{{ footerModeLabel }}</span>
       </footer>
-    </dialog>
+    </div>
   </section>
 </template>
 
 <style scoped>
 .ocean-world {
-  --ocean-ink: #143f4e;
-  --ocean-muted: #577c87;
-  --ocean-line: #4b99ad36;
-  --ocean-glass: #ffffff6b;
-  position: relative;
-  isolation: isolate;
   min-height: calc(100svh - 64px);
-  padding: 52px max(28px, calc((100% - 1280px) / 2)) 24px;
-  overflow: hidden;
-  color: var(--ocean-ink);
-  background: radial-gradient(ellipse at 56% 0, #f6ffff 0, transparent 52%),
-    linear-gradient(160deg, #daedf2, #d2e7e5 60%, #e8f1e8);
+  background: #050d1a;
+  color: #eef5ff;
+  font-family: 'Noto Sans SC', system-ui, -apple-system, sans-serif;
 }
+
 :global(.dark .ocean-world) {
-  --ocean-ink: #def3ef;
-  --ocean-muted: #95bdc7;
-  --ocean-line: #87d2dd2e;
-  --ocean-glass: #123f504d;
-  background: radial-gradient(ellipse at 52% -18%, #245869 0, transparent 55%),
-    radial-gradient(ellipse at 90% 85%, #17475180, transparent 60%), #081f2c;
+  background: #050d1a;
 }
-.ocean-light {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.65;
-  background-image: radial-gradient(circle, #b6e5e7 0 1px, transparent 2px),
-    radial-gradient(circle, #85cbd077 0 1px, transparent 2px);
-  background-size: 167px 193px, 279px 271px;
-  background-position: 11px 28px, 90px 70px;
-  mask-image: linear-gradient(transparent, #000 28%, #000 80%, transparent);
-}
-.ocean-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  position: relative;
-}
-.ocean-prelude {
-  color: var(--ocean-muted);
-  font-size: 13px;
-  margin: 0 0 10px;
-}
-.ocean-heading h1 {
-  font-family: 'Songti SC', 'STSong', 'SimSun', serif;
-  font-size: clamp(38px, 4.2vw, 58px);
-  font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: 0.12em;
-  margin: 0;
-}
-.heading-wave {
-  display: inline-block;
-  color: #6eafb4;
-  margin-left: 10px;
-  font-size: 0.7em;
-  vertical-align: middle;
-}
-.ocean-description {
-  margin: 12px 0 0;
-  color: var(--ocean-muted);
-  font-size: 14px;
-}
-.ocean-discover {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 0 12px 16px;
-  color: var(--ocean-ink);
-  font-size: 14px;
-}
-.ocean-discover svg {
-  width: 34px;
-  height: 34px;
-  stroke: currentColor;
-  stroke-width: 0.8;
-  fill: none;
-  transition: transform 0.6s;
-}
-.ocean-discover:hover svg {
-  transform: rotate(90deg);
-}
-.ocean-tools {
-  display: flex;
-  gap: 24px;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 34px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--ocean-line);
-}
-.ocean-search {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  flex: 1;
-  max-width: 430px;
-}
-.ocean-search svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  flex: none;
-}
-.ocean-search input {
+
+.ocean-shell {
   width: 100%;
-  font: inherit;
-  font-size: 14px;
-  background: transparent;
-  border: none;
-  outline-offset: 6px;
-  padding: 8px 0;
-  color: var(--ocean-ink);
-}
-.ocean-search input::placeholder {
-  color: var(--ocean-muted);
-}
-.ocean-modes {
-  display: flex;
-  gap: 7px;
-}
-.ocean-modes button {
-  font-size: 12px;
-  padding: 8px 13px;
-  border: 1px solid var(--ocean-line);
-  border-radius: 30px;
-  color: var(--ocean-muted);
-}
-.ocean-modes button[aria-pressed='true'] {
-  background: var(--ocean-glass);
-  color: var(--ocean-ink);
-}
-.ocean-world button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-.ocean-world button:focus-visible,
-.ocean-world input:focus-visible {
-  outline: 2px solid #2998aa;
-  outline-offset: 5px;
-}
-.ocean-count {
-  font-size: 12px;
-  color: var(--ocean-muted);
-  margin: 16px 0 0;
-  display: flex;
-  justify-content: space-between;
-}
-.ocean-count > span {
-  opacity: 0.7;
-}
-.ocean-surface {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px 20px;
-  min-height: 640px;
-  padding: 18px 0;
-}
-.bubble-cell {
-  display: grid;
-  place-items: center;
-  min-width: 0;
-  min-height: 205px;
-}
-@media (min-width: 1024px) {
-  .bubble-cell:nth-child(4n + 2) {
-    transform: translateY(20px);
-  }
-  .bubble-cell:nth-child(4n + 3) {
-    transform: translateY(-8px);
-  }
-}
-.thought-bubble {
-  position: relative;
+  max-width: 1440px;
+  margin: 0 auto;
+  min-height: calc(100svh - 64px);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  width: min(var(--size), calc(100% - 14px));
-  max-width: 240px;
-  aspect-ratio: 1;
-  padding: 23px;
-  border-radius: 50%;
-  border: 1px solid hsl(var(--hue) 50% 67% / 0.66);
-  color: var(--ocean-ink);
-  text-align: center;
-  background: radial-gradient(circle at 28% 23%, #ffffff8a, transparent 42%),
-    radial-gradient(circle at 74% 80%, hsl(var(--hue) 68% 78% / 0.3), transparent 68%),
-    hsl(var(--hue) 75% 95% / 0.26);
-  box-shadow: inset 0 0 25px #fff5, inset -5px -10px 30px hsl(var(--hue) 65% 65% / 0.15),
-    0 12px 32px #1b596509;
-  animation: ocean-drift var(--duration) ease-in-out var(--delay) infinite;
-  transition: border-color 0.3s, box-shadow 0.3s;
 }
-:global(.dark .thought-bubble) {
-  border-color: hsl(var(--hue) 58% 69% / 0.4);
-  background: radial-gradient(circle at 25% 18%, #d7ffff28, transparent 43%),
-    radial-gradient(circle at 75% 85%, hsl(var(--hue) 73% 60% / 0.16), transparent 65%), #173d4d33;
-  box-shadow: inset 0 0 18px #b8f8ff0b, inset -5px -10px 35px #51b4c110, 0 12px 32px #0000000a;
-}
-.bubble-glint {
-  position: absolute;
-  left: 24%;
-  top: 11%;
-  width: 28%;
-  height: 11%;
-  border-radius: 50%;
-  border-top: 2px solid #f3ffff99;
-  transform: rotate(-36deg);
-  opacity: 0.65;
-}
-.bubble-copy {
-  font-size: clamp(12px, 1.1vw, 15px);
-  line-height: 1.7;
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-}
-.bubble-open {
-  font-size: 10px;
-  color: var(--ocean-muted);
-  opacity: 0.7;
-}
-.thought-bubble:hover,
-.thought-bubble:focus-visible {
-  animation-play-state: paused;
-  border-color: #86dce8;
-  box-shadow: inset 0 0 26px #a9ffff22, 0 0 25px #65cbd51a;
-}
-.is-paused .thought-bubble {
-  animation-play-state: paused;
-}
-@keyframes ocean-drift {
-  0%,
-  100% {
-    transform: translate(-5px, 6px) rotate(var(--tilt));
-  }
-  50% {
-    transform: translate(5px, -7px) rotate(calc(var(--tilt) * -1));
-  }
-}
-.ocean-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  border-top: 1px solid var(--ocean-line);
-  padding-top: 18px;
-  font-size: 12px;
-  color: var(--ocean-muted);
-}
-.ocean-footer p {
-  margin: 0;
-}
-.ocean-footer nav {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-.ocean-footer button {
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--ocean-line);
-  border-radius: 50%;
-  font-size: 18px;
-}
-.ocean-empty {
-  min-height: 430px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 20px;
-}
-.ocean-empty > span {
-  font-size: 90px;
-  color: var(--ocean-muted);
-}
-.ocean-empty h2 {
-  font-size: 18px;
-  font-weight: 400;
-}
-.ocean-empty button {
-  text-decoration: underline;
-}
-.ocean-list {
-  padding: 12px 0 30px;
-  list-style: none;
-  margin: 0;
-  min-height: 450px;
-}
-.ocean-list li {
-  border-bottom: 1px solid var(--ocean-line);
-}
-.ocean-list button {
-  display: grid;
-  grid-template-columns: 30px 1fr 20px;
-  gap: 18px;
-  padding: 23px 4px;
-  text-align: left;
-  width: 100%;
-  font-size: 14px;
-  line-height: 1.8;
-}
-.thought-number {
-  font-size: 11px;
-  color: var(--ocean-muted);
+
+.font-mono-sc {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   font-variant-numeric: tabular-nums;
 }
-.thought-dialog {
-  width: min(700px, calc(100vw - 32px));
-  max-width: none;
-  max-height: min(82svh, 800px);
-  padding: 0;
-  margin: auto;
-  color: #204955;
-  border: 1px solid #90bdc4;
-  border-radius: 25px;
-  background: #eff7f6;
-  box-shadow: 0 30px 130px #00151d99;
+
+.ocean-header {
+  position: relative;
+  z-index: 20;
+  padding: 16px 32px 14px;
+  background: linear-gradient(
+    180deg,
+    rgba(4, 10, 22, 0.95) 0%,
+    rgba(7, 19, 39, 0.9) 60%,
+    rgba(8, 23, 46, 0.78) 100%
+  );
+  border-bottom: 1px solid rgba(186, 230, 253, 0.12);
 }
-:global(.dark .thought-dialog) {
-  color: #d9eceb;
-  background: #102d39;
-  border-color: #476d78;
-}
-.thought-dialog[open] {
+
+.header-top {
   display: flex;
-  flex-direction: column;
-}
-.thought-dialog::backdrop {
-  background: #03141bc2;
-  backdrop-filter: blur(8px);
-}
-.thought-dialog header {
-  display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 26px 30px 20px;
+  justify-content: space-between;
   gap: 16px;
-  border-bottom: 1px solid #76969c33;
+  flex-wrap: wrap;
 }
-.thought-dialog header p {
-  font-size: 12px;
-  opacity: 0.6;
-  margin: 0 0 4px;
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
 }
-.thought-dialog h2 {
-  font-size: 25px;
-  font-family: 'Songti SC', 'STSong', serif;
-  font-weight: 400;
+
+.brand-prelude {
+  margin: 0 0 2px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: rgba(186, 230, 253, 0.75);
+}
+
+.brand-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.brand-title-row h1 {
   margin: 0;
+  font-family: 'Noto Serif SC', 'Songti SC', Georgia, serif;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #f6f9ff;
 }
-.thought-close {
-  font-size: 26px;
-  width: 36px;
+
+.brand-subtitle {
+  font-size: 12px;
+  color: rgba(224, 242, 254, 0.75);
+}
+
+.stats-pill {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: rgba(8, 47, 73, 0.7);
+  border: 1px solid rgba(125, 211, 252, 0.22);
+  color: rgba(186, 230, 253, 0.88);
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.search-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.search-input {
+  width: 176px;
   height: 36px;
-  border-radius: 50%;
-  background: #7aa0aa22;
+  padding: 0 32px 0 12px;
+  font-size: 12px;
+  border-radius: 9999px;
+  background: rgba(10, 26, 51, 0.88);
+  border: 1px solid rgba(186, 230, 253, 0.22);
+  color: #f0f9ff;
 }
-.thought-original {
-  overflow: auto;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  font-size: 16px;
-  line-height: 2;
-  padding: 26px 30px 34px;
+
+.search-input::placeholder {
+  color: rgba(186, 230, 253, 0.6);
 }
-.thought-dialog footer {
+
+.search-input:focus-visible {
+  outline: 2px solid #fcd34d;
+  outline-offset: 2px;
+}
+
+.search-icon {
+  position: absolute;
+  right: 12px;
+  font-size: 12px;
+  color: rgba(186, 230, 253, 0.8);
+  pointer-events: none;
+}
+
+.buoy-btn {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  background: linear-gradient(180deg, #f8d47c 0%, #d99b38 100%);
+  color: #241605;
+  border: 1px solid #ffe9ad;
+  box-shadow: 0 0 22px rgba(246, 198, 94, 0.45), 0 4px 12px rgba(0, 0, 0, 0.4);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.buoy-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 0 28px rgba(246, 198, 94, 0.65), 0 6px 16px rgba(0, 0, 0, 0.5);
+}
+
+.buoy-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mode-capsule {
+  height: 36px;
+  padding: 4px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(8, 20, 40, 0.78);
+  border: 1px solid rgba(186, 230, 253, 0.25);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+.mode-capsule-btn {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  font-size: 12px;
+  color: rgba(224, 242, 254, 0.75);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.mode-capsule-btn:hover {
+  color: #ffffff;
+}
+
+.mode-capsule-btn.is-active {
+  background: linear-gradient(180deg, #f8d47c 0%, #d99b38 100%);
+  color: #241605;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(246, 198, 94, 0.35);
+}
+
+.filter-bar {
+  margin-top: 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border-top: 1px solid #76969c33;
-  padding: 18px 30px;
+  flex-wrap: wrap;
 }
-.thought-dialog footer span {
-  opacity: 0.55;
-  font-size: 11px;
+
+.pill-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
-.thought-dialog footer button {
-  padding: 8px 16px;
-  border: 1px solid #76969c77;
-  border-radius: 24px;
+
+.filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cat-pill {
+  padding: 4px 12px;
+  border-radius: 9999px;
   font-size: 12px;
+  font-weight: 500;
+  background: transparent;
+  border: 1px solid rgba(186, 230, 253, 0.16);
+  color: rgba(186, 230, 253, 0.8);
+  cursor: pointer;
 }
-@media (640px <= width < 1024px) {
-  .ocean-surface {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+.cat-pill:hover {
+  color: #ffffff;
+}
+
+.cat-pill.is-active {
+  background: rgba(224, 242, 254, 0.16);
+  border-color: rgba(186, 230, 253, 0.38);
+  color: #ffffff;
+}
+
+.settled-filter-btn {
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(252, 211, 77, 0.3);
+  color: #fde68a;
+  cursor: pointer;
+}
+
+.settled-filter-btn.is-active {
+  background: rgba(251, 191, 36, 0.25);
+  border-color: rgba(252, 211, 77, 0.72);
+}
+
+.glass-tide-btn {
+  padding: 4px 14px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  background: rgba(14, 38, 72, 0.62);
+  border: 1px solid rgba(165, 220, 255, 0.35);
+  color: #e0f2fe;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 14px rgba(2, 8, 20, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.glass-tide-btn:hover:not(:disabled) {
+  background: rgba(20, 52, 96, 0.78);
+  border-color: rgba(248, 212, 124, 0.65);
+}
+
+.glass-tide-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.tide-dot {
+  opacity: 0.5;
+}
+
+.tide-page {
+  color: #fde68a;
+}
+
+.shelf-pill {
+  padding: 4px 12px;
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  background: transparent;
+  border: 1px solid rgba(140, 107, 59, 0.42);
+  color: #cfb994;
+  cursor: pointer;
+}
+
+.shelf-pill:hover {
+  color: #ffffff;
+}
+
+.shelf-pill.is-active {
+  background: rgba(184, 145, 67, 0.3);
+  border-color: rgba(240, 207, 130, 0.75);
+  color: #fff4d4;
+}
+
+/* Stages */
+.stage-ocean,
+.stage-cabinet {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 760px;
+  overflow: hidden;
+}
+
+.stage-ocean {
+  background: #061224;
+}
+
+.stage-cabinet {
+  background: #1a1009;
+}
+
+.stage-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  user-select: none;
+  pointer-events: none;
+}
+
+.stage-scrim-right {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 44%;
+  background: linear-gradient(
+    270deg,
+    rgba(4, 12, 24, 0.75) 0%,
+    rgba(5, 16, 34, 0.3) 60%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.ocean-hotspots,
+.cabinet-hotspots {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+}
+
+.hotspot-tag {
+  position: absolute;
+  padding: 4px 10px;
+  border-radius: 2px;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.twine-tag {
+  background: linear-gradient(155deg, #f6ebd4 0%, #e7d5b0 100%);
+  color: #2b2116;
+  border: 1px solid rgba(154, 121, 72, 0.55);
+  box-shadow: 0 6px 16px rgba(2, 8, 20, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.twine-tag::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: 50%;
+  width: 14px;
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(212, 182, 132, 0.35), #bfa06a);
+  transform: translateY(-50%) rotate(-8deg);
+}
+
+.twine-tag:hover,
+.twine-tag.is-active {
+  transform: translateY(-2px) scale(1.03);
+  border-color: #f3c86b;
+  box-shadow: 0 10px 24px rgba(2, 8, 20, 0.75), 0 0 16px rgba(243, 200, 107, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.twine-tag.is-settled {
+  background: linear-gradient(155deg, #fff5dc 0%, #f1d48f 100%);
+  border-color: rgba(217, 159, 58, 0.85);
+  color: #2f1f09;
+  font-weight: 600;
+}
+
+.tag-num {
+  opacity: 0.85;
+  margin-right: 4px;
+}
+
+.shell-star {
+  color: #78350f;
+  margin-right: 2px;
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
   }
 }
-@media (max-width: 639px) {
-  .ocean-world {
-    padding: 32px 20px 24px;
+
+.float-drift {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.float-drift-alt {
+  animation: floatSlow 6.8s ease-in-out infinite 1.2s;
+}
+
+.ocean-aside {
+  position: absolute;
+  right: 40px;
+  top: 40px;
+  bottom: 40px;
+  width: 440px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.parchment-sheet {
+  border-radius: 6px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(circle at 18% 12%, rgba(255, 250, 238, 0.85), transparent 55%),
+    radial-gradient(circle at 88% 85%, rgba(216, 188, 140, 0.32), transparent 50%),
+    linear-gradient(168deg, #fbf4e4 0%, #f3e5c7 58%, #ead6b0 100%);
+  color: #2a2016;
+  border: 1px solid rgba(168, 132, 82, 0.55);
+  box-shadow: 0 26px 60px rgba(2, 8, 20, 0.72), 0 6px 18px rgba(2, 8, 20, 0.45),
+    inset 0 0 42px rgba(173, 134, 78, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.parchment-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(140, 107, 63, 0.25);
+  padding-bottom: 14px;
+  margin-bottom: 20px;
+}
+
+.parchment-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.meta-id {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(122, 92, 54, 0.12);
+  color: #4a3620;
+}
+
+.meta-cat {
+  font-size: 12px;
+  font-weight: 500;
+  color: #6c5234;
+}
+
+.meta-settled {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: rgba(217, 119, 6, 0.15);
+  border: 1px solid rgba(180, 83, 9, 0.35);
+  color: #8a520b;
+}
+
+.wax-seal {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #ffffff;
+  font-family: 'Noto Serif SC', Georgia, serif;
+  user-select: none;
+  background: radial-gradient(circle at 35% 32%, #b52d24 0%, #7d1511 65%, #550b08 100%);
+  box-shadow: 0 4px 10px rgba(58, 10, 8, 0.45), inset 0 2px 3px rgba(255, 160, 150, 0.4),
+    inset 0 -2px 4px rgba(45, 5, 4, 0.55);
+}
+
+.parchment-title {
+  margin: 0 0 16px;
+  font-family: 'Noto Serif SC', Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #22180e;
+  line-height: 1.35;
+}
+
+.parchment-body-wrap {
+  min-height: 140px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 6px 0 6px 16px;
+  border-left: 2px solid rgba(168, 132, 82, 0.4);
+  margin-bottom: 20px;
+}
+
+.parchment-body {
+  margin: 0;
+  font-family: 'Noto Serif SC', Georgia, serif;
+  font-size: 16px;
+  line-height: 1.65;
+  color: #2c2115;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.parchment-foot-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #4f3b23;
+  margin-bottom: 18px;
+}
+
+.quote-note {
+  font-style: italic;
+}
+
+.parchment-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(140, 107, 63, 0.2);
+}
+
+.parchment-btn,
+.parchment-btn-primary {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.parchment-btn-sm {
+  height: 32px;
+}
+
+.parchment-btn {
+  background: rgba(122, 92, 54, 0.08);
+  border: 1px solid rgba(122, 92, 54, 0.28);
+  color: #3a2b1b;
+  font-weight: 500;
+}
+
+.parchment-btn:hover {
+  background: rgba(122, 92, 54, 0.16);
+  border-color: rgba(122, 92, 54, 0.5);
+}
+
+.parchment-btn-primary {
+  background: linear-gradient(180deg, #1d4b75 0%, #123352 100%);
+  border: 1px solid rgba(132, 189, 238, 0.45);
+  color: #f5f9ff;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(12, 34, 58, 0.32);
+}
+
+.parchment-btn-primary:hover {
+  background: linear-gradient(180deg, #255b8c 0%, #163e63 100%);
+}
+
+.put-back-btn {
+  margin-top: 10px;
+  width: 100%;
+  height: 32px;
+  background: transparent;
+  border: none;
+  font-size: 11px;
+  color: #705638;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.put-back-btn:hover {
+  color: #332211;
+}
+
+.letter-empty {
+  border-radius: 6px;
+  padding: 32px;
+  background: rgba(7, 20, 38, 0.84);
+  border: 1px solid rgba(186, 230, 253, 0.22);
+  text-align: center;
+  backdrop-filter: blur(6px);
+}
+
+.empty-title {
+  margin: 0 0 8px;
+  font-family: 'Noto Serif SC', Georgia, serif;
+  font-size: 16px;
+  color: #e0f2fe;
+}
+
+.empty-desc {
+  margin: 0 0 20px;
+  font-size: 12px;
+  color: rgba(186, 230, 253, 0.72);
+}
+
+.ocean-empty {
+  position: relative;
+  z-index: 20;
+  margin: 120px auto;
+  max-width: 420px;
+  padding: 32px;
+  border-radius: 8px;
+  text-align: center;
+  background: rgba(7, 20, 38, 0.86);
+  border: 1px solid rgba(186, 230, 253, 0.24);
+}
+
+.ocean-empty-inline {
+  margin: 40px auto;
+}
+
+/* Cabinet */
+.museum-plaque {
+  background: linear-gradient(150deg, #ecd08b 0%, #b89143 55%, #8b6727 100%);
+  color: #221608;
+  border: 1px solid #f7e4b2;
+  box-shadow: 0 4px 12px rgba(15, 8, 3, 0.65), inset 0 1px 0 rgba(255, 250, 230, 0.75);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.museum-plaque:hover:not(:disabled),
+.museum-plaque.is-active {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 8px 20px rgba(15, 8, 3, 0.78), 0 0 14px rgba(246, 209, 122, 0.45),
+    inset 0 1px 0 rgba(255, 255, 240, 0.9);
+}
+
+.museum-plaque.is-settled {
+  background: linear-gradient(150deg, #fff1c2 0%, #e5b755 55%, #b58225 100%);
+  border-color: #fff6d6;
+}
+
+.shelf-rotate-btn {
+  padding: 4px 12px;
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.shelf-rotate-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.shelf-page-ind {
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.cylinder-cta {
+  position: absolute;
+  left: 71.5%;
+  top: 27.5%;
+  padding: 4px 12px;
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cabinet-desk-wrap {
+  position: absolute;
+  left: 48px;
+  right: 48px;
+  bottom: 20px;
+  z-index: 20;
+}
+
+.desk-stationery {
+  border-radius: 6px;
+  padding: 20px 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  gap: 24px;
+  align-items: center;
+  background: radial-gradient(circle at 12% 18%, rgba(255, 253, 248, 0.95), transparent 55%),
+    linear-gradient(172deg, #fcf8ef 0%, #f5ebd7 100%);
+  color: #261b10;
+  border: 1px solid #cbb692;
+  box-shadow: 0 20px 44px rgba(14, 7, 2, 0.65), 0 4px 12px rgba(14, 7, 2, 0.4),
+    inset 0 0 28px rgba(168, 134, 84, 0.12);
+}
+
+.desk-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+
+.crimson-seal {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-family: 'Noto Serif SC', Georgia, serif;
+  color: #fef3c7;
+  user-select: none;
+  background: radial-gradient(circle at 35% 32%, #cf382e 0%, #921914 68%, #610d09 100%);
+  box-shadow: 0 4px 10px rgba(64, 12, 8, 0.45), inset 0 2px 3px rgba(255, 165, 155, 0.45);
+}
+
+.desk-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.desk-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.desk-id {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(75, 49, 30, 0.1);
+  color: #4b311e;
+}
+
+.desk-cat {
+  font-size: 12px;
+  font-weight: 500;
+  color: #6f5232;
+}
+
+.desk-quote {
+  font-size: 11px;
+  color: #846949;
+  font-style: italic;
+  margin-left: auto;
+}
+
+.desk-title {
+  margin: 0 0 6px;
+  font-family: 'Noto Serif SC', Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #22160a;
+}
+
+.desk-body {
+  margin: 0;
+  font-family: 'Noto Serif SC', Georgia, serif;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #2f2113;
+  max-height: 110px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.desk-right {
+  padding-left: 24px;
+  border-left: 1px solid rgba(203, 182, 146, 0.7);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.desk-btn-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.walnut-btn {
+  height: 36px;
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  background: linear-gradient(180deg, #4b311e 0%, #321f12 100%);
+  color: #f7ead2;
+  border: 1px solid #8c693e;
+  box-shadow: 0 3px 8px rgba(18, 9, 3, 0.35);
+  cursor: pointer;
+}
+
+.walnut-btn:hover {
+  background: linear-gradient(180deg, #5c3d26 0%, #3c2617 100%);
+}
+
+.ivory-btn {
+  height: 36px;
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  background: rgba(92, 66, 38, 0.08);
+  border: 1px solid rgba(92, 66, 38, 0.28);
+  color: #3c2a17;
+  cursor: pointer;
+}
+
+.ivory-btn-sm {
+  height: 32px;
+}
+
+.ivory-btn:hover {
+  background: rgba(92, 66, 38, 0.16);
+}
+
+.desk-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #755b3c;
+  padding-top: 4px;
+}
+
+.desk-put-back {
+  background: transparent;
+  border: none;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.desk-empty {
+  border-radius: 6px;
+  padding: 24px 32px;
+  background: rgba(36, 22, 12, 0.92);
+  border: 1px solid rgba(184, 145, 67, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.desk-empty-title {
+  margin: 0;
+  font-family: 'Noto Serif SC', Georgia, serif;
+  font-size: 16px;
+  color: #fdf2dc;
+}
+
+.desk-empty-desc {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #cbb590;
+}
+
+.desk-empty-btn,
+.empty-reset-btn {
+  height: 36px;
+  padding: 0 20px;
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* List view */
+.stage-list {
+  flex: 1;
+  padding: 28px 32px;
+  background: #061121;
+}
+
+.list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.list-head h2 {
+  margin: 0;
+  font-family: 'Noto Serif SC', Georgia, serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: #f0f9ff;
+}
+
+.list-summary {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: rgba(186, 230, 253, 0.65);
+}
+
+.ocean-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.list-card {
+  width: 100%;
+  text-align: left;
+  padding: 16px;
+  border-radius: 8px;
+  background: rgba(11, 27, 51, 0.9);
+  border: 1px solid rgba(186, 230, 253, 0.16);
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.list-card:hover {
+  background: #112647;
+}
+
+.list-card.is-settled {
+  border-color: rgba(252, 211, 77, 0.35);
+}
+
+.list-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.list-card-title-wrap,
+.list-card-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.list-card-id {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #082f49;
+  color: #bae6fd;
+  border: 1px solid rgba(125, 211, 252, 0.22);
+}
+
+.list-card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f0f9ff;
+}
+
+.list-settled-badge {
+  font-size: 11px;
+  color: #fcd34d;
+}
+
+.list-cat-badge {
+  font-size: 11px;
+  color: rgba(186, 230, 253, 0.65);
+}
+
+.list-card-text {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: rgba(224, 242, 254, 0.8);
+}
+
+.ocean-footer {
+  padding: 12px 32px;
+  background: #040a14;
+  border-top: 1px solid rgba(186, 230, 253, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11px;
+  color: rgba(186, 230, 253, 0.55);
+  flex-wrap: wrap;
+}
+
+.hotspot-tag:focus-visible,
+.buoy-btn:focus-visible,
+.mode-capsule-btn:focus-visible,
+.cat-pill:focus-visible,
+.settled-filter-btn:focus-visible,
+.glass-tide-btn:focus-visible,
+.shelf-pill:focus-visible,
+.parchment-btn:focus-visible,
+.parchment-btn-primary:focus-visible,
+.walnut-btn:focus-visible,
+.ivory-btn:focus-visible,
+.list-card:focus-visible {
+  outline: 2px solid #fcd34d;
+  outline-offset: 2px;
+}
+
+@media (max-width: 1023px) {
+  .ocean-header {
+    padding: 14px 16px;
   }
-  .ocean-heading {
-    align-items: flex-start;
-  }
-  .ocean-heading h1 {
-    font-size: 36px;
-    letter-spacing: 0.07em;
-  }
-  .heading-wave {
-    display: none;
-  }
-  .ocean-prelude {
-    font-size: 11px;
-  }
-  .ocean-description {
-    font-size: 12px;
-  }
-  .ocean-discover {
+
+  .stage-ocean,
+  .stage-cabinet {
+    aspect-ratio: auto;
+    min-height: 0;
+    display: flex;
     flex-direction: column;
-    gap: 3px;
-    padding: 0;
-    font-size: 10px;
-    flex: none;
   }
-  .ocean-discover svg {
-    width: 30px;
-    height: 30px;
+
+  .stage-bg {
+    position: relative;
+    height: 220px;
   }
-  .ocean-tools {
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 26px;
-  }
-  .ocean-search {
-    min-width: 100%;
-  }
-  .ocean-modes {
-    width: 100%;
-    justify-content: flex-end;
-  }
-  .ocean-count > span {
+
+  .stage-scrim-right {
     display: none;
   }
-  .ocean-surface {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px 4px;
-    min-height: 570px;
+
+  .ocean-hotspots,
+  .cabinet-hotspots {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px 16px;
   }
-  .bubble-cell {
-    min-height: 160px;
+
+  .hotspot-tag,
+  .cylinder-cta {
+    position: static;
+    left: auto !important;
+    top: auto !important;
   }
-  .thought-bubble {
-    width: min(96%, var(--scale));
-    padding: 17px 14px;
-    gap: 7px;
+
+  .twine-tag::before {
+    display: none;
   }
-  .bubble-copy {
-    font-size: 11px;
-    -webkit-line-clamp: 4;
+
+  .ocean-aside,
+  .cabinet-desk-wrap {
+    position: static;
+    width: auto;
+    padding: 0 16px 20px;
   }
-  .bubble-open {
-    font-size: 9px;
+
+  .desk-stationery {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 18px;
   }
+
+  .desk-right {
+    padding-left: 0;
+    padding-top: 14px;
+    border-left: none;
+    border-top: 1px solid rgba(203, 182, 146, 0.7);
+  }
+
+  .stage-list {
+    padding: 20px 16px;
+  }
+
+  .ocean-list {
+    grid-template-columns: 1fr;
+  }
+
   .ocean-footer {
-    font-size: 10px;
-  }
-  .ocean-footer p {
-    max-width: 145px;
-  }
-  .ocean-footer nav {
-    gap: 10px;
-    flex: none;
-  }
-  .ocean-list button {
-    gap: 9px;
-    padding-block: 20px;
-    font-size: 13px;
-  }
-  .thought-dialog header,
-  .thought-dialog footer {
-    padding: 20px;
-  }
-  .thought-original {
-    padding: 20px;
-    font-size: 14px;
+    padding: 12px 16px;
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
-  .thought-bubble {
+  .float-drift,
+  .float-drift-alt {
     animation: none;
-  }
-  .ocean-discover svg {
-    transition: none;
   }
 }
 </style>
