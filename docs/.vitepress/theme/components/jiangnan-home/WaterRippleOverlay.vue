@@ -19,6 +19,7 @@ const enabled = ref(false)
 let gl: WebGLRenderingContext | null = null
 let program: WebGLProgram | null = null
 let vertexBuffer: WebGLBuffer | null = null
+let glInitAttempted = false
 let waves: Wave[] = []
 let rafId = 0
 let paused = false
@@ -65,7 +66,6 @@ const FRAGMENT_SHADER = `
 
       float envelope = exp(-(offset * offset) / (width * width)) * exp(-wave.z * 1.55);
       float phase = offset * 140.0;
-      // Analytic derivative of sin(phase) * envelope for physical water-surface normal
       float dWave = (cos(phase) * 140.0 - sin(phase) * (2.0 * offset / (width * width))) * envelope;
       vec2 dir = dist > 0.0001 ? delta / dist : vec2(0.0);
       slope += dir * dWave * wave.w * 0.0022;
@@ -79,7 +79,6 @@ const FRAGMENT_SHADER = `
     float highlight = max(0.0, pow(max(dot(normal, light), 0.0), 28.0) - pow(light.z, 28.0));
     float crest = smoothstep(0.06, 0.45, length(slope));
 
-    // Restrained hard opacity cap (max 0.23) for subtle glossy liquid feel
     float alpha = clamp((highlight * 0.42 + crest * 0.10) * min(activity, 1.0), 0.0, 0.23);
     if (alpha <= 0.002) discard;
 
@@ -107,7 +106,6 @@ function compileShader(
 function resize() {
   const canvas = canvasRef.value
   if (!canvas || !gl) return
-  // Cap at 1x DPR for low GPU cost on translucent full-viewport overlay
   const dpr = Math.min(window.devicePixelRatio || 1, 1)
   const w = Math.max(1, Math.floor(window.innerWidth * dpr))
   const h = Math.max(1, Math.floor(window.innerHeight * dpr))
@@ -118,8 +116,72 @@ function resize() {
   gl.viewport(0, 0, canvas.width, canvas.height)
 }
 
+function ensureWebGL(): boolean {
+  if (gl) return true
+  if (glInitAttempted || destroyed) return false
+  glInitAttempted = true
+
+  const canvas = canvasRef.value
+  if (!canvas) return false
+
+  const context =
+    canvas.getContext('webgl', {
+      alpha: true,
+      antialias: false,
+      depth: false,
+      premultipliedAlpha: false,
+    }) || (canvas.getContext('experimental-webgl') as WebGLRenderingContext | null)
+  if (!context) return false
+  gl = context
+
+  const vs = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER)
+  const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER)
+  if (!vs || !fs) {
+    gl = null
+    return false
+  }
+
+  program = gl.createProgram()
+  if (!program) {
+    gl = null
+    return false
+  }
+
+  gl.attachShader(program, vs)
+  gl.attachShader(program, fs)
+  gl.linkProgram(program)
+  gl.deleteShader(vs)
+  gl.deleteShader(fs)
+
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    gl.deleteProgram(program)
+    program = null
+    gl = null
+    return false
+  }
+
+  vertexBuffer = gl.createBuffer()
+  gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer)
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+    gl.STATIC_DRAW,
+  )
+
+  const posLoc = gl.getAttribLocation(program, 'a_pos')
+  gl.enableVertexAttribArray(posLoc)
+  gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0)
+
+  gl.enable(gl.BLEND)
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
+
+  resize()
+  return true
+}
+
 function pushWave(clientX: number, clientY: number, strength: number) {
-  if (paused || destroyed || !gl) return
+  if (paused || destroyed) return
+  if (!ensureWebGL()) return
   const ux = Math.min(1, Math.max(0, clientX / Math.max(window.innerWidth, 1)))
   const uy = Math.min(1, Math.max(0, clientY / Math.max(window.innerHeight, 1)))
   if (waves.length >= MAX_WAVES) {
@@ -223,69 +285,13 @@ onMounted(() => {
   if (typeof window === 'undefined') return
   if (prefersReducedMotion()) return
 
+  // Zero WebGL startup cost on page load: context initializes lazily on first pointer event
   enabled.value = true
-  window.requestAnimationFrame(() => {
-    const canvas = canvasRef.value
-    if (!canvas || destroyed) return
-
-    const context =
-      canvas.getContext('webgl', {
-        alpha: true,
-        antialias: false,
-        depth: false,
-        premultipliedAlpha: false,
-      }) || (canvas.getContext('experimental-webgl') as WebGLRenderingContext | null)
-    if (!context) return
-    gl = context
-
-    const vs = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER)
-    const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER)
-    if (!vs || !fs) {
-      gl = null
-      return
-    }
-
-    program = gl.createProgram()
-    if (!program) {
-      gl = null
-      return
-    }
-
-    gl.attachShader(program, vs)
-    gl.attachShader(program, fs)
-    gl.linkProgram(program)
-    gl.deleteShader(vs)
-    gl.deleteShader(fs)
-
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      gl.deleteProgram(program)
-      program = null
-      gl = null
-      return
-    }
-
-    vertexBuffer = gl.createBuffer()
-    gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer)
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
-      gl.STATIC_DRAW,
-    )
-
-    const posLoc = gl.getAttribLocation(program, 'a_pos')
-    gl.enableVertexAttribArray(posLoc)
-    gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0)
-
-    gl.enable(gl.BLEND)
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
-
-    resize()
-    window.addEventListener('resize', resize, { passive: true })
-    window.addEventListener('pointermove', handlePointerMove, { passive: true })
-    window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-    document.addEventListener('visibilitychange', handleVisibilityChange)
-    paused = document.hidden
-  })
+  window.addEventListener('resize', resize, { passive: true })
+  window.addEventListener('pointermove', handlePointerMove, { passive: true })
+  window.addEventListener('pointerdown', handlePointerDown, { passive: true })
+  document.addEventListener('visibilitychange', handleVisibilityChange)
+  paused = document.hidden
 })
 
 onBeforeUnmount(() => {

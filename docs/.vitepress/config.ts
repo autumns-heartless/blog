@@ -10,7 +10,7 @@ import { inspirationOceanPlugin } from './plugins/inspiration-ocean'
 import { siteNavigationPlugin } from './plugins/site-navigation'
 import { contentIndexPlugin } from './plugins/content-index'
 import { optimizationJournalPlugin } from './plugins/optimization-journal'
-import { deferPagefind } from './plugins/defer-pagefind'
+import { optimizeHead } from './plugins/optimize-head'
 import { siteAuthPlugin } from './plugins/site-auth'
 
 /* RSS */
@@ -42,7 +42,7 @@ export default defineConfig<ThemeConfig>({
   title: '秋天没有心',
   description: '成长之路，包含前端常用知识、源码阅读笔记、各种奇淫技巧、日常提效工具等',
   head,
-  transformHtml: deferPagefind,
+  transformHtml: optimizeHead,
 
   lastUpdated: true,
   cleanUrls: true,

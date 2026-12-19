@@ -23,6 +23,13 @@ onMounted(async () => {
     localStorage.removeItem('preLoginRedirect')
     let target = new URL(saved, window.location.origin)
     if (target.origin !== window.location.origin || target.pathname === '/callback' || target.pathname === '/callback.html') target = new URL('/', window.location.origin)
+    if (target.pathname === '/' || target.pathname === '/index.html') {
+      try {
+        window.sessionStorage.setItem('blog:home:upgrade-reveal', '1')
+      } catch {
+        /* Optional visual reveal marker only. */
+      }
+    }
     window.location.replace(target.pathname + target.search + target.hash)
   } catch (reason) { error.value = reason?.message || '登录失败，请重试。' }
 })

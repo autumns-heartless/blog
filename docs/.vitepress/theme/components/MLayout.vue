@@ -26,6 +26,18 @@ const pageId = usePageId()
 const { comment } = theme.value
 onMounted(() => void ensureSession())
 
+const snowDots = Array.from({ length: 48 }, (_, index) => {
+  const seed = (index * 37 + 13) % 97
+  return {
+    '--snow-x': `${((seed * 1.03) % 98).toFixed(1)}vw`,
+    '--snow-drift': `${((seed % 11) - 5).toFixed(1)}vw`,
+    '--snow-scale': `${(0.32 + (seed % 7) * 0.1).toFixed(2)}`,
+    '--snow-op': `${(0.28 + (seed % 6) * 0.11).toFixed(2)}`,
+    '--snow-dur': `${13 + (seed % 15)}s`,
+    '--snow-delay': `-${seed % 19}s`,
+  }
+})
+
 const enableTransitions = () =>
   'startViewTransition' in document &&
   window.matchMedia('(prefers-reduced-motion: no-preference)').matches
@@ -78,10 +90,11 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: MouseEvent) => {
             theme.website?.showSnow &&
             isDark &&
             frontmatter.layoutClass !== 'inspiration-layout' &&
-            frontmatter.layoutClass !== 'jiangnan-home-layout'
+            frontmatter.layoutClass !== 'jiangnan-home-layout' &&
+            frontmatter.layoutClass !== 'home-portal-layout'
           "
         >
-          <div v-for="index in 80" :key="index" class="dot"></div>
+          <div v-for="(style, index) in snowDots" :key="index" class="dot" :style="style"></div>
         </div>
         <!-- <Lantern /> -->
       </ClientOnly>
@@ -95,11 +108,6 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: MouseEvent) => {
 
     <template #nav-bar-content-after><SiteLoginButton /></template>
     <template #nav-screen-content-after><SiteLoginButton mobile /></template>
-
-    <template #home-hero-actions-after>
-      <!-- 梅林宝宝 -->
-      <BabyPulm />
-    </template>
 
     <template #home-hero-info>
       <!-- 渐变色标题 -->

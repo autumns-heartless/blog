@@ -21,6 +21,7 @@ const SCENE_TRANSITION_MS = 3000
 
 const router = useRouter()
 const activeSceneIndex = ref(0)
+const backdropReady = ref(false)
 const rainSoundOn = ref(false)
 const ctaPointer = ref({ x: 50, y: 50 })
 
@@ -49,6 +50,10 @@ function scheduleNextScene(delayMs = SCENE_HOLD_MS) {
     if (document.hidden || prefersReducedMotion()) return
     activeSceneIndex.value = (activeSceneIndex.value + 1) % JIANGNAN_SCENES.length
   }, remainingHoldMs)
+}
+
+function handleBackdropReady() {
+  backdropReady.value = true
 }
 
 function handleSceneTransitionEnd() {
@@ -179,6 +184,7 @@ async function handleNavigate(
 
 onMounted(() => {
   if (typeof document === 'undefined') return
+  document.body.classList.add('jn-home-active')
   document.addEventListener('visibilitychange', handleVisibilityChange)
   scheduleNextScene(SCENE_HOLD_MS)
 })
@@ -186,6 +192,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   clearRotationTimer()
   if (typeof document !== 'undefined') {
+    document.body.classList.remove('jn-home-active')
     document.removeEventListener('visibilitychange', handleVisibilityChange)
   }
   stopRainAudio()
@@ -194,14 +201,16 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="jn-home">
+    <!-- SSR-rendered backdrop guarantees instant LQIP + high-priority preload-scanner discovery -->
+    <RainBackdropCanvas
+      :scenes="JIANGNAN_SCENES"
+      :active-index="activeSceneIndex"
+      :transition-duration-ms="SCENE_TRANSITION_MS"
+      @backdrop-ready="handleBackdropReady"
+      @transition-end="handleSceneTransitionEnd"
+    />
     <ClientOnly>
-      <RainBackdropCanvas
-        :scenes="JIANGNAN_SCENES"
-        :active-index="activeSceneIndex"
-        :transition-duration-ms="SCENE_TRANSITION_MS"
-        @transition-end="handleSceneTransitionEnd"
-      />
-      <AmbientRainLayer :scene="activeScene" />
+      <AmbientRainLayer :scene="activeScene" :ready="backdropReady" />
       <WaterRippleOverlay />
     </ClientOnly>
 
@@ -249,7 +258,8 @@ onBeforeUnmount(() => {
             eyebrow="江南烟雨 · 文人茶室个人志"
             line1="秋天没有心"
             line2="烟雨煮茶，静听流年"
-            :scene-image="activeScene.image"
+            :scene="activeScene"
+            :ready="backdropReady"
           />
 
           <p class="jn-tagline">

@@ -1,4 +1,5 @@
-/* Scoped exclusively to the redesigned Jiangnan Misty Rain Teahouse homepage */
+/* Scoped exclusively when the refined Jiangnan homepage is active */
+body.jn-home-active .home-portal-layout,
 .jiangnan-home-layout {
   background-color: #0b191c;
 
@@ -56,6 +57,12 @@
   .VPFooter {
     display: none;
   }
+}
+
+/* Keep Live2D mascot off the Jiangnan homepage even when navigating back from inner pages */
+body.jn-home-active #oml2d-stage,
+body.jn-home-active #oml2d-statusBar {
+  display: none !important;
 }
 
 /* Smooth View Transition API crossfade when leaving Jiangnan homepage into an article or portal */

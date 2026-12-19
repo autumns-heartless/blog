@@ -5,6 +5,7 @@ import { prefersReducedMotion } from './useRainTransition'
 
 const props = defineProps<{
   scene: JiangnanScene
+  ready: boolean
 }>()
 
 interface RainDrop {
@@ -291,7 +292,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <canvas v-if="enabled" ref="canvasRef" class="jn-ambient-rain" aria-hidden="true"></canvas>
+  <canvas
+    v-if="enabled"
+    ref="canvasRef"
+    class="jn-ambient-rain"
+    :class="{ 'is-visible': props.ready }"
+    aria-hidden="true"
+  ></canvas>
 </template>
 
 <style scoped lang="scss">
@@ -302,5 +309,11 @@ onBeforeUnmount(() => {
   height: 100%;
   z-index: 1;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.65s ease;
+
+  &.is-visible {
+    opacity: 1;
+  }
 }
 </style>
