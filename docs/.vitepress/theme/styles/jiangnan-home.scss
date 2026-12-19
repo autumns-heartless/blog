@@ -1,0 +1,90 @@
+/* Scoped exclusively to the redesigned Jiangnan Misty Rain Teahouse homepage */
+.jiangnan-home-layout {
+  background-color: #0b191c;
+
+  .VPNavBar {
+    background-color: rgba(11, 27, 31, 0.52) !important;
+    border-bottom: 1px solid rgba(182, 224, 222, 0.16) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+  }
+
+  .VPNavBar .content-body {
+    background-color: transparent !important;
+  }
+
+  .VPNavBar .divider,
+  .VPNavBar .divider-line {
+    background-color: transparent !important;
+  }
+
+  .VPNavBarTitle .title,
+  .VPNavBarMenuLink,
+  .VPNavBarMenuGroup .button,
+  .VPNavBarHamburger .container {
+    color: rgba(232, 245, 244, 0.9) !important;
+  }
+
+  .VPNavBarMenuLink:hover,
+  .VPNavBarMenuLink.active,
+  .VPNavBarMenuGroup .button:hover {
+    color: #9be0dc !important;
+  }
+
+  .VPNavBar .DocSearch-Button,
+  .VPNavBar .VPNavBarSearchButton {
+    background-color: rgba(14, 36, 40, 0.56) !important;
+    border-color: rgba(182, 224, 222, 0.22) !important;
+    color: rgba(218, 236, 236, 0.84) !important;
+  }
+
+  .VPNavBar .VPSwitch {
+    background-color: rgba(18, 44, 48, 0.72) !important;
+    border-color: rgba(182, 224, 222, 0.26) !important;
+  }
+
+  .VPNavBarSocialLinks .VPSocialLink {
+    color: rgba(210, 232, 232, 0.82) !important;
+  }
+
+  .VPContent.is-home,
+  .VPContent {
+    padding-top: 0 !important;
+  }
+
+  /* Hide default VitePress footer on homepage because JiangnanHome renders the integrated minimalist footer */
+  .VPFooter {
+    display: none;
+  }
+}
+
+/* Smooth View Transition API crossfade when leaving Jiangnan homepage into an article or portal */
+.jn-view-transitioning::view-transition-old(root) {
+  animation: jn-vt-fade-out 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.jn-view-transitioning::view-transition-new(root) {
+  animation: jn-vt-fade-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes jn-vt-fade-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+@keyframes jn-vt-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

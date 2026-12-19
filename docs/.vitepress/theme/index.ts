@@ -12,6 +12,7 @@ import MNavLinks from './components/MNavLinks.vue'
 import AuthGuard from './components/AuthGuard.vue'
 import BackTop from './components/BackTop.vue'
 import ArticleMetadata from './components/ArticleMetadata.vue' // 字数阅读时间
+import JiangnanHome from './components/jiangnan-home/JiangnanHome.vue'
 
 import './styles/index.scss'
 
@@ -61,6 +62,7 @@ export default {
     )
     app.component('BackTop', BackTop)
     app.component('ArticleMetadata', ArticleMetadata)
+    app.component('JiangnanHome', JiangnanHome)
     app.component(
       'WorkReport',
       defineAsyncComponent(() => import('./components/work-report/WorkReport.vue')),
@@ -103,8 +105,9 @@ export default {
         () => router.route.data.relativePath,
         () =>
           updateHomePageStyle(
-            /* /vitepress-nav-template/ 是为了兼容 GitHub Pages */
-            location.pathname === '/' || location.pathname === '/vitepress-nav-template/',
+            router.route.data.frontmatter?.layoutClass !== 'jiangnan-home-layout' &&
+              (/* /vitepress-nav-template/ 是为了兼容 GitHub Pages */
+              location.pathname === '/' || location.pathname === '/vitepress-nav-template/'),
           ),
         { immediate: true },
       )

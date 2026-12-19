@@ -75,7 +75,10 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: MouseEvent) => {
         <div
           class="snow"
           v-if="
-            theme.website?.showSnow && isDark && frontmatter.layoutClass !== 'inspiration-layout'
+            theme.website?.showSnow &&
+            isDark &&
+            frontmatter.layoutClass !== 'inspiration-layout' &&
+            frontmatter.layoutClass !== 'jiangnan-home-layout'
           "
         >
           <div v-for="index in 80" :key="index" class="dot"></div>
