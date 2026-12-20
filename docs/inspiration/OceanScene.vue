@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
 import { buildThoughtRecords, excerpt, THOUGHT_CATEGORIES } from './ocean-layout.js'
 
 interface ThoughtRecord {
@@ -12,7 +12,8 @@ interface ThoughtRecord {
   text: string
 }
 
-type ViewMode = 'ocean' | 'cabinet' | 'list'
+const Moodboard = defineAsyncComponent(() => import('./canvas/Moodboard.vue'))
+type ViewMode = 'ocean' | 'cabinet' | 'list' | 'canvas'
 
 const BOTTLE_SLOTS = [
   { left: '30.5%', top: '32%', alt: false },
@@ -46,6 +47,7 @@ const CABINET_SLOTS = [
 const props = defineProps<{ items: string[] }>()
 
 const mode = ref<ViewMode>('ocean')
+const canvasPositions = ref<Record<string, { x: number; y: number }>>({})
 const lastWorld = ref<'ocean' | 'cabinet'>('ocean')
 const query = ref('')
 const activeCategory = ref<string>('全部')
@@ -254,10 +256,10 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="ocean-world" data-pagefind-ignore>
-    <div class="ocean-shell">
+    <div class="ocean-shell" :class="{ 'canvas-mode': mode === 'canvas' }">
       <header class="ocean-header">
         <div class="header-top">
-          <div class="brand-group">
+          <div v-show="mode !== 'canvas'" class="brand-group">
             <div>
               <p class="brand-prelude">念头不必完整，也值得留下。</p>
               <div class="brand-title-row">
@@ -271,7 +273,7 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="header-controls">
-            <label class="search-wrap">
+            <label v-show="mode !== 'canvas'" class="search-wrap">
               <input
                 v-model="query"
                 type="search"
@@ -282,7 +284,13 @@ onBeforeUnmount(() => {
               <span class="search-icon" aria-hidden="true">⌕</span>
             </label>
 
-            <button type="button" class="buoy-btn" :disabled="!records.length" @click="fishRandom">
+            <button
+              v-show="mode !== 'canvas'"
+              type="button"
+              class="buoy-btn"
+              :disabled="!records.length"
+              @click="fishRandom"
+            >
               <span aria-hidden="true">✦</span>
               <span>捞一个念头</span>
             </button>
@@ -318,11 +326,21 @@ onBeforeUnmount(() => {
               >
                 清单视图
               </button>
+              <button
+                type="button"
+                role="tab"
+                :aria-selected="mode === 'canvas'"
+                class="mode-capsule-btn"
+                :class="{ 'is-active': mode === 'canvas' }"
+                @click="setMode('canvas')"
+              >
+                无限画布
+              </button>
             </div>
           </div>
         </div>
 
-        <div v-if="mode !== 'cabinet'" class="filter-bar">
+        <div v-if="mode === 'ocean' || mode === 'list'" class="filter-bar">
           <div class="pill-group">
             <button
               v-for="cat in ['全部', ...THOUGHT_CATEGORIES]"
@@ -362,7 +380,7 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <div v-else class="filter-bar">
+        <div v-else-if="mode === 'cabinet'" class="filter-bar">
           <div class="pill-group">
             <button
               type="button"
@@ -654,7 +672,8 @@ onBeforeUnmount(() => {
         </ul>
       </section>
 
-      <footer class="ocean-footer">
+      <Moodboard v-if="mode === 'canvas'" v-model:offsets="canvasPositions" :records="records" />
+      <footer v-else class="ocean-footer">
         <span>不急着给答案，先让想法有个归处。</span>
         <span>{{ footerModeLabel }}</span>
       </footer>
@@ -854,6 +873,49 @@ onBeforeUnmount(() => {
   color: #241605;
   font-weight: 600;
   box-shadow: 0 2px 8px rgba(246, 198, 94, 0.35);
+}
+
+.canvas-mode {
+  position: relative;
+  height: calc(100dvh - var(--vp-nav-height, 64px));
+  min-height: 0;
+  max-width: none;
+}
+.canvas-mode .ocean-header {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  padding: 0;
+  background: none;
+  border: none;
+}
+.canvas-mode .mode-capsule {
+  background: #143c32;
+  height: 42px;
+  box-shadow: 0 3px 10px #112b2233;
+}
+.canvas-mode .mode-capsule-btn {
+  color: #fff6df;
+  height: 32px;
+}
+.canvas-mode .mode-capsule-btn.is-active {
+  background: #fff5d9;
+  color: #aa3020;
+  box-shadow: none;
+}
+@media (max-width: 760px) {
+  .canvas-mode .ocean-header {
+    top: 10px;
+    right: 0;
+    left: 0;
+  }
+  .canvas-mode .header-top {
+    justify-content: center;
+  }
+  .mode-capsule-btn {
+    padding: 0 clamp(5px, 2.7vw, 12px);
+    white-space: nowrap;
+  }
 }
 
 .filter-bar {
