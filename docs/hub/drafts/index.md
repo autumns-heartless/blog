@@ -2,6 +2,8 @@
 title: 整理与草稿 · 功能计划
 layout: page
 layoutClass: evolution-layout
+date: '2026/12/22'
+tags: [个人工作台, 草稿]
 contentKind: page
 featureStage: planned
 sidebar: false
