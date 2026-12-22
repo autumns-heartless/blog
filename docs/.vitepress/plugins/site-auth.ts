@@ -1,7 +1,6 @@
 import type { Plugin } from 'vite'
 
-// Execute the same protected functions locally. A Netlify Blob development
-// environment is required for persistent sessions; missing storage fails closed.
+// Only the explicit loopback preview uses temporary storage.
 export function siteAuthPlugin(): Plugin {
   const names = new Set([
     'site-session',
@@ -26,7 +25,11 @@ export function siteAuthPlugin(): Plugin {
         server: { fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.private/**'] } },
       }
     },
-    configureServer(server) {
+    async configureServer(server) {
+      if (process.env.BLOG_LOCAL_FRIEND === '1') {
+        const { mountLocalFriend } = await import('../../../scripts/local-friend-store.mjs')
+        mountLocalFriend(server)
+      }
       server.middlewares.use(async (incoming, outgoing, next) => {
         const url = new URL(incoming.url || '/', `http://${incoming.headers.host || 'localhost'}`)
         const name = url.pathname.match(/^\/\.netlify\/functions\/([a-z0-9-]+)$/)?.[1]

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vitepress'
+import { useRoute, withBase } from 'vitepress'
 import { siteSession, openSiteLogin, signOut } from '../composables/useSiteSession'
 defineProps<{ mobile?: boolean }>()
 const route = useRoute()
@@ -73,7 +73,15 @@ async function leave() {
         <a
           v-if="siteSession.role === 'owner'"
           class="account-action"
-          href="/access/"
+          :href="withBase('/hub/')"
+          @click="close"
+        >
+          个人工作台
+        </a>
+        <a
+          v-if="siteSession.role === 'owner'"
+          class="account-action"
+          :href="withBase('/access/')"
           @click="close"
         >
           权限设置

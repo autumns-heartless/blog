@@ -197,6 +197,7 @@ export async function collectContentCatalog(root = projectRoot, options = {}) {
     )
       continue
     const { data, content } = matter(await readFile(resolve(docs, file), 'utf8'))
+    if (data.status === 'draft') continue
     const body = plainBody(content)
     const heading = cleanTitle(body.match(/^#{1,2}\s+(.+)$/m)?.[1])
     pages.set(file, {
@@ -206,7 +207,7 @@ export async function collectContentCatalog(root = projectRoot, options = {}) {
       body,
       protected:
         data.privateArticle === true ||
-        /<(?:AuthGuard|PrivateArticle)(?:\s|\/?>)/.test(body) ||
+        /<(?:AuthGuard|PrivateArticle|OwnerArea)(?:\s|\/?>)/.test(body) ||
         privateFeatures.test(file),
     })
   }
@@ -291,7 +292,7 @@ export async function collectContentCatalog(root = projectRoot, options = {}) {
       )
     const collectionShell = loginHeading.test(page.heading) && !underlying
     const kind =
-      book?.contentKind ||
+      page.data.contentKind || book?.contentKind ||
       (collectionShell || functionPages.has(page.file)
         ? 'page'
         : page.file.startsWith('relationgraph/')

@@ -194,12 +194,20 @@ test('HomePortal SSR renders barebones homepage for guests without leaking Jiang
     siteSession: vue.reactive({ status: 'guest', role: 'guest' }),
     openSiteLogin: () => {},
   }
+  const { component: CasePreview } = await compileSfc(
+    new URL('components/evolution/CasePreview.vue', themeDir),
+    'CasePreview',
+    { vitepress: vitepressStub },
+  )
+  const homeContent = await import('../docs/.vitepress/theme/components/evolution/content.mjs')
   const { component: BareComp } = await compileSfc(
     new URL('BarebonesHome.vue', portalDir),
     'BarebonesHome',
     {
       vitepress: vitepressStub,
       '../../composables/useSiteSession': sessionStub,
+      '../evolution/CasePreview.vue': CasePreview,
+      '../evolution/content.mjs': homeContent,
     },
   )
   const { component: OverlayComp, source: overlaySource } = await compileSfc(
@@ -224,8 +232,9 @@ test('HomePortal SSR renders barebones homepage for guests without leaking Jiang
 
   assert.deepEqual(errors, [])
   assert.match(html, /data-home-mode="barebones"/)
-  assert.match(html, /登录解锁「烟雨茶室」实景首页/)
-  assert.match(html, /logo-hero\.webp/)
+  assert.match(html, /登录，回到自己的烟雨茶室/)
+  assert.match(html, /把每一次深坑/)
+  assert.match(html, /\/works\//)
   assert.doesNotMatch(html, /scene-pavilion/)
   assert.doesNotMatch(html, /jn-backdrop/)
   assert.doesNotMatch(html, /portal-review-dock/)

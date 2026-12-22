@@ -6,6 +6,7 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/copy-pdf-runtime.mjs && vitepress dev docs --host --port 8372",
+    "dev:friend": "cross-env BLOG_LOCAL_FRIEND=1 vitepress dev docs --host 127.0.0.1 --port 8380 --strictPort",
     "build": "node scripts/copy-pdf-runtime.mjs && node scripts/site-navigation-catalog.mjs && vitepress build docs",
     "preview": "vitepress preview docs --port 8730",
     "test:steam": "node --test tests/steam-mostplayed.test.mjs",

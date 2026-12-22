@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1100 568" font-family="Microsoft YaHei, sans-serif">
+  <title>药水河幸福河湖建设项目 · PC 巡河管理与移动巡检界面示意</title>
+  <defs>
+    <linearGradient id="sky" x2="0.8" y2="1">
+      <stop stop-color="#94d7cb"/><stop offset=".48" stop-color="#e2f0d2"/><stop offset="1" stop-color="#58b9ac"/>
+    </linearGradient>
+    <linearGradient id="dusk" x2="0" y2="1">
+      <stop stop-color="#218c86"/><stop offset="1" stop-color="#0d575b"/>
+    </linearGradient>
+    <linearGradient id="water" x2="1" y2=".8">
+      <stop stop-color="#6bcbd5"/><stop offset="1" stop-color="#30a6c5"/>
+    </linearGradient>
+    <filter id="shadow" x="-40%" y="-35%" width="180%" height="200%">
+      <feDropShadow dx="0" dy="15" stdDeviation="16" flood-color="#05383c" flood-opacity=".42"/>
+    </filter>
+    <clipPath id="mapClip"><rect width="479" height="292" rx="9"/></clipPath>
+    <g id="map" clip-path="url(#mapClip)">
+      <rect width="479" height="292" fill="#e5efdb"/>
+      <path fill="#b2dcc1" d="M0 0h290Q243 58 194 41T83 123Q51 161 0 159ZM479 118Q387 178 371 208T238 292H479Z"/>
+      <path fill="#9fd3b8" d="M0 0h175Q144 39 97 28T48 80Q23 103 0 98ZM479 162Q424 179 391 246T309 292H479Z"/>
+      <g stroke="#fff" stroke-width="4" fill="none">
+        <path d="M-12 268L153 181 207 110 337 88 495 8M75 307L112 193 54 130 222 36 375 21 399 108 438 174 495 209"/>
+        <path d="M149 17L180 95 251 139 298 201 271 293M49 298L241 256 382 208 504 123"/>
+      </g>
+      <g fill="none" stroke="#f7c378" stroke-width="3">
+        <path d="M-2 191Q43 146 131 167T281 84Q365 12 500 80"/>
+      </g>
+      <g fill="#c9d5cc" opacity=".85">
+        <path d="M282 131h40v14h-40zM328 131h14v26h-14zM306 149h16v15h-16zM298 169h29v9h-29zM355 90h15v24h-15zM326 100h24v14h-24z"/>
+        <path d="M91 139h32v10H91zM128 132h17v16h-17zM103 119h21v12h-21zM131 113h21v14h-21z"/>
+      </g>
+      <path d="M-24 32C48 72 32 164 125 182S185 80 246 87 238 238 330 219 378 101 494 106" stroke="url(#water)" stroke-width="24" fill="none"/>
+      <path d="M-24 32C48 72 32 164 125 182S185 80 246 87 238 238 330 219 378 101 494 106" stroke="#d3faf9" stroke-dasharray="6 7" stroke-width="2" fill="none"/>
+      <path d="M42 132C69 187 124 219 164 194S212 94 238 108 241 261 345 237" stroke="#117665" stroke-linecap="round" stroke-width="6" fill="none"/>
+      <g stroke="#fff" stroke-width="4" fill="#138678">
+        <circle cx="42" cy="132" r="9"/><circle cx="164" cy="194" r="8"/>
+        <circle cx="238" cy="108" r="8"/><circle cx="345" cy="237" r="10"/>
+      </g>
+      <path d="M236 86q-30 -31 0 -36q30 5 0 36" fill="#f1833e"/>
+      <circle cx="236" cy="66" r="6" fill="#fff"/>
+      <path d="M363 155l19 5m-24 4 19 5M100 161l-7 23m15 -20 -7 23" stroke="#fff" stroke-width="4"/>
+    </g>
+  </defs>
+  <rect width="1100" height="568" fill="url(#sky)"/>
+  <circle cx="915" cy="111" r="73" fill="#fff5c4"/>
+  <path fill="#6ab8af" d="M0 173L83 113 107 123 187 53 229 81 318 33 465 123 617 61 766 146 898 89 951 123 1048 56 1100 87V568H0Z"/>
+  <path fill="#388f8b" d="M0 127Q83 158 154 227L530 139 797 245 1001 124 1038 143 1100 106V568H0Z"/>
+  <path fill="url(#dusk)" d="M0 237Q78 234 236 338L618 301 861 338Q975 245 1100 207V568H0Z"/>
+  <path fill="#72c6b5" d="M0 447Q262 381 584 422T1100 355V568H0Z"/>
+  <path d="M0 487Q221 446 433 478T866 487Q1014 480 1100 418M0 504Q179 470 342 496T817 515Q966 513 1100 473M0 526Q230 502 425 533T899 545Q1030 534 1100 503" fill="none" stroke="#b8eee1" stroke-width="2" opacity=".6"/>
+  <g transform="translate(87 62)">
+    <rect width="802" height="431" rx="17" fill="#f0f7f5" filter="url(#shadow)"/>
+    <path d="M0 17Q0 0 17 0H785Q802 0 802 17V56H0Z" fill="#103f47"/>
+    <g font-size="15" fill="#d6ece6">
+      <path d="M21 24q8 -9 16 0t16 0M21 33q8 -9 16 0t16 0" fill="none" stroke="#84edcd" stroke-width="4"/>
+      <text x="67" y="35" font-weight="bold" font-size="20" fill="#fff">药水河</text>
+      <text x="207" y="34" fill="#8ff4d5">巡河管理</text>
+      <text x="318" y="34">河道值班</text>
+      <text x="429" y="34">河道维养</text>
+      <text x="540" y="34">综合监管</text>
+      <path d="M205 54h65" stroke="#83f4cd" stroke-width="4"/>
+    </g>
+    <text x="26" y="101" font-size="20" font-weight="bold" fill="#194a4f">巡河记录</text>
+    <text x="424" y="99" font-size="14" fill="#297467">轨迹回放</text>
+    <use xlink:href="#map" x="24" y="116"/>
+    <rect x="520" y="78" width="257" height="330" rx="9" fill="white"/>
+    <text x="540" y="115" font-weight="bold" font-size="17" fill="#264748">巡查进度</text>
+    <path d="M549 165V344" stroke="#b5dace" stroke-width="3"/>
+    <g fill="#1f6059" font-size="16">
+      <text x="569" y="169">开始巡河</text><text x="569" y="228">现场检查</text>
+      <text x="569" y="287">问题上报</text><text x="569" y="346">结束巡河</text>
+    </g>
+    <g fill="#1fa584" stroke="white" stroke-width="3">
+      <circle cx="549" cy="164" r="9"/><circle cx="549" cy="223" r="9"/>
+      <circle cx="549" cy="282" r="9"/><circle cx="549" cy="341" r="9"/>
+    </g>
+  </g>
+  <g transform="translate(786 103)">
+    <rect width="213" height="416" rx="33" fill="#10363c" stroke="#82aca6" stroke-width="2" filter="url(#shadow)"/>
+    <rect x="8" y="8" width="197" height="400" rx="26" fill="#fbfdfc"/>
+    <rect x="79" y="15" width="55" height="10" rx="5" fill="#163e40"/>
+    <text x="106" y="58" text-anchor="middle" font-weight="bold" fill="#173f43" font-size="18">河道巡检</text>
+    <path d="M36 43l-7 7 7 7" fill="none" stroke="#20514b" stroke-width="2.5"/>
+    <use xlink:href="#map" transform="translate(17 77) scale(.374 .46)"/>
+    <text x="24" y="245" font-weight="bold" fill="#204546" font-size="17">巡查清单</text>
+    <g fill="#456864" font-size="14"><text x="50" y="276">河面漂浮物</text><text x="50" y="307">岸线环境</text></g>
+    <g fill="#11a783"><circle cx="32" cy="271" r="9"/><circle cx="32" cy="302" r="9"/></g>
+    <path d="M28 270l3 4 5 -6M28 301l3 4 5 -6" fill="none" stroke="#fff" stroke-width="2"/>
+    <rect x="22" y="335" width="169" height="42" rx="21" fill="#138676"/>
+    <text x="106" y="362" font-size="16" fill="#fff" text-anchor="middle">上报问题</text>
+    <rect x="75" y="394" rx="2" width="63" height="4" fill="#4a6263"/>
+  </g>
+  <text x="1067" y="542" text-anchor="end" fill="#134844" font-size="15">界面示意</text>
+</svg>

@@ -118,6 +118,7 @@ export default {
       afterPageReady(async () => {
         if (
           router.route.data.frontmatter.focusReading ||
+          ['evolution-layout', 'evo-layout'].includes(router.route.data.frontmatter.layoutClass) ||
           router.route.data.frontmatter.layoutClass === 'jiangnan-home-layout' ||
           router.route.data.frontmatter.layoutClass === 'home-portal-layout'
         )

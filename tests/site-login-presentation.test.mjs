@@ -14,6 +14,7 @@ async function mount(name, role = 'owner', options = {}) {
   const session = vue.reactive({ status: role === 'guest' ? 'guest' : 'authenticated', role, error: '' })
   const route = vue.reactive({ path: '/prompts/' })
   const calls = []
+  const loginModes = []
   const filename = name + '.vue'
   const input = await readFile(new URL('../docs/.vitepress/theme/components/' + filename, import.meta.url), 'utf8')
   const script = compileScript(parse(input, { filename }).descriptor, { id: name, inlineTemplate: true })
@@ -23,13 +24,13 @@ async function mount(name, role = 'owner', options = {}) {
     module, exports: module.exports, document,
     require(id) {
       if (id === 'vue') return vue
-      if (id === 'vitepress') return { useRoute: () => route }
+      if (id === 'vitepress') return { useRoute: () => route, withBase: value => value }
       if (id.endsWith('useSiteSession')) return {
         siteSession: session,
         canAccess: () => session.role === 'owner',
         ensureSession: async () => {},
         refreshSession: () => calls.push('refresh'),
-        openSiteLogin: () => calls.push('login'),
+        openSiteLogin: (mode) => { calls.push('login'); loginModes.push(mode) },
         signOut: async () => { calls.push('logout'); session.status = 'guest'; session.role = 'guest' },
       }
       throw Error(id)
@@ -39,7 +40,7 @@ async function mount(name, role = 'owner', options = {}) {
   document.body.append(host)
   const app = vue.createApp({ render: () => vue.h(module.exports.default, options.props || {}, options.slots) })
   app.mount(host)
-  return { host, route, calls, session, dispose() { app.unmount(); host.remove() } }
+  return { host, route, calls, loginModes, session, dispose() { app.unmount(); host.remove() } }
 }
 
 test('account disclosure closes on Escape, outside click, focus leaving and route change', async () => {
@@ -66,7 +67,8 @@ test('account disclosure closes on Escape, outside click, focus leaving and rout
 })
 test('owner and friend actions retain role boundaries and logout', async () => {
   const owner = await mount('SiteLoginButton')
-  assert.equal(owner.host.querySelector('a').getAttribute('href'), '/access/')
+  assert.ok(owner.host.querySelector('a[href="/access/"]'))
+  assert.ok(owner.host.querySelector('a[href="/hub/"]'))
   owner.host.querySelector('button').click()
   await vue.nextTick()
   assert.deepEqual(owner.calls, ['logout'])
@@ -92,5 +94,17 @@ test('access card never mounts protected content before authorization', async ()
   h.session.role = 'friend'
   await vue.nextTick()
   assert.equal(h.host.textContent.includes('protected fixture'), false)
+  h.dispose()
+})
+
+test('owner-only entry explains the boundary and opens the existing Auth0 tab', async () => {
+  const h = await mount('SiteAccessGate', 'guest', { props: { permission: 'access:manage' } })
+  assert.match(h.host.textContent, /仅对站主开放/)
+  h.host.querySelector('button').click()
+  assert.deepEqual(h.loginModes, ['auth0'])
+  h.session.status = 'authenticated'
+  h.session.role = 'friend'
+  await vue.nextTick()
+  assert.match(h.host.textContent, /仅供站主使用/)
   h.dispose()
 })

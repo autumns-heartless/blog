@@ -3,15 +3,16 @@ import NewFont from './NewFont.vue'
 import AnimateTitle from './AnimateTitle.vue'
 import Notice from './Notice.vue'
 
-import { useData } from 'vitepress'
+import { useData, useRoute } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
-import { defineAsyncComponent, nextTick, onMounted, provide } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onMounted, provide } from 'vue'
 
 import { usePageId } from '../composables'
 
-import { ensureSession } from '../composables/useSiteSession'
+import { ensureSession, siteSession } from '../composables/useSiteSession'
 import SiteLoginButton from './SiteLoginButton.vue'
 import SiteLoginDialog from './SiteLoginDialog.vue'
+import { preservesExistingTheme } from './evolution/theme-scope.mjs'
 
 import MNavVisitor from './MNavVisitor.vue'
 import MDocFooter from './MDocFooter.vue'
@@ -22,6 +23,16 @@ const Giscus = defineAsyncComponent(() => import('@giscus/vue'))
 const { Layout } = DefaultTheme
 const { isDark, theme, frontmatter } = useData()
 const pageId = usePageId()
+const route = useRoute()
+// These experiences retain their own visual system and all existing behavior.
+const useEvolutionTheme = computed(
+  () =>
+    !preservesExistingTheme(
+      route.path,
+      frontmatter.value.layoutClass,
+      siteSession.status === 'authenticated',
+    ),
+)
 
 const { comment } = theme.value
 onMounted(() => void ensureSession())
@@ -74,7 +85,7 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: MouseEvent) => {
 </script>
 
 <template>
-  <Layout v-bind="$attrs">
+  <Layout v-bind="$attrs" :class="{ 'evo-theme': useEvolutionTheme }">
     <!--
       相关插槽
       https://vitepress.dev/zh/guide/extending-default-theme#layout-slots
@@ -88,6 +99,7 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: MouseEvent) => {
           class="snow"
           v-if="
             theme.website?.showSnow &&
+            !useEvolutionTheme &&
             isDark &&
             frontmatter.layoutClass !== 'inspiration-layout' &&
             frontmatter.layoutClass !== 'jiangnan-home-layout' &&

@@ -44,6 +44,9 @@ export function routePermission(href) {
       .replace(/\.html$/, '')
       .replace(/\/index$/, '')
       .replace(/\/$/, '') || '/'
+  if (/^\/hub(?:\/|$)/.test(path) || /^\/growth\/(?:checkin|log|achievements)(?:\/|$)/.test(path))
+    return 'access:manage'
+  if (/^\/portals(?:\/|$)/.test(path)) return 'site-navigation:read'
   if (/^\/prompts(?:\/|$)/.test(path)) return 'prompts:read'
   if (/^\/favorites(?:\/|$)/.test(path)) return 'favorites:read'
   if (/^\/install(?:\/|$)/.test(path)) return 'install:read'

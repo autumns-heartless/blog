@@ -56,18 +56,23 @@ test('导航、侧栏和首页只引用保留内容', async () => {
   const sidebar = await config('sidebar')
   assert.deepEqual(
     nav.map((item) => item.text),
-    ['站内导航', 'AI 工具榜', '提示词', '文章', '内容索引', '共生计划', '灵感海洋', '关于我'],
+    ['作品集', '笔记', 'AI 实验室', '前沿雷达', '成长', '关于我', '传送门'],
   )
   assert.deepEqual(links(nav), [
-    '/nav/',
-    '/ai-resources/',
-    '/prompts/',
+    '/works/',
     '/articles/',
     '/tag/',
     '/archiving/',
     '/archiving/2026/12/15/tiaotiao',
-    '/inspiration/',
+    '/archiving/2026/12/18/tiaotiao-short',
+    '/ai/',
+    '/ai-resources/',
+    '/prompts/',
+    '/radar/',
+    '/growth/',
     '/me/',
+    '/portals/',
+    '/inspiration/',
   ])
   assert.deepEqual(links(sidebar['/workflow/']), ['/articles/', '/workflow/ai-build-optimization'])
   assert.deepEqual(links(sidebar['/efficiency/']).sort(), [
@@ -80,25 +85,18 @@ test('导航、侧栏和首页只引用保留内容', async () => {
   )
   assert.equal('/fe/' in sidebar, false)
   assert.equal('/pit/' in sidebar, false)
-  const { data } = matter(await readFile(file('docs/index.md'), 'utf8'))
-  assert.equal(
-    data.features.some((item) => ['前端物语', '踩坑记录'].includes(item.title)),
-    false,
+  const home = await readFile(
+    file('docs/.vitepress/theme/components/home-portal/BarebonesHome.vue'),
+    'utf8',
   )
-  assert.equal(data.hero.actions, undefined)
-  assert.deepEqual(
-    data.features.map((item) => item.link),
-    ['/prompts/', '/articles/', '/favorites/', '/install/', '/steam/', '/me/'],
+  assert.doesNotMatch(home, /前端物语|踩坑记录|其他成员/)
+  const homeLinks = Array.from(
+    home.matchAll(/(?:withBase\(|href:\s*)'(\/[^']+)'/g),
+    (match) => match[1],
   )
-  assert.equal(
-    data.features.some((item) => ['Workflow', '提效工具', '其他成员'].includes(item.title)),
-    false,
-  )
-  const siteLinks = [
-    ...links(nav),
-    ...Object.values(sidebar).flatMap(links),
-    ...data.features.map((item) => item.link),
-  ]
+  for (const href of ['/works/', '/me/', '/me/resume/', '/articles/', '/portals/'])
+    assert.ok(homeLinks.includes(href), href)
+  const siteLinks = [...links(nav), ...Object.values(sidebar).flatMap(links), ...homeLinks]
   for (const link of siteLinks) {
     assert.doesNotMatch(link, /^\/(?:fe|pit|efficiency\/software)\//)
     assert.doesNotMatch(link, /\/efficiency\/(online-tools|bookmark-scripts)/)
@@ -106,12 +104,12 @@ test('导航、侧栏和首页只引用保留内容', async () => {
   }
 })
 
-test('共生计划从第一篇进入，两篇共享侧栏，保留登录限制与原地址', async () => {
-  const entry = (await config('nav')).find((item) => item.text === '共生计划')
+test('共生计划两篇均从笔记进入，共享侧栏，保留登录限制与原地址', async () => {
+  const entry = (await config('nav')).find((item) => item.text === '笔记')
   const sidebar = await config('sidebar')
   const pages = ['/archiving/2026/12/15/tiaotiao', '/archiving/2026/12/18/tiaotiao-short']
   const active = new RegExp(entry.activeMatch)
-  assert.equal(entry.link, pages[0])
+  assert.deepEqual(links(entry.items).filter((link) => pages.includes(link)), pages)
   for (const path of pages) {
     assert.match(path, active)
     assert.deepEqual(links(sidebar[path + '.md']), pages)
@@ -122,7 +120,7 @@ test('共生计划从第一篇进入，两篇共享侧栏，保留登录限制�
     assert.equal(data.outline, false)
     assert.match(content, /<TiaotiaoJournal/)
   }
-  assert.doesNotMatch(pages[0] + '-other', active)
+  assert.doesNotMatch('/archiving-other/', active)
   assert.ok(!Object.keys(sidebar).includes('/archiving/'))
 })
 

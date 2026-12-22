@@ -12,6 +12,8 @@ import { contentIndexPlugin } from './plugins/content-index'
 import { optimizationJournalPlugin } from './plugins/optimization-journal'
 import { optimizeHead } from './plugins/optimize-head'
 import { siteAuthPlugin } from './plugins/site-auth'
+import { collectPublicPages, filterPublicSitemapItems } from '../../scripts/public-pages.mjs'
+import { fileURLToPath } from 'node:url'
 
 /* RSS */
 import { genFeed, RSSSVG } from './genFeed.js'
@@ -46,6 +48,13 @@ export default defineConfig<ThemeConfig>({
 
   lastUpdated: true,
   cleanUrls: true,
+  sitemap: {
+    hostname: 'https://qtmyx.netlify.app',
+    async transformItems(items) {
+      const pages = await collectPublicPages(fileURLToPath(new URL('../../', import.meta.url)))
+      return filterPublicSitemapItems(items, pages, APP_BASE_PATH)
+    },
+  },
   // Keep full-site rendering within the local build machine's memory budget.
   buildConcurrency: 4,
 

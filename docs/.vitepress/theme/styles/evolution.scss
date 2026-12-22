@@ -1,0 +1,373 @@
+/* V1 visual layer. Never applied to the four preserved experiences. */
+// The existing mascot can survive client navigation from an old page.
+// Keep its original behavior when returning to a preserved experience.
+body:has(.evo-theme) {
+  #oml2d-stage,
+  #oml2d-statusBar,
+  .oml2d-stage,
+  .oml2d-statusBar,
+  .oml2d-menus {
+    display: none !important;
+  }
+}
+:root {
+  --evo-bg: #f7f6f1;
+  --evo-panel: #fff;
+  --evo-surface: #f0eee7;
+  --evo-text: #18292d;
+  --evo-ink: #18292d;
+  --evo-muted: #52686b;
+  --evo-accent: #b84b16;
+  --evo-accent-soft: #b84b1610;
+  --evo-info: #176d68;
+  --evo-info-soft: #176d680c;
+  --evo-line: #173f3d24;
+  --evo-serif: 'STSong', 'Songti SC', 'SimSun', Georgia, serif;
+}
+.dark {
+  --evo-bg: #0b1417;
+  --evo-panel: #111f24;
+  --evo-surface: #16282e;
+  --evo-text: #eaf2f2;
+  --evo-ink: #eaf2f2;
+  --evo-muted: #a3b9ba;
+  --evo-accent: #ff994f;
+  --evo-accent-soft: #ff994f16;
+  --evo-info: #85dcd7;
+  --evo-info-soft: #85dcd710;
+  --evo-line: #b6e0de25;
+}
+.evo-theme {
+  --vp-c-bg: var(--evo-bg);
+  --vp-c-bg-alt: var(--evo-surface);
+  --vp-c-bg-soft: var(--evo-panel);
+  --vp-c-bg-elv: var(--evo-panel);
+  --vp-c-text-1: var(--evo-text);
+  --vp-c-text-2: var(--evo-muted);
+  --vp-c-brand-1: var(--evo-info);
+  --vp-c-brand-2: var(--evo-accent);
+  --vp-c-brand-3: var(--evo-accent);
+  --vp-c-divider: var(--evo-line);
+  --vp-code-block-bg: var(--evo-panel);
+  --vp-nav-bg-color: var(--evo-bg);
+  background: var(--evo-bg);
+  color: var(--evo-text);
+  .VPNavBar {
+    background: var(--evo-bg);
+  }
+  .VPNavBarTitle .title {
+    font-family: var(--evo-serif);
+  }
+  .VPDoc .content-container {
+    max-width: 740px;
+  }
+  .vp-doc {
+    font-size: 17px;
+    line-height: 1.85;
+  }
+  .vp-doc h1 {
+    font: 500 clamp(30px, 4vw, 42px) / 1.4 var(--evo-serif);
+    letter-spacing: 0.01em;
+  }
+  .vp-doc h2 {
+    font: 500 27px/1.6 var(--evo-serif);
+  }
+  .vp-doc p,
+  .vp-doc li {
+    line-height: 1.85;
+  }
+  .vp-doc a {
+    text-underline-offset: 4px;
+  }
+  .vp-doc blockquote {
+    border-color: var(--evo-info);
+    background: var(--evo-info-soft);
+    padding: 14px 22px;
+  }
+}
+.evo-page {
+  width: 100%;
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 58px 40px 80px;
+  color: var(--evo-text);
+}
+.evo-page *,
+.evo-home * {
+  box-sizing: border-box;
+}
+.evo-page h1,
+.evo-home h1 {
+  font: 500 clamp(34px, 4.1vw, 52px) / 1.32 var(--evo-serif);
+  letter-spacing: 0.015em;
+  margin: 0;
+}
+.evo-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 28px;
+  margin-bottom: 40px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--evo-line);
+}
+.evo-page-header p {
+  color: var(--evo-muted);
+  max-width: 650px;
+  line-height: 1.9;
+  margin: 16px 0 0;
+}
+.evo-page .evo-overline {
+  color: var(--evo-info);
+  font-size: 12px;
+  margin: 0 0 16px;
+}
+.evo-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 1px solid var(--evo-line);
+  border-radius: 8px;
+  padding: 9px 18px;
+  font-size: 14px;
+  font-weight: 500;
+  background: var(--evo-panel);
+  color: var(--evo-text);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.evo-button:hover {
+  border-color: var(--evo-info);
+}
+.evo-button-primary {
+  background: var(--evo-accent);
+  color: #16100c;
+  border-color: var(--evo-accent);
+}
+html:not(.dark) .evo-button-primary {
+  color: white;
+}
+.evo-badge {
+  display: inline-flex;
+  padding: 4px 9px;
+  border-radius: 5px;
+  background: var(--evo-info-soft);
+  color: var(--evo-info);
+  border: 1px solid var(--evo-line);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.evo-muted {
+  color: var(--evo-muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+.evo-panel {
+  border: 1px solid var(--evo-line);
+  border-radius: 12px;
+  padding: 26px;
+  background: var(--evo-panel);
+}
+.evo-panel h2 {
+  font-size: 18px;
+  margin: 0 0 16px;
+  font-weight: 500;
+}
+.evo-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 36px 0 22px;
+}
+.evo-section-head h2 {
+  font: 500 27px/1.5 var(--evo-serif);
+  margin: 0;
+}
+.evo-section-head a {
+  color: var(--evo-info);
+  font-size: 13px;
+}
+.evo-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.evo-tabs button {
+  min-height: 44px;
+  padding: 9px 17px;
+  border: 1px solid var(--evo-line);
+  color: var(--evo-muted);
+  background: transparent;
+  border-radius: 7px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.evo-tabs button[aria-pressed='true'] {
+  color: var(--evo-info);
+  background: var(--evo-info-soft);
+  border-color: var(--evo-info);
+}
+.evo-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.evo-chips span {
+  color: var(--evo-muted);
+  border: 1px solid var(--evo-line);
+  border-radius: 5px;
+  padding: 3px 9px;
+  font-size: 11px;
+}
+.evo-empty {
+  text-align: center;
+  padding: 60px 20px;
+}
+.evo-empty p {
+  color: var(--evo-muted);
+  margin: 15px 0 24px;
+}
+.evo-back {
+  display: inline-block;
+  margin-bottom: 24px;
+  font-size: 13px;
+  color: var(--evo-info);
+}
+.evo-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  gap: 44px;
+  align-items: start;
+}
+.evo-prose {
+  font-size: 17px;
+  line-height: 1.9;
+}
+.evo-prose section {
+  scroll-margin-top: 110px;
+}
+.evo-prose h2 {
+  margin: 38px 0 18px;
+  font: 500 27px/1.5 var(--evo-serif);
+}
+.evo-prose p {
+  color: var(--evo-muted);
+}
+.evo-prose .evo-button {
+  margin-top: 30px;
+}
+.evo-detail-aside {
+  position: sticky;
+  top: 90px;
+  display: grid;
+  gap: 22px;
+}
+.evo-detail-aside .evo-panel a {
+  display: block;
+  font-size: 13px;
+  color: var(--evo-muted);
+  margin: 12px 0;
+}
+.evo-detail-aside .evo-panel a:hover {
+  color: var(--evo-info);
+}
+.evo-detail-aside .case-preview {
+  padding: 22px;
+}
+.evo-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.evo-card {
+  display: block;
+  border: 1px solid var(--evo-line);
+  border-radius: 10px;
+  padding: 26px;
+  background: var(--evo-panel);
+  text-decoration: none;
+  color: var(--evo-text);
+}
+.evo-card h2,
+.evo-card h3 {
+  font: 500 22px/1.5 var(--evo-serif);
+  margin: 10px 0 12px;
+}
+.evo-card p {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--evo-muted);
+}
+.evo-card:hover {
+  border-color: var(--evo-info);
+}
+.evo-card small {
+  color: var(--evo-info);
+  font-size: 12px;
+}
+.evo-future-note {
+  padding: 18px 22px;
+  margin-bottom: 26px;
+  border-left: 2px solid var(--evo-info);
+  background: var(--evo-info-soft);
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--evo-muted);
+}
+.evo-page :focus-visible,
+.evo-home :focus-visible {
+  outline: 2px solid var(--evo-info);
+  outline-offset: 4px;
+}
+@media (max-width: 960px) {
+  .evo-detail-grid {
+    grid-template-columns: 1fr;
+  }
+  .evo-detail-aside {
+    position: static;
+    grid-template-columns: 1fr 1fr;
+  }
+  .evo-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .evo-page {
+    padding: 34px 20px 52px;
+  }
+  .evo-page-header {
+    align-items: flex-start;
+    flex-direction: column;
+    margin-bottom: 28px;
+    gap: 20px;
+  }
+  .evo-card-grid,
+  .evo-detail-aside {
+    grid-template-columns: 1fr;
+  }
+  .evo-page-header p {
+    font-size: 14px;
+  }
+  .evo-theme .vp-doc {
+    font-size: 16px;
+  }
+  .evo-theme .vp-doc h2 {
+    font-size: 24px;
+  }
+  .evo-page .evo-section-head h2 {
+    font-size: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .evo-theme *,
+  .evo-theme *::before,
+  .evo-theme *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

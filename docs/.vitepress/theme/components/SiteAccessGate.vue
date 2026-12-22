@@ -9,6 +9,7 @@ import {
 } from '../composables/useSiteSession'
 const props = defineProps<{ permission: string }>()
 const allowed = computed(() => canAccess(props.permission))
+const ownerOnly = computed(() => props.permission === 'access:manage')
 onMounted(() => void ensureSession())
 </script>
 <template>
@@ -31,18 +32,40 @@ onMounted(() => void ensureSession())
         <button class="access-button" type="button" @click="refreshSession()">重新尝试</button>
       </template>
       <template v-else-if="siteSession.status === 'guest'">
-        <h2 class="access-title">登录后，继续探索</h2>
-        <p class="access-description">这里的内容仅对站主与获授权的密友开放。</p>
-        <button class="access-button" type="button" @click="openSiteLogin()">登录并查看</button>
+        <h2 class="access-title">{{ ownerOnly ? '站主登录后，继续使用' : '登录后，继续探索' }}</h2>
+        <p class="access-description">
+          {{
+            ownerOnly
+              ? '个人工作台与成长管理仅对站主开放。'
+              : '这里的内容仅对站主与获授权的密友开放。'
+          }}
+        </p>
+        <button
+          class="access-button"
+          type="button"
+          @click="openSiteLogin(ownerOnly ? 'auth0' : undefined)"
+        >
+          {{ ownerOnly ? '站主登录' : '登录并查看' }}
+        </button>
         <p class="access-hint">
-          密友使用口令登录，站主使用 Auth0 登录。
+          {{
+            ownerOnly
+              ? '请使用原有 Auth0 站主账号登录。'
+              : '密友使用口令登录，站主使用 Auth0 登录。'
+          }}
           <br />
           一次登录，全站通用。
         </p>
       </template>
       <template v-else>
         <h2 class="access-title">这部分内容尚未对你开放</h2>
-        <p class="access-description">当前身份还没有访问权限，可联系站主开通。</p>
+        <p class="access-description">
+          {{
+            ownerOnly
+              ? '此入口仅供站主使用，请切换至站主账号。'
+              : '当前身份还没有访问权限，可联系站主开通。'
+          }}
+        </p>
         <button
           v-if="siteSession.role !== 'owner'"
           class="access-button"
