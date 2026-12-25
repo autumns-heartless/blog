@@ -18,7 +18,12 @@ const props = withDefaults(defineProps<Props>(), {
 
 const route = useRoute()
 const scrollTop = ref(0)
+const scrollRatio = ref(0)
 const emits = defineEmits(['click', 'show'])
+
+const ringRadius = 11
+const ringCircumference = 2 * Math.PI * ringRadius
+const ringOffset = computed(() => ringCircumference * (1 - scrollRatio.value))
 
 const bottomPosition = computed(() =>
   typeof props.bottom === 'number' ? `${props.bottom}px` : props.bottom,
@@ -33,7 +38,10 @@ const show = computed(() => !isHiddenRoute.value && scrollTop.value >= props.vis
 let rafId = 0
 function updateScroll() {
   rafId = 0
-  scrollTop.value = window.scrollY || document.documentElement.scrollTop || 0
+  const y = window.scrollY || document.documentElement.scrollTop || 0
+  scrollTop.value = y
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+  scrollRatio.value = Math.min(1, Math.max(0, y / maxScroll))
 }
 
 function onScroll() {
@@ -80,15 +88,44 @@ function onBackTop() {
       @click="onBackTop"
     >
       <slot>
-        <svg class="m-backtop-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path
-            d="M12 19V5M6 11l6-6 6 6"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
+        <span class="m-backtop-ring-wrap" aria-hidden="true">
+          <svg class="m-backtop-ring" viewBox="0 0 28 28" fill="none">
+            <circle
+              cx="14"
+              cy="14"
+              :r="ringRadius"
+              stroke="currentColor"
+              stroke-opacity="0.16"
+              stroke-width="1.8"
+            />
+            <circle
+              class="m-backtop-ring-progress"
+              cx="14"
+              cy="14"
+              :r="ringRadius"
+              stroke="var(--evo-info, var(--vp-c-brand-1))"
+              stroke-width="2"
+              stroke-linecap="round"
+              :stroke-dasharray="ringCircumference"
+              :stroke-dashoffset="ringOffset"
+              transform="rotate(-90 14 14)"
+            />
+            <path
+              d="M14 18.5V9.8M10.2 13.4L14 9.6l3.8 3.8"
+              stroke="currentColor"
+              stroke-width="1.85"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle
+              class="m-backtop-crest"
+              cx="21.5"
+              cy="6.5"
+              r="1.7"
+              fill="var(--evo-accent, var(--vp-c-brand-2))"
+            />
+          </svg>
+        </span>
         <span class="m-backtop-label">顶部</span>
       </slot>
     </button>
@@ -145,10 +182,33 @@ function onBackTop() {
   }
 }
 
-.m-backtop-icon {
-  width: 18px;
-  height: 18px;
+.m-backtop-ring-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
   flex-shrink: 0;
+}
+
+.m-backtop-ring {
+  width: 26px;
+  height: 26px;
+}
+
+.m-backtop-ring-progress {
+  transition: stroke-dashoffset 0.12s linear;
+}
+
+.m-backtop-crest {
+  opacity: 0.72;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  transform-origin: 21.5px 6.5px;
+}
+
+.m-backtop:hover .m-backtop-crest {
+  opacity: 1;
+  transform: scale(1.2);
 }
 
 .m-backtop-label {

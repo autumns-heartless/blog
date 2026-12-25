@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { withBase } from 'vitepress'
 import { asset, type Project } from './project-detail/project-types'
 import { useSurfaceMotion } from '../../composables/useSurfaceMotion'
+import BrandEmblem from '../BrandEmblem.vue'
 
 const props = defineProps<{ projects: Project[] }>()
 const pageRef = ref<HTMLElement | null>(null)
@@ -107,11 +108,13 @@ function reset() {
       </article>
     </div>
     <div v-else-if="projects.length" role="status" class="evo-empty">
+      <BrandEmblem :size="36" class="empty-emblem" />
       <h2>没有匹配的项目</h2>
       <p>试试其他项目名或技术栈。</p>
       <button class="evo-button" @click="reset">清空筛选</button>
     </div>
     <div v-else class="evo-empty">
+      <BrandEmblem :size="36" class="empty-emblem" />
       <h2>项目还在整理中</h2>
       <p>这里将展示我参与的工作项目和独立完成的个人项目。</p>
       <a class="evo-button" :href="withBase('/me/')">先认识一下我</a>
@@ -304,6 +307,9 @@ svg {
   font-size: 12px;
   line-height: 1.55;
   transition: border-color 0.25s ease;
+}
+.empty-emblem {
+  margin-bottom: 12px;
 }
 @media (min-width: 961px) {
   .project:only-child {

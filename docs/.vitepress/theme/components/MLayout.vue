@@ -21,6 +21,7 @@ import { ensureSession, siteSession } from '../composables/useSiteSession'
 import SiteLoginButton from './SiteLoginButton.vue'
 import SiteLoginDialog from './SiteLoginDialog.vue'
 import BackTop from './BackTop.vue'
+import BrandEmblem from './BrandEmblem.vue'
 import RouteStatusBar from './RouteStatusBar.vue'
 import ReadingProgressBar from './ReadingProgressBar.vue'
 import { mountGlobalSurfaceMotion } from '../composables/useSurfaceMotion'
@@ -288,6 +289,7 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: MouseEvent) => {
 
     <template #not-found>
       <div class="blog-not-found" role="alert">
+        <BrandEmblem :size="40" class="blog-not-found__emblem" />
         <p class="blog-not-found__code">404</p>
         <h1>页面暂时无法打开</h1>
         <p class="blog-not-found__desc">
