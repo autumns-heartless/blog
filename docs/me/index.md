@@ -1,8 +1,13 @@
 ---
+aside: false
 tags:
   - 个人介绍
   - 前端开发
 ---
+
+<script setup>
+import { withBase } from 'vitepress'
+</script>
 
 <style src="./index.scss"></style>
 
@@ -24,6 +29,8 @@ tags:
 > 添加好友时请添加备注，谢谢！
 
 <p><img src="https://img.shields.io/badge/WeChat-Z1127530756-07C160?logo=wechat" alt="Wechat" loading="lazy" class="medium-zoom-image"></p>
+
+<a class="me-resume-entry" :href="withBase('/me/resume/')">查看在线简历 →</a>
 
 **Languages:**
 

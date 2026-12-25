@@ -36,6 +36,7 @@ function jump(id: string) {
           v-for="(block, i) in blocks"
           :id="block.id"
           :key="block.id"
+          data-reveal
           :aria-labelledby="block.id + '-title'"
         >
           <h2 :id="block.id + '-title'">
@@ -171,10 +172,16 @@ footer {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  align-items: center;
   gap: 16px;
   padding-top: 24px;
   border-top: 1px solid var(--evo-line);
   color: var(--evo-info);
+}
+footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 #project-links a {
   margin: 0 10px 10px 0;

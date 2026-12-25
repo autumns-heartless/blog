@@ -3,15 +3,28 @@ import NewFont from './NewFont.vue'
 import AnimateTitle from './AnimateTitle.vue'
 import Notice from './Notice.vue'
 
-import { useData, useRoute } from 'vitepress'
+import { useData, useRoute, withBase } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
-import { computed, defineAsyncComponent, nextTick, onMounted, provide } from 'vue'
+import {
+  computed,
+  defineAsyncComponent,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  provide,
+  watch,
+} from 'vue'
 
 import { usePageId } from '../composables'
 
 import { ensureSession, siteSession } from '../composables/useSiteSession'
 import SiteLoginButton from './SiteLoginButton.vue'
 import SiteLoginDialog from './SiteLoginDialog.vue'
+import BackTop from './BackTop.vue'
+import RouteStatusBar from './RouteStatusBar.vue'
+import ReadingProgressBar from './ReadingProgressBar.vue'
+import { mountGlobalSurfaceMotion } from '../composables/useSurfaceMotion'
+import { mountGlobalElasticTabs } from '../composables/useElasticTabs'
 import { preservesExistingTheme } from './evolution/theme-scope.mjs'
 
 import MNavVisitor from './MNavVisitor.vue'
@@ -35,7 +48,94 @@ const useEvolutionTheme = computed(
 )
 
 const { comment } = theme.value
-onMounted(() => void ensureSession())
+
+function syncLocalOutlineA11y() {
+  const btn = document.querySelector<HTMLButtonElement>('.VPLocalNavOutlineDropdown > button')
+  if (!btn) return
+  const isOpen = btn.classList.contains('open')
+  btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false')
+  if (!isOpen) return
+
+  const headings = Array.from(
+    document.querySelectorAll<HTMLElement>('.vp-doc h2[id], .vp-doc h3[id], .vp-doc h4[id]'),
+  )
+  let activeId = ''
+  const threshold = 130
+  for (const h of headings) {
+    if (h.getBoundingClientRect().top <= threshold) {
+      activeId = h.id
+    } else {
+      break
+    }
+  }
+  if (!activeId && headings.length) activeId = headings[0].id
+  const links = document.querySelectorAll<HTMLAnchorElement>(
+    '.VPLocalNavOutlineDropdown .outline-link',
+  )
+  links.forEach((link) => {
+    const hash = decodeURIComponent((link.getAttribute('href') || '').replace(/^#/, ''))
+    const active = Boolean(activeId && hash === activeId)
+    link.classList.toggle('active', active)
+    if (active) link.setAttribute('aria-current', 'location')
+    else link.removeAttribute('aria-current')
+  })
+}
+
+function closeMobileSidebar() {
+  const backdrop = document.querySelector<HTMLElement>('.VPBackdrop')
+  if (backdrop) {
+    backdrop.click()
+    return
+  }
+  const menuBtn = document.querySelector<HTMLButtonElement>('.VPLocalNav .menu')
+  if (menuBtn?.getAttribute('aria-expanded') === 'true') menuBtn.click()
+}
+
+function reloadCurrentPage() {
+  window.location.reload()
+}
+
+function goHistoryBack() {
+  if (window.history.length > 1) window.history.back()
+  else window.location.href = withBase('/')
+}
+
+let outlineObserver: MutationObserver | undefined
+let surfaceMotion: ReturnType<typeof mountGlobalSurfaceMotion> | undefined
+let elasticTabs: ReturnType<typeof mountGlobalElasticTabs> | undefined
+
+onMounted(() => {
+  void ensureSession()
+  nextTick(syncLocalOutlineA11y)
+  window.addEventListener('scroll', syncLocalOutlineA11y, { passive: true })
+  outlineObserver = new MutationObserver(() => syncLocalOutlineA11y())
+  outlineObserver.observe(document.body, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ['class'],
+  })
+  surfaceMotion = mountGlobalSurfaceMotion()
+  elasticTabs = mountGlobalElasticTabs()
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', syncLocalOutlineA11y)
+  outlineObserver?.disconnect()
+  surfaceMotion?.destroy()
+  elasticTabs?.destroy()
+})
+
+watch(
+  () => route.path,
+  () => {
+    void nextTick(() => {
+      syncLocalOutlineA11y()
+      surfaceMotion?.refresh()
+      elasticTabs?.refresh()
+    })
+  },
+)
 
 const snowDots = Array.from({ length: 48 }, (_, index) => {
   const seed = (index * 37 + 13) % 97
@@ -111,7 +211,25 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: MouseEvent) => {
         <!-- <Lantern /> -->
       </ClientOnly>
       <Notice />
-      <ClientOnly><SiteLoginDialog /></ClientOnly>
+      <ClientOnly>
+        <ReadingProgressBar />
+        <RouteStatusBar />
+        <SiteLoginDialog />
+      </ClientOnly>
+    </template>
+
+    <template #sidebar-nav-before>
+      <div class="mobile-sidebar-header">
+        <span>目录导航</span>
+        <button
+          type="button"
+          class="mobile-sidebar-close"
+          aria-label="关闭侧边栏"
+          @click="closeMobileSidebar"
+        >
+          关闭 ×
+        </button>
+      </div>
     </template>
 
     <template #nav-bar-title-after>
@@ -161,6 +279,36 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: MouseEvent) => {
       <AutoMusic v-if="!frontmatter.focusReading" />
       <MDocFooter />
     </template>
+
+    <template #layout-bottom>
+      <ClientOnly>
+        <BackTop />
+      </ClientOnly>
+    </template>
+
+    <template #not-found>
+      <div class="blog-not-found" role="alert">
+        <p class="blog-not-found__code">404</p>
+        <h1>页面暂时无法打开</h1>
+        <p class="blog-not-found__desc">
+          可能是网络波动导致页面资源加载中断，或该地址已迁移。你可以尝试重新加载，或返回刚才的页面。
+        </p>
+        <div class="blog-not-found__actions">
+          <button
+            type="button"
+            class="blog-not-found__btn blog-not-found__btn--primary"
+            @click="reloadCurrentPage"
+          >
+            重新加载
+          </button>
+          <button type="button" class="blog-not-found__btn" @click="goHistoryBack">
+            返回上一页
+          </button>
+          <a class="blog-not-found__btn" :href="withBase('/articles/')">文章书架</a>
+          <a class="blog-not-found__btn" :href="withBase('/')">回到首页</a>
+        </div>
+      </div>
+    </template>
   </Layout>
 </template>
 
@@ -174,5 +322,96 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: MouseEvent) => {
   margin-bottom: 48px;
   border-top: 1px solid var(--vp-c-divider);
   padding-top: 24px;
+}
+
+.mobile-sidebar-header {
+  display: none;
+}
+
+@media (max-width: 959px) {
+  .mobile-sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 0 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--vp-c-divider);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--vp-c-text-2);
+  }
+
+  .mobile-sidebar-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 8px;
+    background: var(--vp-c-bg-soft);
+    color: var(--vp-c-text-1);
+    font-size: 13px;
+    cursor: pointer;
+  }
+}
+
+.blog-not-found {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 72px 24px 96px;
+  text-align: center;
+}
+
+.blog-not-found__code {
+  margin: 0 0 8px;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--vp-c-brand-1);
+}
+
+.blog-not-found h1 {
+  margin: 0 0 14px;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.blog-not-found__desc {
+  margin: 0 0 28px;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--vp-c-text-2);
+}
+
+.blog-not-found__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.blog-not-found__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 9px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-1);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.blog-not-found__btn--primary {
+  border-color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-1);
+  color: var(--vp-c-bg);
+  font-weight: 600;
 }
 </style>

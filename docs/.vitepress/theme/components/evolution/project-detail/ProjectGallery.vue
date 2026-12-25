@@ -39,14 +39,17 @@ function swipe(e: TouchEvent) {
         <option v-for="p in platforms" :key="p" :value="p">{{ p }}</option>
       </select>
     </label>
-    <div v-if="visible.length > 1" class="thumbs">
+    <div v-if="visible.length > 1" class="thumbs" data-elastic-tabs="pill">
       <button
         v-for="(item, i) in visible"
         :key="item.id"
+        type="button"
+        data-spotlight
         :aria-pressed="i === index"
         @click="index = i"
       >
         <img
+          class="no-medium-zoom"
           :src="src(item.thumbnail || item.src)"
           alt=""
           width="54"
@@ -57,15 +60,19 @@ function swipe(e: TouchEvent) {
         {{ items.length === platforms.length ? item.platform : item.title }}
       </button>
     </div>
-    <figure>
+    <figure data-reveal>
       <button
+        type="button"
         class="stage"
+        data-spotlight
         :aria-label="'放大查看：' + shot.title"
         @click="dialog?.showModal()"
         @touchstart="start = $event.touches[0]"
         @touchend="swipe"
       >
         <img
+          class="no-medium-zoom"
+          :key="shot.id"
           :src="src(shot.src)"
           :alt="shot.alt"
           :width="shot.width"
@@ -73,7 +80,10 @@ function swipe(e: TouchEvent) {
           loading="lazy"
           decoding="async"
         />
-        <span>放大 ↗</span>
+        <span class="stage-badge">
+          点击灯箱大图 · {{ String(index + 1).padStart(2, '0') }} /
+          {{ String(visible.length).padStart(2, '0') }} ↗
+        </span>
       </button>
       <figcaption aria-live="polite">
         <small>{{ mediaLabels[shot.kind] }} · {{ index + 1 }} / {{ visible.length }}</small>
@@ -87,36 +97,76 @@ function swipe(e: TouchEvent) {
     </figure>
     <dialog
       ref="dialog"
+      class="lightbox-dialog"
       :aria-label="shot.title"
       @close="zoom = false"
       @click.self="dialog?.close()"
+      @keydown.left.prevent="visible.length > 1 && move(-1)"
+      @keydown.right.prevent="visible.length > 1 && move(1)"
     >
-      <div class="toolbar">
-        <template v-if="visible.length > 1">
-          <button aria-label="上一张" @click="move(-1)">←</button>
-          <span>{{ index + 1 }} / {{ visible.length }}</span>
-          <button aria-label="下一张" @click="move(1)">→</button>
-        </template>
-        <button class="close" @click="dialog?.close()">关闭 ×</button>
+      <div class="lightbox-shell">
+        <header class="toolbar">
+          <div class="toolbar-meta">
+            <span class="counter-pill">
+              {{ String(index + 1).padStart(2, '0') }} /
+              {{ String(visible.length).padStart(2, '0') }}
+            </span>
+            <strong class="toolbar-title">{{ shot.title }}</strong>
+          </div>
+          <div class="toolbar-actions">
+            <span class="keyboard-hint" aria-hidden="true">← / → 切换 · ESC 关闭</span>
+            <button type="button" class="zoom-toggle" :aria-pressed="zoom" @click="zoom = !zoom">
+              {{ zoom ? '还原' : '放大' }}
+            </button>
+            <button type="button" class="close" aria-label="关闭灯箱" @click="dialog?.close()">
+              ×
+            </button>
+          </div>
+        </header>
+        <div class="lightbox-stage">
+          <button
+            v-if="visible.length > 1"
+            type="button"
+            class="nav-arrow nav-prev"
+            aria-label="上一张"
+            @click="move(-1)"
+          >
+            ‹
+          </button>
+          <div
+            class="canvas"
+            :class="{ zoom }"
+            @touchstart="start = $event.touches[0]"
+            @touchend="swipe"
+          >
+            <button type="button" :aria-label="zoom ? '缩小' : '放大'" @click="zoom = !zoom">
+              <img
+                class="no-medium-zoom"
+                :key="shot.id"
+                :src="src(shot.src)"
+                :alt="shot.alt"
+                :width="shot.width"
+                :height="shot.height"
+                loading="lazy"
+                decoding="async"
+              />
+            </button>
+          </div>
+          <button
+            v-if="visible.length > 1"
+            type="button"
+            class="nav-arrow nav-next"
+            aria-label="下一张"
+            @click="move(1)"
+          >
+            ›
+          </button>
+        </div>
+        <footer aria-live="polite" class="note">
+          <span class="note-kind">{{ mediaLabels[shot.kind] }}</span>
+          <span>{{ shot.caption }}</span>
+        </footer>
       </div>
-      <div
-        class="canvas"
-        :class="{ zoom }"
-        @touchstart="start = $event.touches[0]"
-        @touchend="swipe"
-      >
-        <button :aria-label="zoom ? '缩小' : '放大'" @click="zoom = !zoom">
-          <img
-            :src="src(shot.src)"
-            :alt="shot.alt"
-            :width="shot.width"
-            :height="shot.height"
-            loading="lazy"
-            decoding="async"
-          />
-        </button>
-      </div>
-      <div aria-live="polite" class="note">{{ mediaLabels[shot.kind] }} · {{ shot.caption }}</div>
     </dialog>
   </div>
 </template>
@@ -162,6 +212,7 @@ figure {
   width: 100%;
   position: relative;
   background: var(--evo-surface);
+  border: 1px solid var(--evo-line);
   border-radius: 14px;
   cursor: zoom-in;
   display: grid;
@@ -169,6 +220,10 @@ figure {
   aspect-ratio: 1.75;
   min-height: 280px;
   touch-action: pan-y pinch-zoom;
+  transition: border-color 0.25s ease, box-shadow 0.28s ease;
+}
+.stage:hover {
+  border-color: var(--evo-info);
 }
 .stage img {
   position: absolute;
@@ -177,52 +232,165 @@ figure {
   height: 100%;
   object-fit: contain;
   border-radius: inherit;
+  animation: shot-fade 0.28s ease;
 }
-.stage span {
+.stage-badge {
   position: absolute;
-  bottom: 10px;
-  right: 10px;
-  font-size: 13px;
-  border-radius: 6px;
-  background: #092122e0;
-  color: white;
-  padding: 3px 10px;
+  bottom: 12px;
+  right: 12px;
+  z-index: 2;
+  font-size: 12px;
+  border-radius: 999px;
+  background: rgba(9, 25, 30, 0.84);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f4fafa;
+  padding: 5px 12px;
+  transition: transform 0.24s ease, background-color 0.24s ease;
+}
+.stage:hover .stage-badge {
+  transform: translateY(-2px);
+  background: rgba(9, 25, 30, 0.94);
 }
 small {
   display: block;
   margin: 14px 0 4px;
   color: var(--evo-info);
 }
-dialog {
+.lightbox-dialog {
   margin: auto;
   padding: 0;
-  max-height: 96dvh;
-  width: min(96vw, 1440px);
-  max-width: 96vw;
-  background: var(--evo-panel);
-  color: var(--evo-text);
+  max-height: 94dvh;
+  width: min(94vw, 1360px);
+  max-width: 94vw;
+  background: transparent;
+  color: #eaf2f2;
   border: 0;
-  border-radius: 14px;
+  overflow: visible;
   overscroll-behavior: contain;
 }
-dialog::backdrop {
-  background: #04191dde;
+.lightbox-dialog[open] {
+  animation: lightbox-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lightbox-dialog::backdrop {
+  background: rgba(5, 11, 16, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.lightbox-shell {
+  display: flex;
+  flex-direction: column;
+  max-height: 94dvh;
+  border-radius: 18px;
+  background: rgba(14, 24, 29, 0.94);
+  border: 1px solid rgba(182, 224, 222, 0.2);
+  box-shadow: 0 28px 64px -18px rgba(0, 0, 0, 0.72);
+  overflow: hidden;
 }
 .toolbar {
-  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(182, 224, 222, 0.14);
 }
-.toolbar button {
+.toolbar-meta,
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.counter-pill {
+  flex: none;
+  font: 600 12px/1 monospace;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(133, 220, 215, 0.14);
+  border: 1px solid rgba(133, 220, 215, 0.34);
+  color: #9be8e3;
+}
+.toolbar-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f4fafa;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.keyboard-hint {
+  font-size: 12px;
+  color: rgba(190, 212, 214, 0.72);
+  white-space: nowrap;
+}
+.zoom-toggle,
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 44px;
   min-height: 44px;
-  font-size: 17px;
+  border-radius: 10px;
+  border: 1px solid rgba(182, 224, 222, 0.2);
+  background: rgba(255, 255, 255, 0.05);
+  color: #eaf2f2;
+  font-size: 13px;
+  padding: 0 12px;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 .close {
-  margin-left: auto;
+  font-size: 22px;
+  padding: 0;
+}
+.zoom-toggle:hover,
+.close:hover {
+  background: rgba(133, 220, 215, 0.16);
+  border-color: rgba(133, 220, 215, 0.52);
+}
+.lightbox-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  flex: 1;
+  background: rgba(7, 14, 18, 0.72);
+}
+.nav-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  line-height: 1;
+  color: #f4fafa;
+  background: rgba(12, 24, 29, 0.78);
+  border: 1px solid rgba(182, 224, 222, 0.26);
+  backdrop-filter: blur(8px);
+  transition: transform 0.22s ease, background-color 0.22s ease, border-color 0.22s ease;
+}
+.nav-prev {
+  left: 16px;
+}
+.nav-next {
+  right: 16px;
+}
+.nav-arrow:hover {
+  background: rgba(133, 220, 215, 0.22);
+  border-color: rgba(133, 220, 215, 0.65);
+  transform: translateY(-50%) scale(1.06);
 }
 .canvas {
+  width: 100%;
   max-height: 70dvh;
   overflow: auto;
-  background: var(--evo-surface);
+  padding: 16px 76px;
 }
 .canvas button {
   width: 100%;
@@ -233,7 +401,9 @@ dialog::backdrop {
 .canvas img {
   object-fit: contain;
   width: 100%;
-  height: 70dvh;
+  height: 66dvh;
+  border-radius: 10px;
+  animation: shot-fade 0.26s ease;
 }
 .zoom button {
   width: 200%;
@@ -241,11 +411,63 @@ dialog::backdrop {
   touch-action: auto;
 }
 .zoom img {
-  height: 140dvh;
+  height: 132dvh;
 }
 .note {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   padding: 12px 18px;
-  font-size: 14px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: rgba(226, 238, 239, 0.88);
+  border-top: 1px solid rgba(182, 224, 222, 0.14);
+}
+.note-kind {
+  color: #85dcd7;
+  font-weight: 600;
+  font-size: 12px;
+}
+@keyframes lightbox-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes shot-fade {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (max-width: 720px) {
+  .keyboard-hint {
+    display: none;
+  }
+  .canvas {
+    padding: 12px;
+  }
+  .canvas img {
+    height: 58dvh;
+  }
+  .nav-arrow {
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
+  }
+  .nav-prev {
+    left: 8px;
+  }
+  .nav-next {
+    right: 8px;
+  }
 }
 @media (max-width: 480px) {
   .thumbs {
@@ -258,6 +480,13 @@ dialog::backdrop {
   }
   .thumbs img {
     width: 42px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lightbox-dialog[open],
+  .stage img,
+  .canvas img {
+    animation: none;
   }
 }
 </style>

@@ -62,7 +62,7 @@ const demo = computed(() => props.project.links.find((l) => l.type === 'demo' &&
           <a v-if="demo" class="evo-button" :href="withBase(demo.url)">{{ demo.label }} ↗</a>
         </div>
       </div>
-      <figure>
+      <figure data-reveal>
         <img
           :src="withBase(asset(project.id, project.cover.src))"
           :width="project.cover.width"
@@ -91,6 +91,9 @@ dl {
   font-size: 14px;
 }
 .crumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--evo-info);
 }
 .lead {

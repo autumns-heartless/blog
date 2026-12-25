@@ -4,6 +4,20 @@ import { withBase } from 'vitepress'
 import { useContentIndex } from '../composables/useContentIndex'
 import { filterContent, groupTimeline } from '../utils/content-index.mjs'
 
+const props = defineProps<{
+  publicEntries?: Array<{
+    id: string
+    href: string
+    title: string
+    date: string | null
+    dateSource: string
+    kind: string
+    tags: string[]
+    category: string
+    requiresLogin?: boolean
+  }>
+}>()
+
 const { data, state, errorMessage, signIn, load } = useContentIndex()
 const query = ref('')
 const year = ref('')
@@ -14,7 +28,9 @@ const kinds = [
   { id: 'example', label: '交互示例' },
   { id: 'page', label: '独立页面' },
 ]
-const entries = computed(() => data.value?.entries || [])
+const isPublicFallback = computed(() => !data.value && Boolean(props.publicEntries?.length))
+const entries = computed(() => data.value?.entries || props.publicEntries || [])
+const totalCount = computed(() => data.value?.stats.total ?? entries.value.length)
 const years = computed(() =>
   [...new Set(entries.value.map((entry) => entry.date?.slice(0, 4) || 'undated'))].sort((a, b) =>
     a === 'undated' ? 1 : b === 'undated' ? -1 : b.localeCompare(a),
@@ -70,13 +86,35 @@ onBeforeUnmount(() => window.removeEventListener('popstate', restore))
         <h1 id="archive-title">一路写来，都有迹可循。</h1>
         <p>文章、示例、日常记录与独立页面，在这里按时间整理。</p>
       </div>
-      <div v-if="data" class="archive-total">
-        <strong>{{ data.stats.total }}</strong>
-        <span>条内容记录</span>
+      <div v-if="data || isPublicFallback" class="archive-total">
+        <strong>{{ totalCount }}</strong>
+        <span>{{ isPublicFallback ? '条公开记录' : '条内容记录' }}</span>
       </div>
     </header>
 
-    <section v-if="!data" class="archive-state" aria-live="polite">
+    <div v-if="isPublicFallback" class="archive-public-banner" role="status">
+      <div class="archive-public-banner__text">
+        <template v-if="state === 'guest'">
+          当前显示公开文章与页面归档；登录后可查看含私密记录在内的完整归档。
+        </template>
+        <template v-else-if="state === 'mirror'">
+          当前为静态备用站，仅显示公开归档；完整归档请前往主站登录查看。
+        </template>
+        <template v-else-if="state === 'error'">
+          完整归档暂时未能加载（{{ errorMessage || '网络异常' }}），已为你展示公开归档。
+        </template>
+        <template v-else>正在同步完整归档，先为你展示公开内容…</template>
+      </div>
+      <div class="archive-public-banner__actions">
+        <button v-if="state === 'guest'" type="button" @click="signIn">登录查看完整归档</button>
+        <a v-else-if="state === 'mirror'" href="https://qtmyx.netlify.app/archiving/">
+          打开主站归档
+        </a>
+        <button v-else-if="state === 'error'" type="button" @click="load">重试加载完整归档</button>
+      </div>
+    </div>
+
+    <section v-if="!data && !isPublicFallback" class="archive-state" aria-live="polite">
       <template v-if="state === 'guest'">
         <h2>登录后查看完整归档</h2>
         <p>归档包含登录后可访问的页面，阅读权限与原页面保持一致。</p>
@@ -391,9 +429,36 @@ onBeforeUnmount(() => window.removeEventListener('popstate', restore))
 .archive-state button,
 .archive-empty button {
   margin-top: 12px;
+  min-height: 44px;
   padding: 10px 24px;
   border: 1px solid var(--vp-c-divider);
   border-radius: 7px;
+}
+.archive-public-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+  background: var(--vp-c-bg-soft);
+  font-size: 13px;
+  color: var(--vp-c-text-2);
+}
+.archive-public-banner__actions button,
+.archive-public-banner__actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--vp-c-brand-1);
+  border-radius: 7px;
+  color: var(--vp-c-brand-1);
+  text-decoration: none;
+  font-size: 13px;
 }
 .content-archive :is(a, button, input, select):focus-visible {
   outline: 2px solid var(--vp-c-brand-1);

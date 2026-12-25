@@ -122,5 +122,9 @@ onBeforeUnmount(() => {
       <button type="button" @click="load">重新加载</button>
     </div>
     <component :is="content" v-else-if="content" />
+    <div v-else role="status">
+      <p>内容尚未就绪，可尝试重新加载。</p>
+      <button type="button" @click="load">重新加载</button>
+    </div>
   </SiteAccessGate>
 </template>

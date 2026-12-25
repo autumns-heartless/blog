@@ -11,7 +11,8 @@ declare module 'medium-zoom' {
   }
 }
 
-const defaultSelector = ':not(a) > img:not(.image-src, .visitor, .vp-sponsor-grid-image)'
+const defaultSelector =
+  ':not(a) > img:not(.image-src, .visitor, .vp-sponsor-grid-image, .no-medium-zoom)'
 
 export const mediumZoomSymbol: InjectionKey<Zoom> = Symbol('medium-zoom')
 

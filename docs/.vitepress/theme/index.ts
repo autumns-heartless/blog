@@ -101,6 +101,66 @@ export default {
     )
 
     if (typeof window !== 'undefined') {
+      const SCROLL_STORE_KEY = 'blog:route-scroll:'
+      const saveCurrentScroll = () => {
+        try {
+          sessionStorage.setItem(
+            `${SCROLL_STORE_KEY}${window.location.pathname}${window.location.search}`,
+            String(window.scrollY || 0),
+          )
+        } catch {
+          // ignore restricted storage
+        }
+      }
+
+      let pendingPopRestore = false
+      window.addEventListener('popstate', () => {
+        pendingPopRestore = true
+      })
+
+      window.addEventListener('vite:preloadError', (event) => {
+        event.preventDefault()
+        window.dispatchEvent(
+          new CustomEvent('blog:route-error', {
+            detail: { message: '页面分包加载失败，请检查网络后重新加载。' },
+          }),
+        )
+      })
+
+      const prevBefore = router.onBeforeRouteChange
+      router.onBeforeRouteChange = async (to) => {
+        saveCurrentScroll()
+        window.dispatchEvent(new Event('blog:route-loading'))
+        return prevBefore ? await prevBefore(to) : true
+      }
+
+      const prevAfter = router.onAfterRouteChanged
+      router.onAfterRouteChanged = (to) => {
+        window.dispatchEvent(new Event('blog:route-loaded'))
+        if (pendingPopRestore) {
+          pendingPopRestore = false
+          try {
+            const saved = Number(
+              sessionStorage.getItem(
+                `${SCROLL_STORE_KEY}${window.location.pathname}${window.location.search}`,
+              ),
+            )
+            if (Number.isFinite(saved) && saved > 0) {
+              requestAnimationFrame(() => {
+                setTimeout(() => {
+                  if (Math.abs(window.scrollY - saved) > 40) {
+                    window.scrollTo({ top: saved, left: 0, behavior: 'auto' })
+                  }
+                }, 60)
+              })
+            }
+          } catch {
+            // ignore restricted storage
+          }
+        }
+        prevAfter?.(to)
+      }
+
       watch(
         () => router.route.data.relativePath,
         () =>
@@ -117,75 +177,71 @@ export default {
     if (!import.meta.env.SSR) {
       afterPageReady(async () => {
         if (
+          window.innerWidth < 960 ||
           router.route.data.frontmatter.focusReading ||
           ['evolution-layout', 'evo-layout'].includes(router.route.data.frontmatter.layoutClass) ||
           router.route.data.frontmatter.layoutClass === 'jiangnan-home-layout' ||
           router.route.data.frontmatter.layoutClass === 'home-portal-layout'
         )
           return
-        const { loadOml2d } = await import('oh-my-live2d')
-        loadOml2d({
-          sayHello: false, // 不在控制台打印项目信息
-          dockedPosition: 'left', // 桌面位置
-          mobileDisplay: true, // 移动端是否展示
-          // primaryColor: 'red', // 主题色
-          tips: {
-            messageLine: 3, // 超出 3 行 省略
-            copyTips: {
-              // 复制时提示
-              message: [
-                '你复制了什么内容呢?记得注明出处哦~',
-                '主人，你要有出息了，有人复制你东西了~',
-              ],
-            },
-            idleTips: {
-              // 闲置时提示
-              wordTheDay(wordTheDayData) {
-                return `${wordTheDayData.hitokoto}    by.${wordTheDayData.from}`
+        try {
+          const { loadOml2d } = await import('oh-my-live2d')
+          const oml2d = loadOml2d({
+            sayHello: false,
+            dockedPosition: 'left',
+            mobileDisplay: false,
+            tips: {
+              messageLine: 3,
+              copyTips: {
+                message: [
+                  '你复制了什么内容呢?记得注明出处哦~',
+                  '主人，你要有出息了，有人复制你东西了~',
+                ],
+              },
+              idleTips: {
+                wordTheDay(wordTheDayData) {
+                  return `${wordTheDayData.hitokoto}    by.${wordTheDayData.from}`
+                },
               },
             },
-          },
-          statusBar: {},
-          menus: {
-            items: [
-              // {
-              //   id: 'Rest',
-              //   icon: 'icon-rest',
-              //   title: '休息',
-              //   onClick(oml2d): void {
-              //     oml2d.statusBarOpen('休息一会儿')
-              //     oml2d.stageSlideOut()
-              //   },
-              // },
+            statusBar: {
+              loadFailMessage: '',
+            },
+            menus: {
+              items: [
+                {
+                  id: 'SwitchModel',
+                  icon: 'icon-switch',
+                  title: '切换模型',
+                  onClick(instance): void {
+                    instance.loadNextModel()
+                  },
+                },
+              ],
+            },
+            models: [
               {
-                id: 'SwitchModel',
-                icon: 'icon-switch',
-                title: '切换模型',
-                onClick(oml2d): void {
-                  // actions ...
-                  oml2d.loadNextModel()
+                path: `${import.meta.env.BASE_URL}live2d/hijiki/assets/hijiki.model.json`,
+                position: [20, 100],
+                scale: 0.04,
+                motionPreloadStrategy: 'IDLE',
+                stageStyle: {
+                  width: 300,
+                  height: 200,
                 },
               },
             ],
-          },
-          models: [
-            {
-              path: `${import.meta.env.BASE_URL}live2d/hijiki/assets/hijiki.model.json`,
-              position: [20, 100],
-              scale: 0.04,
-              motionPreloadStrategy: 'IDLE',
-              stageStyle: {
-                width: 300,
-                height: 200,
-              },
-              mobileScale: 0.04,
-              mobileStageStyle: {
-                width: 160,
-                height: 240,
-              },
-            },
-          ],
-        })
+          })
+          oml2d?.onLoad?.((status: string) => {
+            if (status === 'fail') {
+              document.getElementById('oml2d-stage')?.remove()
+              document.getElementById('oml2d-statusBar')?.remove()
+            }
+          })
+        } catch {
+          document.getElementById('oml2d-stage')?.remove()
+          document.getElementById('oml2d-statusBar')?.remove()
+        }
       })
     }
   },

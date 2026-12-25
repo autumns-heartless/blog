@@ -188,6 +188,9 @@ html:not(.dark) .evo-button-primary {
   margin: 0;
 }
 .evo-section-head a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--evo-info);
   font-size: 13px;
 }
@@ -232,8 +235,10 @@ html:not(.dark) .evo-button-primary {
   margin: 15px 0 24px;
 }
 .evo-back {
-  display: inline-block;
-  margin-bottom: 24px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 16px;
   font-size: 13px;
   color: var(--evo-info);
 }
@@ -267,10 +272,12 @@ html:not(.dark) .evo-button-primary {
   gap: 22px;
 }
 .evo-detail-aside .evo-panel a {
-  display: block;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   font-size: 13px;
   color: var(--evo-muted);
-  margin: 12px 0;
+  margin: 0;
 }
 .evo-detail-aside .evo-panel a:hover {
   color: var(--evo-info);

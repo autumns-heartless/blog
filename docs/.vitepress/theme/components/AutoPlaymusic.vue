@@ -105,29 +105,63 @@ export default {
 
 <style scoped>
 .playback-button {
-  border: none;
-  border-radius: 30px; /* 圆角 */
-  padding: 10px 10px;
-  background-color: #4caf50; /* 按钮背景色 */
-  color: white; /* 按钮文字颜色 */
-  cursor: pointer; /* 鼠标悬停时的光标样式 */
-  outline: none; /* 点击时去除焦点边框 */
-  position: fixed; /* 固定定位 */
-  bottom: 30px; /* 离底部的位置 */
-  right: 10px; /* 离右边的位置 */
-  z-index: 999;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 0 14px;
+  background-color: #2e7d32;
+  color: white;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  position: fixed;
+  bottom: 24px;
+  right: 112px;
+  z-index: 18;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.playback-button:hover {
+  background-color: #388e3c;
+  transform: translateY(-1px);
+}
+
+.playback-button:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 3px;
 }
 
 .lyrics {
   position: fixed;
-  bottom: 20px; /* 歌词距离底部的位置，可以根据页脚高度进行调整 */
+  bottom: 20px;
   width: 100%;
   text-align: center;
-  color: rgba(102, 172, 88, 0.5); /* 设置颜色为半透明，使用rgba的a值来控制透明度 */
-  font-weight: bold; /* 加粗字体 */
-  left: 0; /* 歌词居中对齐，左右设置为 0 */
-  z-index: 999;
-  padding: 0 40px; /* 两侧内边距，确保与播放按钮右侧对齐 */
+  color: rgba(102, 172, 88, 0.65);
+  font-weight: bold;
+  left: 0;
+  z-index: 17;
+  padding: 0 40px;
+  pointer-events: none;
+}
+
+/* 移动端不再右下角悬浮遮挡正文、表格或目录，改为收在文末静态展示 */
+@media (max-width: 768px) {
+  .playback-button {
+    position: static;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 12px 0 4px;
+    box-shadow: none;
+  }
+
+  .lyrics {
+    position: static;
+    padding: 4px 0 0;
+    text-align: left;
+    font-size: 13px;
+  }
 }
 
 /* 其他样式... */

@@ -8,6 +8,7 @@ defineProps<{
     color: string[]
     spine: boolean
     art: string
+    date?: string
   }
   preview?: boolean
 }>()
@@ -43,12 +44,17 @@ defineEmits<{ open: [event: MouseEvent] }>()
         {{ ['✳', '∴', '{ }', '↗'][book.id % 4] }}
       </span>
       <span class="cover-foot">
-        <span>秋天没有心</span>
+        <span>{{ book.date ? book.date.slice(0, 7) : '秋天没有心' }}</span>
         <b>{{ String(book.id + 1).padStart(2, '0') }}</b>
       </span>
       <span v-if="[0, 7, 23].includes(book.id)" class="bookmark"></span>
     </span>
-    <span class="full-title">{{ book.title }}</span>
-    <span v-if="!preview" class="book-label" aria-hidden="true">{{ book.title }}</span>
+    <span class="full-title">
+      <span class="full-title-text">{{ book.title }}</span>
+      <time v-if="book.date" class="book-date" :datetime="book.date">{{ book.date }}</time>
+    </span>
+    <span v-if="!preview" class="book-label" aria-hidden="true">
+      {{ book.title }}{{ book.date ? ` · ${book.date}` : '' }}
+    </span>
   </component>
 </template>

@@ -1,14 +1,25 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { slugify } from '@mdit-vue/shared'
 
 import MNavLink from './MNavLink.vue'
+import { useSurfaceMotion } from '../composables/useSurfaceMotion'
 import type { NavLink } from '../types'
 
 const props = defineProps<{
   title: string
   items: NavLink[]
 }>()
+
+const gridRef = ref<HTMLElement | null>(null)
+const { refresh } = useSurfaceMotion(gridRef, { staggerMs: 42, maxStaggerIndex: 6 })
+
+watch(
+  () => props.items.map((item) => item.link).join('|'),
+  () => {
+    refresh()
+  },
+)
 
 const formatTitle = computed(() => {
   return slugify(props.title)
@@ -20,7 +31,7 @@ const formatTitle = computed(() => {
     {{ title }}
     <a class="header-anchor" :href="`#${formatTitle}`" aria-hidden="true"></a>
   </h2>
-  <div class="m-nav-links">
+  <div ref="gridRef" class="m-nav-links">
     <MNavLink
       v-for="{ icon, title, desc, link, badge, canDownLoad } in items"
       :key="link"
@@ -36,9 +47,9 @@ const formatTitle = computed(() => {
 
 <style lang="scss" scoped>
 .m-nav-links {
-  --m-nav-gap: 10px;
+  --m-nav-gap: 12px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   grid-row-gap: var(--m-nav-gap);
   grid-column-gap: var(--m-nav-gap);
   grid-auto-flow: row dense;
@@ -46,7 +57,7 @@ const formatTitle = computed(() => {
   margin-top: var(--m-nav-gap);
 }
 
-@each $media, $size in (500px: 140px, 640px: 155px, 768px: 175px, 960px: 200px, 1440px: 240px) {
+@each $media, $size in (640px: 220px, 960px: 220px, 1440px: 240px) {
   @media (min-width: $media) {
     .m-nav-links {
       grid-template-columns: repeat(auto-fill, minmax($size, 1fr));

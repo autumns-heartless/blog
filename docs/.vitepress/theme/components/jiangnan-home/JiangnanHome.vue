@@ -1028,6 +1028,28 @@ onBeforeUnmount(() => {
   .jn-scene-poem {
     width: 100%;
   }
+
+  .jn-sound-btn {
+    min-height: 44px;
+    padding: 0 14px;
+  }
+
+  .jn-section-more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 6px;
+  }
+
+  .jn-pill-link {
+    min-height: 44px;
+    padding: 0 14px;
+  }
+
+  .jn-tea-link {
+    min-height: 44px;
+    align-items: center;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

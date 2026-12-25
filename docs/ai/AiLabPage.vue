@@ -65,7 +65,7 @@ const promptHint = computed(() => {
     <section aria-labelledby="lab-practices">
       <div class="evo-section-head">
         <h2 id="lab-practices">实践手记</h2>
-        <div class="evo-tabs" role="group" aria-label="筛选 AI 实践">
+        <div class="evo-tabs" data-elastic-tabs="pill" role="group" aria-label="筛选 AI 实践">
           <button
             v-for="category in categories"
             :key="category"
@@ -82,6 +82,8 @@ const promptHint = computed(() => {
           v-for="practice in visiblePractices"
           :key="practice.source.href"
           class="evo-panel lab-card"
+          data-spotlight
+          data-reveal
           :href="withBase(practice.source.href)"
         >
           <div class="byline">
@@ -159,7 +161,7 @@ footer > span {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  transition: border-color 0.2s, transform 0.2s;
+  transition: border-color 0.25s ease, box-shadow 0.28s ease;
 }
 .lab-card:only-child {
   grid-column: 1/-1;
@@ -168,7 +170,14 @@ footer > span {
 .lab-card:hover,
 .lab-card:focus-visible {
   border-color: var(--evo-info);
-  transform: translateY(-3px);
+}
+.lab-card footer > span span {
+  display: inline-block;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lab-card:hover footer > span span,
+.lab-card:focus-visible footer > span span {
+  transform: translateX(4px);
 }
 .byline,
 footer,
@@ -221,11 +230,16 @@ footer {
   font-size: 14px;
 }
 .lab-end a {
-  display: inline-block;
-  padding: 10px 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 0;
 }
 summary {
-  padding: 10px 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 0;
   cursor: pointer;
   color: var(--evo-muted);
 }
@@ -261,6 +275,7 @@ summary:hover {
   }
   .evo-tabs button {
     padding: 8px 12px;
+    min-height: 44px;
     flex: auto;
   }
   .lab-card {

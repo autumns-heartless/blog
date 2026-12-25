@@ -35,7 +35,15 @@ watch(
 </script>
 
 <template>
-  <a v-if="link" class="m-nav-link" :href="link" target="_blank" rel="noreferrer">
+  <a
+    v-if="link"
+    class="m-nav-link"
+    data-spotlight
+    data-reveal
+    :href="link"
+    target="_blank"
+    rel="noreferrer"
+  >
     <article class="box">
       <!-- 下载图标 -->
       <img src="/images/download.svg" class="download-svg" v-if="props.canDownLoad" />
@@ -59,8 +67,8 @@ watch(
           </svg>
         </div>
         <h5 v-if="title" :id="formatTitle" class="title">{{ title }}</h5>
+        <span v-if="badge" class="VPBadge info badge">{{ badge }}</span>
       </div>
-      <span v-if="badge" class="VPBadge info badge">{{ badge }}</span>
       <p v-if="desc" class="desc">{{ desc }}</p>
     </article>
   </a>
@@ -73,23 +81,29 @@ watch(
   --m-nav-box-gap: 12px;
 
   display: block;
-  border: 1px solid var(--vp-c-bg-soft);
-  border-radius: 8px;
+  border: 1px solid var(--evo-line, var(--vp-c-divider));
+  border-radius: 12px;
   height: 100%;
   text-decoration: inherit;
-  background-color: var(--vp-c-bg-alt);
-  transition: all 0.25s;
+  background-color: var(--evo-panel, var(--vp-c-bg-alt));
+  transition: border-color 0.25s ease, box-shadow 0.28s ease, background-color 0.25s ease;
   &:hover {
-    box-shadow: var(--vp-shadow-2);
-    border-color: var(--vp-c-brand);
+    border-color: var(--evo-info, var(--vp-c-brand-1));
     text-decoration: initial;
-    background-color: var(--vp-c-bg);
+    .icon {
+      transform: scale(1.05);
+      background-color: var(--evo-info-soft, var(--vp-c-default-soft));
+    }
+    .title {
+      color: var(--evo-info, var(--vp-c-brand-1));
+    }
   }
 
   .box {
     display: flex;
     flex-direction: column;
     position: relative;
+    z-index: 1;
     padding: var(--m-nav-box-gap);
     height: 100%;
     color: var(--vp-c-text-1);
@@ -105,12 +119,12 @@ watch(
     justify-content: center;
     align-items: center;
     margin-right: calc(var(--m-nav-box-gap) - 2px);
-    border-radius: 6px;
+    border-radius: 8px;
     width: var(--m-nav-icon-box-size);
     height: var(--m-nav-icon-box-size);
     font-size: var(--m-nav-icon-size);
     background-color: var(--vp-c-default-soft);
-    transition: background-color 0.25s;
+    transition: background-color 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     :deep(svg) {
       width: var(--m-nav-icon-size);
       fill: currentColor;
@@ -126,12 +140,14 @@ watch(
 
   .title {
     overflow: hidden;
-    flex-grow: 1;
+    flex: 1 1 0;
+    min-width: 0;
     white-space: nowrap;
     text-overflow: ellipsis;
     line-height: var(--m-nav-icon-box-size);
     font-size: 16px;
     font-weight: 600;
+    transition: color 0.22s ease;
   }
 
   .desc {
@@ -148,10 +164,8 @@ watch(
   }
 
   .badge {
-    position: absolute;
-    top: 6px;
-    right: 4px;
-    transform: scale(0.8);
+    flex-shrink: 0;
+    margin-left: 8px;
   }
 
   .VPBadge.info {

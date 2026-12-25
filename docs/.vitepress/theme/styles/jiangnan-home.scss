@@ -22,8 +22,28 @@ body.jn-home-active .home-portal-layout,
   .VPNavBarTitle .title,
   .VPNavBarMenuLink,
   .VPNavBarMenuGroup .button,
+  .VPNavBarMenuGroup .text,
+  .VPNavBarExtra .button,
   .VPNavBarHamburger .container {
+    color: rgba(232, 245, 244, 0.92) !important;
+  }
+
+  .VPNavBarHamburger .top,
+  .VPNavBarHamburger .middle,
+  .VPNavBarHamburger .bottom {
+    background-color: rgba(232, 245, 244, 0.92) !important;
+  }
+
+  .VPNavBar .blog-search .nav-search-btn-wait,
+  .VPNavBar .blog-search .nav-search-btn-wait svg,
+  .VPNavBar .blog-search .nav-search-btn-wait .search-tip {
     color: rgba(232, 245, 244, 0.9) !important;
+  }
+
+  .VPNavBar .site-account .account-trigger {
+    color: rgba(232, 245, 244, 0.92) !important;
+    background-color: rgba(14, 36, 40, 0.62) !important;
+    border-color: rgba(182, 224, 222, 0.28) !important;
   }
 
   .VPNavBarMenuLink:hover,

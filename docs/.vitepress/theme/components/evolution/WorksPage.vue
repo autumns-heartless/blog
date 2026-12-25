@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { withBase } from 'vitepress'
 import { asset, type Project } from './project-detail/project-types'
+import { useSurfaceMotion } from '../../composables/useSurfaceMotion'
 
 const props = defineProps<{ projects: Project[] }>()
+const pageRef = ref<HTMLElement | null>(null)
+const { refresh } = useSurfaceMotion(pageRef, { staggerMs: 75, maxStaggerIndex: 5 })
 const category = ref('全部')
 const query = ref('')
 const categories = computed(() => ['全部', ...new Set(props.projects.map((p) => p.category))])
@@ -16,6 +19,13 @@ const visible = computed(() => {
   )
 })
 
+watch(
+  () => visible.value.map((p) => p.id).join('|'),
+  () => {
+    refresh()
+  },
+)
+
 function reset() {
   query.value = ''
   category.value = '全部'
@@ -23,7 +33,7 @@ function reset() {
 </script>
 
 <template>
-  <main class="evo-page portfolio">
+  <main ref="pageRef" class="evo-page portfolio">
     <header class="mast">
       <h1>作品集</h1>
       <a class="resume" :href="withBase('/me/resume/')">
@@ -34,7 +44,7 @@ function reset() {
       </a>
     </header>
     <div v-if="projects.length" class="filters">
-      <div class="categories" role="group" aria-label="筛选项目类型">
+      <div class="categories" data-elastic-tabs="underline" role="group" aria-label="筛选项目类型">
         <button
           v-for="item in categories"
           :key="item"
@@ -59,7 +69,13 @@ function reset() {
       </label>
     </div>
     <div v-if="visible.length" class="gallery">
-      <article v-for="project in visible" :key="project.id" class="project">
+      <article
+        v-for="project in visible"
+        :key="project.id"
+        class="project"
+        data-spotlight
+        data-reveal
+      >
         <div class="cover">
           <img
             :src="withBase(asset(project.id, project.cover.src))"
@@ -75,9 +91,9 @@ function reset() {
           <span v-if="project.preview" class="sample">本地示例 · 非真实项目</span>
           <h2>
             <a :href="withBase(`/works/${project.id}`)">
-              {{ project.title }}
+              <span class="project-title">{{ project.title }}</span>
               <span class="open-icon" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24">
+                <svg width="20" height="20" viewBox="0 0 24 24">
                   <path d="M5 19 19 5M6 5H19V18" />
                 </svg>
               </span>
@@ -158,9 +174,11 @@ svg {
   flex-wrap: wrap;
 }
 .categories button {
+  min-width: 44px;
+  min-height: 44px;
   color: var(--evo-muted);
   font-size: 15px;
-  padding: 12px 0 14px;
+  padding: 10px 6px 12px;
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
 }
@@ -179,7 +197,7 @@ svg {
 }
 .search input {
   width: 172px;
-  min-height: 40px;
+  min-height: 44px;
   color: var(--evo-text);
 }
 .search input::placeholder {
@@ -188,74 +206,96 @@ svg {
 .gallery {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 42px 28px;
+  gap: 28px;
 }
 .project {
   position: relative;
   overflow-wrap: anywhere;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--evo-panel);
+  border: 1px solid var(--evo-line);
 }
 .cover {
+  position: relative;
+  z-index: 1;
   aspect-ratio: 1.94;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--evo-surface);
 }
 .cover img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.45s ease;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .caption {
-  padding: 18px 2px 0;
+  padding: 18px 4px 2px;
 }
 .kind {
   color: var(--evo-info);
   font-size: 13px;
 }
 .portfolio h2 {
-  font: 500 clamp(23px, 2.25vw, 30px) / 1.38 var(--evo-serif);
-  margin: 5px 0 0;
+  font: 500 clamp(22px, 2.1vw, 28px) / 1.38 var(--evo-serif);
+  margin: 6px 0 0;
 }
 .caption a {
-  display: block;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
   font: inherit;
   color: inherit;
   text-align: left;
-  padding-right: 50px;
+}
+.project-title {
+  min-width: 0;
+  transition: color 0.22s ease;
 }
 .caption a::after {
   position: absolute;
   inset: 0;
   content: '';
-  border-radius: 14px;
+  border-radius: 18px;
+  z-index: 2;
 }
 .open-icon {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin-top: 2px;
   border-radius: 50%;
-  position: absolute;
-}
-.open-icon {
-  right: 2px;
-  top: 0;
-  margin-top: calc(100% / 1.94 + 21px);
   border: 1px solid var(--evo-line);
   color: var(--evo-text);
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.project:is(:hover, :focus-within) {
+  border-color: var(--evo-info);
+}
+.project:is(:hover, :focus-within) .project-title {
+  color: var(--evo-info);
 }
 .project:is(:hover, :focus-within) .open-icon {
   background: var(--evo-info);
+  border-color: var(--evo-info);
   color: var(--evo-bg);
+  transform: translate3d(2px, -2px, 0);
+}
+.project:is(:hover, :focus-within) .evo-chips span {
+  border-color: var(--evo-info);
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
   .project:hover .cover img {
-    transform: scale(1.035);
+    transform: scale(1.04);
   }
 }
 .project p {
-  margin: 9px 0 15px;
+  margin: 10px 0 16px;
   color: var(--evo-muted);
   line-height: 1.8;
   font-size: 14px;
@@ -263,32 +303,29 @@ svg {
 .evo-chips span {
   font-size: 12px;
   line-height: 1.55;
+  transition: border-color 0.25s ease;
 }
 @media (min-width: 961px) {
   .project:only-child {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: 57% 1fr;
+    grid-template-columns: 56% 1fr;
     align-items: center;
-    gap: 4%;
+    gap: 32px;
+    padding: 24px;
   }
   .project:only-child .caption {
-    padding: 0;
-  }
-  .project:only-child .caption a {
-    padding: 0;
-  }
-  .project:only-child .open-icon {
-    position: static;
-    display: inline-grid;
-    vertical-align: middle;
-    margin: 0 0 0 12px;
+    padding: 4px;
   }
 }
 @media (max-width: 760px) {
   .gallery {
     grid-template-columns: 1fr;
-    gap: 32px;
+    gap: 22px;
+  }
+  .project {
+    padding: 14px;
+    border-radius: 14px;
   }
   .mast {
     gap: 6px 12px;

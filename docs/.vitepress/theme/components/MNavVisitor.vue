@@ -32,9 +32,10 @@ onMounted(() => {
 <style scoped>
 .visitor {
   margin-left: 8px;
+  max-height: 20px;
 }
 
-@media (min-width: 768px) and (max-width: 920px) {
+@media (max-width: 1379px) {
   .visitor {
     display: none;
   }

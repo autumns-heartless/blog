@@ -55,7 +55,7 @@ function reloadRadar() {
     <div class="portal-workspace">
       <nav class="portal-switcher" aria-label="选择榜单或资源网站">
         <span class="portal-label">浏览来源</span>
-        <div class="portal-tabs">
+        <div class="portal-tabs" data-elastic-tabs="pill">
           <button
             v-for="tab in tabs"
             :key="tab.key"
@@ -355,17 +355,15 @@ iframe {
   }
   .portal-tabs {
     flex-direction: row;
-    overflow-x: auto;
-    padding-bottom: 5px;
-    gap: 6px;
-    scrollbar-width: none;
-  }
-  .portal-tabs::-webkit-scrollbar {
-    display: none;
+    flex-wrap: wrap;
+    overflow-x: visible;
+    padding-bottom: 4px;
+    gap: 8px;
   }
   .portal-tabs button {
     flex-shrink: 0;
-    padding: 12px 15px;
+    min-height: 44px;
+    padding: 10px 14px;
     background: var(--vp-c-bg-soft);
   }
 }

@@ -12,11 +12,12 @@ tags:
   - 内容索引
   - 时间归档
   - 知识管理
-privateArticle: true
 ---
 
 <script setup>
-import PrivateArticle from '../.vitepress/theme/components/PrivateArticle.vue'
+import { data as publicArchive } from './public-archive.data.mjs'
 </script>
 
-<PrivateArticle article="archiving/index.md" />
+<ClientOnly>
+  <Archive :public-entries="publicArchive" />
+</ClientOnly>

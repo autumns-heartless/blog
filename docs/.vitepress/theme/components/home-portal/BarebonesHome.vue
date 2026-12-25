@@ -133,20 +133,24 @@ const links = [
   margin-bottom: 26px;
 }
 .hero-contact {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-size: 13px;
   color: var(--evo-info);
-  padding: 10px 0;
+  padding: 10px 6px;
 }
 .home-login {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 10px;
+  min-height: 44px;
   border: 0;
   background: transparent;
   color: var(--evo-muted);
-  padding: 16px 0;
+  padding: 10px 4px;
   margin-top: 12px;
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
 }
 .home-login:hover {

@@ -53,7 +53,7 @@ const visible = computed(() =>
         <b></b>
       </div>
     </header>
-    <div class="evo-tabs" role="group" aria-label="按关注方向筛选">
+    <div class="evo-tabs" data-elastic-tabs="pill" role="group" aria-label="按关注方向筛选">
       <button
         v-for="item in categories"
         :key="item"
@@ -66,7 +66,7 @@ const visible = computed(() =>
       <span role="status">{{ visible.length }} 个关注项</span>
     </div>
     <section class="radar-list" aria-label="技术短评与依据">
-      <article v-for="item in visible" :key="item.name">
+      <article v-for="item in visible" :key="item.name" data-reveal>
         <div class="topic-aside">
           <span>{{ item.type }}</span>
           <h2>{{ item.name }}</h2>
@@ -100,8 +100,10 @@ const visible = computed(() =>
   margin-bottom: 28px;
 }
 .evo-page-header a {
-  display: inline-block;
-  padding: 10px 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 0;
 }
 a,
 .topic-aside span,
@@ -215,6 +217,11 @@ summary {
 details[open] p {
   margin: 0 0 12px;
 }
+details a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 details time {
   display: block;
   margin-top: 6px;
@@ -265,6 +272,7 @@ details time {
   }
   .evo-tabs button {
     padding: 8px 11px;
+    min-height: 44px;
   }
   .evo-tabs span {
     font-size: 12px;

@@ -1,0 +1,224 @@
+/* Cursor-following spotlight cards & scroll-triggered staggered reveals.
+ * Adapts automatically to light/dark theme accent palettes.
+ */
+
+:root {
+  --surface-spot-fill: rgba(23, 109, 104, 0.11);
+  --surface-spot-halo: rgba(184, 75, 22, 0.045);
+  --surface-spot-border: rgba(23, 109, 104, 0.44);
+  --surface-spot-shadow: 0 14px 30px -14px rgba(24, 41, 45, 0.14),
+    0 4px 12px -4px rgba(23, 109, 104, 0.09);
+}
+
+.dark {
+  --surface-spot-fill: rgba(133, 220, 215, 0.16);
+  --surface-spot-halo: rgba(255, 153, 79, 0.055);
+  --surface-spot-border: rgba(133, 220, 215, 0.56);
+  --surface-spot-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.56), 0 0 0 1px rgba(133, 220, 215, 0.14);
+}
+
+/* Spotlight interactive card surface */
+[data-spotlight] {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-spotlight]::before,
+  [data-spotlight]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  /* Soft radial glow following cursor across card surface */
+  [data-spotlight]::before {
+    z-index: 1;
+    background: radial-gradient(
+      360px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      var(--surface-spot-fill),
+      var(--surface-spot-halo) 42%,
+      transparent 72%
+    );
+  }
+
+  /* Crisp cursor-tracked border rim highlight */
+  [data-spotlight]::after {
+    z-index: 2;
+    padding: 1px;
+    background: radial-gradient(
+      240px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      var(--surface-spot-border),
+      transparent 68%
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+
+  [data-spotlight][data-spot-active='true']::before,
+  [data-spotlight][data-spot-active='true']::after {
+    opacity: 1;
+  }
+
+  [data-spotlight]:hover {
+    box-shadow: var(--surface-spot-shadow);
+  }
+}
+
+/* Scroll-triggered reveal */
+[data-reveal][data-reveal-state='pending'] {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0) scale(0.988);
+  will-change: opacity, transform;
+}
+
+[data-reveal][data-reveal-state='visible'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms), border-color 0.28s ease,
+    box-shadow 0.3s ease, background-color 0.28s ease;
+}
+
+[data-reveal][data-reveal-state='done'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.26s ease,
+    box-shadow 0.28s ease, background-color 0.26s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-spotlight][data-reveal-state='visible']:hover,
+  [data-spotlight][data-reveal-state='done']:hover,
+  [data-spotlight]:not([data-reveal]):hover {
+    transform: translate3d(0, -3px, 0);
+    transition-delay: 0ms;
+  }
+
+  [data-spotlight][data-reveal-state='done']:active,
+  [data-spotlight]:not([data-reveal]):active {
+    transform: translate3d(0, -1px, 0) scale(0.994);
+    transition-duration: 0.12s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal][data-reveal-state='pending'],
+  [data-reveal][data-reveal-state='visible'],
+  [data-reveal][data-reveal-state='done'] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  [data-spotlight]:hover,
+  [data-spotlight]:active {
+    transform: none !important;
+  }
+}
+
+/* Elastic sliding tab indicators (underline & pill variants) */
+[data-elastic-tabs] {
+  position: relative;
+}
+
+[data-elastic-tabs] > * {
+  position: relative;
+  z-index: 1;
+}
+
+[data-elastic-tabs='underline']::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 2.5px;
+  width: var(--tab-w, 0px);
+  border-radius: 999px;
+  background: var(--evo-info, var(--vp-c-brand-1));
+  box-shadow: 0 0 10px var(--surface-spot-border, rgba(23, 109, 104, 0.35));
+  pointer-events: none;
+  z-index: 2;
+  opacity: var(--tab-opacity, 0);
+  transform: translate3d(var(--tab-x, 0px), calc(var(--tab-y, 0px) + var(--tab-h, 0px) - 2px), 0);
+}
+
+[data-elastic-tabs='underline'][data-elastic-ready='true']::before {
+  transition: transform 0.42s cubic-bezier(0.34, 1.32, 0.64, 1),
+    width 0.36s cubic-bezier(0.34, 1.32, 0.64, 1), opacity 0.2s ease;
+}
+
+[data-elastic-tabs='pill']::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--tab-w, 0px);
+  height: var(--tab-h, 0px);
+  border-radius: 8px;
+  background: var(--evo-info-soft, var(--vp-c-brand-soft));
+  border: 1px solid var(--surface-spot-border, var(--evo-info, var(--vp-c-brand-1)));
+  box-shadow: 0 2px 10px -4px var(--surface-spot-border, rgba(23, 109, 104, 0.28));
+  pointer-events: none;
+  z-index: 0;
+  opacity: var(--tab-opacity, 0);
+  transform: translate3d(var(--tab-x, 0px), var(--tab-y, 0px), 0);
+}
+
+[data-elastic-tabs='pill'][data-elastic-ready='true']::before {
+  transition: transform 0.4s cubic-bezier(0.34, 1.28, 0.64, 1),
+    width 0.34s cubic-bezier(0.34, 1.28, 0.64, 1), height 0.28s ease, opacity 0.2s ease;
+}
+
+/* When elastic indicator is active, keep the active button's static border transparent so only the sliding bar/pill draws it */
+[data-elastic-tabs='underline'][data-elastic-ready='true'] > button[aria-pressed='true'],
+[data-elastic-tabs='underline'][data-elastic-ready='true'] > button[aria-selected='true'] {
+  border-color: transparent !important;
+}
+
+[data-elastic-tabs='pill'][data-elastic-ready='true'] > button[aria-pressed='true'],
+[data-elastic-tabs='pill'][data-elastic-ready='true'] > button[aria-selected='true'] {
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+/* Desktop top navbar elastic underline (glides smoothly on hover & active route) */
+@media (min-width: 768px) {
+  .VPNavBarMenu {
+    position: relative;
+  }
+
+  .VPNavBarMenu::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 8px;
+    height: 2px;
+    width: var(--nav-ind-w, 0px);
+    border-radius: 999px;
+    background: var(--evo-info, var(--vp-c-brand-1));
+    pointer-events: none;
+    opacity: var(--nav-ind-o, 0);
+    transform: translate3d(var(--nav-ind-x, 0px), 0, 0);
+  }
+
+  .VPNavBarMenu[data-nav-ind-ready='true']::after {
+    transition: transform 0.38s cubic-bezier(0.34, 1.32, 0.64, 1),
+      width 0.32s cubic-bezier(0.34, 1.32, 0.64, 1), opacity 0.2s ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-elastic-tabs='underline'][data-elastic-ready='true']::before,
+  [data-elastic-tabs='pill'][data-elastic-ready='true']::before,
+  .VPNavBarMenu[data-nav-ind-ready='true']::after {
+    transition: none !important;
+  }
+}

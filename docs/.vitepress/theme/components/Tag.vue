@@ -245,6 +245,9 @@ onBeforeUnmount(() => cleanup?.())
   margin-bottom: 30px;
 }
 .index-tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--vp-c-text-2);
   text-decoration: none;
 }

@@ -239,7 +239,7 @@ onBeforeUnmount(cancel)
         <p>试试其他主题或关键词，也可以直接打开原站。</p>
       </div>
       <div v-else class="directory-grid" :class="`directory-${layout}`">
-        <article v-for="item in result.items" :key="item.id" class="directory-card">
+        <article v-for="item in result.items" :key="item.id" class="directory-card" data-spotlight>
           <div class="card-title">
             <h3>
               <a :href="item.sourceUrl" target="_blank" rel="noopener noreferrer">

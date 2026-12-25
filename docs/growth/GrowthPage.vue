@@ -72,7 +72,13 @@ const planned = ['checkin', 'logs', 'skills', 'achievements', 'explore'].map(
         <p>可以直接阅读的内容与实践入口</p>
       </div>
       <div class="direction-grid">
-        <article v-for="item in directions" :key="item.title" class="direction-card">
+        <article
+          v-for="item in directions"
+          :key="item.title"
+          class="direction-card"
+          data-spotlight
+          data-reveal
+        >
           <span>{{ item.category }}</span>
           <h3>{{ item.title }}</h3>
           <p>{{ item.text }}</p>
@@ -97,7 +103,7 @@ const planned = ['checkin', 'logs', 'skills', 'achievements', 'explore'].map(
         <span class="candidate-label">候选方向</span>
       </div>
       <div class="goal-list">
-        <article v-for="item in candidates" :key="item.title">
+        <article v-for="item in candidates" :key="item.title" data-reveal>
           <span aria-hidden="true" class="goal-mark">◇</span>
           <div>
             <h3>{{ item.title }}</h3>
@@ -113,7 +119,14 @@ const planned = ['checkin', 'logs', 'skills', 'achievements', 'explore'].map(
         <p>入口先保留，功能完成并验收后再开放。</p>
       </div>
       <div class="future-grid">
-        <a v-for="item in planned" :key="item.id" :href="withBase(item.href)" class="future-card">
+        <a
+          v-for="item in planned"
+          :key="item.id"
+          :href="withBase(item.href)"
+          class="future-card"
+          data-spotlight
+          data-reveal
+        >
           <span>{{ item.phase }} · {{ item.group }}</span>
           <h3>{{ item.title }}</h3>
           <p>{{ item.description }}</p>
@@ -232,20 +245,31 @@ h1 {
 }
 .direction-card li {
   border-top: 1px solid var(--evo-line, var(--vp-c-divider));
-  padding: 12px 0 0;
-  margin-top: 12px;
+  padding: 4px 0 0;
+  margin-top: 4px;
 }
 .direction-card a {
   text-decoration: none;
   color: var(--evo-ink, var(--vp-c-text-1));
   font-size: 13px;
-  line-height: 1.8;
+  line-height: 1.6;
+  min-height: 44px;
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 .direction-card a:hover {
   color: var(--evo-info, var(--vp-c-brand-1));
+}
+.direction-card a span,
+.future-card small span {
+  display: inline-block;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.direction-card a:hover span,
+.future-card:hover small span {
+  transform: translate3d(2px, -2px, 0);
 }
 .goals-section {
   padding: 30px;
@@ -317,6 +341,7 @@ h1 {
 .growth-footer {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 20px;
   flex-wrap: wrap;
   margin-top: 44px;
@@ -328,6 +353,9 @@ h1 {
 .growth-footer a {
   color: var(--evo-ink, var(--vp-c-text-1));
   text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 @media (max-width: 850px) {
   .growth-intro {

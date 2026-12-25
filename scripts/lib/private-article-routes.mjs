@@ -1,5 +1,4 @@
 export const privateArticleRoutes = [
-  'archiving/index.md',
   'me/money.md',
   'other/codeInspector/introduced.md',
   'other/deploy/vscode-sftp.md',

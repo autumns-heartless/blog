@@ -14,6 +14,51 @@
   }
 }
 
+/* 1100px 起（含 1440px @ 125% 缩放 = 1152px）展示常驻右侧目录栏，避免折叠进下拉 */
+@media (min-width: 1100px) and (max-width: 1279px) {
+  .VPDoc.has-aside > .container {
+    display: flex;
+    justify-content: center;
+  }
+  .VPDoc.has-aside .aside {
+    display: block;
+    flex: 0 0 216px;
+    padding-left: 20px;
+  }
+  .VPDoc.has-aside .aside-container,
+  .VPDoc.has-aside .aside-curtain {
+    width: 196px;
+  }
+  .VPDoc.has-aside .content {
+    order: 1;
+    margin: 0;
+    min-width: 0;
+  }
+  .VPLocalNav.has-sidebar,
+  .VPLocalNav {
+    display: none;
+  }
+}
+
+/* 移动端与窄屏目录按钮热区补足至 44x44px，且下拉项支持当前章节高亮 */
+.VPLocalNavOutlineDropdown > button {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 6px;
+}
+
+.VPLocalNavOutlineDropdown .outline-link.active {
+  color: var(--vp-c-brand-1);
+  font-weight: 600;
+}
+
+.VPDocAsideOutline .outline-link.active {
+  color: var(--vp-c-brand-1);
+  font-weight: 600;
+}
+
 /* 窄桌面也保留专栏的左右目录。 */
 @media (min-width: 960px) and (max-width: 1279px) {
   .symbiosis-layout {
@@ -60,12 +105,12 @@
 }
 .VPNavBar .VPNavBarMenuLink,
 .VPNavBar .VPNavBarMenuGroup .button {
-  padding-inline: 14px;
+  padding-inline: 10px;
 }
-@container blog-nav (max-width: 900px) {
+@container blog-nav (max-width: 860px) {
   .VPNavBar .VPNavBarMenuLink,
   .VPNavBar .VPNavBarMenuGroup .button {
-    padding-inline: 5px;
+    padding-inline: 6px;
   }
   .VPNavBar .blog-search.search {
     flex: 0 0 44px;
@@ -88,7 +133,7 @@
     padding-inline: 4px;
   }
 }
-@container blog-nav (max-width: 740px) {
+@container blog-nav (max-width: 600px) {
   .VPNavBar .VPNavBarMenu {
     display: none;
   }
@@ -170,10 +215,71 @@
   background-color: transparent;
 }
 
-/* table 样式 */
-table {
-  width: 100% !important;
-  display: table !important;
+/* table 样式：桌面满宽，窄屏可横向滚动且每列留足最小宽度防逐字换行 */
+.vp-doc table {
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .vp-doc table {
+    display: block !important;
+    width: 100% !important;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .vp-doc th,
+  .vp-doc td {
+    min-width: 112px;
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+
+  /* 移动端侧栏限制最大宽度，留出充足可点击遮罩区 */
+  .VPSidebar {
+    max-width: min(288px, 78vw) !important;
+  }
+}
+
+/* 代码块复制按钮：桌面悬停反馈、已复制提示不遮挡首行代码、移动端常显 */
+.vp-doc [class*='language-'] > pre {
+  padding-top: 40px;
+}
+
+.vp-doc [class*='language-'] > button.copy {
+  top: 6px;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  opacity: 0.72;
+  transition: opacity 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.vp-doc [class*='language-'] > button.copy:hover,
+.vp-doc [class*='language-'] > button.copy:focus-visible,
+.vp-doc [class*='language-'] > button.copy.copied {
+  opacity: 1;
+  border-color: var(--vp-c-brand-1);
+  background-color: var(--vp-code-copy-code-hover-bg);
+}
+
+.vp-doc [class*='language-'] > button.copy.copied::before,
+.vp-doc [class*='language-'] > button.copy:hover.copied::before {
+  top: -1px;
+  right: calc(100% + 6px);
+  height: 36px;
+  line-height: 34px;
+  padding: 0 10px;
+  white-space: nowrap;
+  z-index: 4;
+}
+
+@media (max-width: 768px) {
+  .vp-doc [class*='language-'] > button.copy {
+    opacity: 1;
+    width: 40px;
+    height: 40px;
+  }
 }
 
 /**

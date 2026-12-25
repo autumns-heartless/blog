@@ -11,6 +11,7 @@ type Article = (typeof articles)[number]
 const category = ref('')
 const query = ref('')
 const view = ref<'shelf' | 'index'>('shelf')
+const sortMode = ref<'default' | 'latest'>('default')
 const columns = ref(7)
 const selected = ref<Article | null>(null)
 const dialog = ref<HTMLDialogElement | null>(null)
@@ -25,17 +26,44 @@ const selectedContents = computed(() =>
 )
 const categoryCount = (id: string) =>
   bookStats.categories.find((group) => group.id === id)?.count || 0
-const filtered = computed(() => filterArticles(category.value, query.value))
-const visibleGroups = computed(() =>
-  categories.flatMap((group) => {
+const filtered = computed(() => {
+  const list = filterArticles(category.value, query.value)
+  if (sortMode.value !== 'latest') return list
+  return [...list].sort((a, b) => (b.date || '').localeCompare(a.date || '') || a.id - b.id)
+})
+const visibleGroups = computed(() => {
+  if (sortMode.value === 'latest') {
+    if (!filtered.value.length) return []
+    const shelves: Article[][] =
+      view.value === 'index'
+        ? [filtered.value]
+        : Array.from({ length: Math.ceil(filtered.value.length / columns.value) }, (_, i) =>
+            filtered.value.slice(i * columns.value, (i + 1) * columns.value),
+          )
+    return [
+      {
+        id: 'latest',
+        title: '按最新发布排序',
+        shortTitle: '最新发布',
+        series: 'LATEST',
+        description: '按发布或最近更新日期倒序排列全部文章与入口。',
+        books: filtered.value,
+        shelves,
+      },
+    ]
+  }
+  return categories.flatMap((group) => {
     const books = filtered.value.filter((book: Article) => book.category === group.id)
     if (!books.length) return []
-    const shelves: Article[][] = []
-    for (let i = 0; i < books.length; i += columns.value)
-      shelves.push(books.slice(i, i + columns.value))
+    const shelves: Article[][] =
+      view.value === 'index'
+        ? [books]
+        : Array.from({ length: Math.ceil(books.length / columns.value) }, (_, i) =>
+            books.slice(i * columns.value, (i + 1) * columns.value),
+          )
     return [{ ...group, books, shelves }]
-  }),
-)
+  })
+})
 const selectedCategory = computed(() =>
   categories.find((group) => group.id === selected.value?.category),
 )
@@ -55,7 +83,7 @@ function updateColumns() {
   columns.value = mediaQueries[0].matches
     ? 2
     : mediaQueries[1].matches
-    ? 3
+    ? 2
     : mediaQueries[2].matches
     ? 5
     : 7
@@ -178,7 +206,15 @@ onBeforeUnmount(() => {
           autocomplete="off"
         />
       </label>
-      <div class="view-toggle" role="group" aria-label="展示方式">
+      <div class="view-toggle" role="group" aria-label="排序与展示方式">
+        <button
+          :aria-pressed="sortMode === 'latest'"
+          aria-label="按最新发布排序"
+          title="按最新发布排序"
+          @click="sortMode = sortMode === 'latest' ? 'default' : 'latest'"
+        >
+          <span class="toggle-text">{{ sortMode === 'latest' ? '最新 ✓' : '最新' }}</span>
+        </button>
         <button
           :aria-pressed="view === 'shelf'"
           aria-label="书架视图"
@@ -194,6 +230,7 @@ onBeforeUnmount(() => {
           >
             <path d="M3 3v13m4-13v13m4-13v13m3-12 3 12M1 17h18" />
           </svg>
+          <span class="toggle-text">书架</span>
         </button>
         <button
           :aria-pressed="view === 'index'"
@@ -210,6 +247,7 @@ onBeforeUnmount(() => {
           >
             <path d="M6 5h12M6 10h12M6 15h12M2 5h1M2 10h1M2 15h1" />
           </svg>
+          <span class="toggle-text">目录</span>
         </button>
       </div>
     </div>
@@ -238,7 +276,15 @@ onBeforeUnmount(() => {
         <div class="section-head">
           <h2 :id="`shelf-${group.id}`">{{ group.title }}</h2>
           <span class="count">
-            {{ group.books.length }} 个入口 · {{ categoryCount(group.id) }} 篇内容
+            <template v-if="group.id === 'latest'">
+              共 {{ group.books.length }} 个入口 · 最新在前
+            </template>
+            <template v-else-if="categoryCount(group.id) < group.books.length">
+              {{ group.books.length }} 个入口（含工具页） · {{ categoryCount(group.id) }} 篇内容
+            </template>
+            <template v-else>
+              {{ group.books.length }} 个入口 · {{ categoryCount(group.id) }} 篇内容
+            </template>
           </span>
         </div>
         <div v-for="(shelf, index) in group.shelves" :key="index" class="rack">
@@ -279,6 +325,7 @@ onBeforeUnmount(() => {
           <div class="dialog-info">
             <div class="dialog-category">
               {{ selectedCategory?.title }} / 入口 {{ String(selected.id + 1).padStart(2, '0') }}
+              <template v-if="selected.date">· 更新于 {{ selected.date }}</template>
             </div>
             <h2 id="book-detail-title">{{ selected.title }}</h2>
             <p>{{ selectedCategory?.description }}</p>

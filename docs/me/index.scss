@@ -2,9 +2,33 @@
 .frameworks,
 .tools {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 
   & img {
-    margin-right: 8px;
+    margin: 0;
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+.me-resume-entry {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  margin: 8px 0 16px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-brand-1);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    border-color: var(--vp-c-brand-1);
   }
 }
 

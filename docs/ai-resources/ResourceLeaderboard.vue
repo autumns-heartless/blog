@@ -218,7 +218,7 @@ onBeforeUnmount(() => {
 
     <div class="discovery-panel">
       <div class="type-and-search">
-        <div class="type-tabs" role="group" aria-label="资源类型">
+        <div class="type-tabs" data-elastic-tabs="underline" role="group" aria-label="资源类型">
           <button
             v-for="(label, key) in resourceTypes"
             :key="key"
@@ -296,7 +296,7 @@ onBeforeUnmount(() => {
             : `${resourceTypes[type]}前 100 · 仓库 Star`
         }}
       </span>
-      <div class="view-toggle" role="group" aria-label="榜单显示方式">
+      <div class="view-toggle" data-elastic-tabs="pill" role="group" aria-label="榜单显示方式">
         <button type="button" :aria-pressed="layout === 'list'" @click="layout = 'list'">
           列表
         </button>
@@ -340,7 +340,12 @@ onBeforeUnmount(() => {
       :aria-busy="busy"
       aria-label="当前筛选结果的 Star 排名"
     >
-      <li v-for="(item, index) in visible" :key="item.id" class="resource-row">
+      <li
+        v-for="(item, index) in visible"
+        :key="item.id"
+        class="resource-row"
+        :data-spotlight="layout === 'cards' ? '' : undefined"
+      >
         <div class="resource-rank" :class="{ leading: index < 3 && item.stars !== null }">
           <template v-if="item.stars !== null">
             <span class="sr-only">第</span>
@@ -1459,7 +1464,20 @@ onBeforeUnmount(() => {
   .type-tabs button {
     flex: 1;
     justify-content: center;
-    min-height: 40px;
+    min-height: 44px;
+  }
+  .resource-search input {
+    min-height: 44px;
+  }
+  .resource-details.reader-trigger {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .resource-identity h3 a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
   .category-filters {
     display: grid;
@@ -1483,7 +1501,8 @@ onBeforeUnmount(() => {
     margin-left: auto;
   }
   .view-toggle button {
-    min-height: 36px;
+    min-width: 44px;
+    min-height: 44px;
   }
   .card-layout {
     grid-template-columns: 1fr;
@@ -1530,9 +1549,9 @@ onBeforeUnmount(() => {
     display: none;
   }
   .refresh-button {
-    min-height: 40px;
-    padding: 8px 10px;
-    font-size: 11px !important;
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 12px !important;
   }
   .refresh-button svg {
     width: 13px;
