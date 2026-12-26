@@ -4,8 +4,27 @@
       <source :src="audioSource" type="audio/mp3" />
       Your browser does not support the audio element.
     </audio>
-    <button @click="togglePlayback" class="playback-button">
-      {{ isPlaying ? '🎵 暂停' : '▶️ 播放' }}
+    <button
+      type="button"
+      @click="togglePlayback"
+      class="playback-button"
+      :aria-pressed="isPlaying"
+      :aria-label="isPlaying ? '暂停背景音乐' : '播放背景音乐'"
+    >
+      <svg
+        v-if="isPlaying"
+        class="playback-icon"
+        viewBox="0 0 16 16"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <rect x="3.5" y="3" width="3" height="10" rx="1" />
+        <rect x="9.5" y="3" width="3" height="10" rx="1" />
+      </svg>
+      <svg v-else class="playback-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path d="M4.5 3.2 12.6 8l-8.1 4.8V3.2Z" />
+      </svg>
+      <span>{{ isPlaying ? '暂停' : '播放' }}</span>
     </button>
     <div class="lyrics">{{ displayedLyric }}</div>
   </div>
@@ -105,26 +124,45 @@ export default {
 
 <style scoped>
 .playback-button {
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--evo-line, var(--vp-c-divider));
   border-radius: 999px;
   min-height: 44px;
-  padding: 0 14px;
-  background-color: #2e7d32;
-  color: white;
+  padding: 0 15px;
+  background-color: var(--evo-panel, var(--vp-c-bg-elv, #fffdf9));
+  color: var(--evo-text, var(--vp-c-text-1));
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   position: fixed;
   bottom: 24px;
-  right: 112px;
-  z-index: 18;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
-  transition: transform 0.18s ease, background-color 0.18s ease;
+  left: 20px;
+  z-index: 42;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+  transition: transform 0.18s ease, border-color 0.2s ease, color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.playback-icon {
+  width: 13px;
+  height: 13px;
+  color: var(--evo-info, var(--vp-c-brand-1));
+  flex: none;
 }
 
 .playback-button:hover {
-  background-color: #388e3c;
-  transform: translateY(-1px);
+  border-color: var(--evo-info, var(--vp-c-brand-1));
+  color: var(--evo-info, var(--vp-c-brand-1));
+  transform: translateY(-2px);
+}
+
+.playback-button:active {
+  transform: translateY(0) scale(0.97);
 }
 
 .playback-button:focus-visible {
@@ -137,11 +175,12 @@ export default {
   bottom: 20px;
   width: 100%;
   text-align: center;
-  color: rgba(102, 172, 88, 0.65);
-  font-weight: bold;
+  color: var(--vp-c-brand-1);
+  opacity: 0.78;
+  font-weight: 600;
   left: 0;
   z-index: 17;
-  padding: 0 40px;
+  padding: 0 140px;
   pointer-events: none;
 }
 

@@ -550,18 +550,18 @@ onUnmounted(() => {
 
 <style scoped>
 .prompt-square {
-  --square-accent: #285dcc;
-  --square-soft: #eff4ff;
-  --square-line: #d8e2f0;
+  --square-accent: var(--evo-info, #946822);
+  --square-soft: var(--evo-info-soft, rgba(148, 104, 34, 0.1));
+  --square-line: var(--evo-line, rgba(148, 104, 34, 0.22));
   max-width: 1160px;
   margin: 0 auto;
   padding: 34px 32px 52px;
   color: var(--vp-c-text-1);
 }
 :global(.dark .prompt-square) {
-  --square-accent: #9abaff;
-  --square-soft: #202b40;
-  --square-line: #354259;
+  --square-accent: var(--evo-info, #d9b675);
+  --square-soft: var(--evo-info-soft, rgba(217, 182, 117, 0.11));
+  --square-line: var(--evo-line, rgba(217, 182, 117, 0.2));
 }
 .square-libraries {
   display: flex;

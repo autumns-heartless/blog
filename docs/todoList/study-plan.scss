@@ -1,10 +1,10 @@
 // Loaded by this page only. The layout class also keeps every rule page-scoped.
 .todo-study-page {
-  --study-accent: #087b78;
-  --study-accent-soft: #eaf5f2;
-  --study-surface: #fff;
-  --study-canvas: #f6f8f8;
-  --study-border: #e1e9e7;
+  --study-accent: var(--evo-info, #946822);
+  --study-accent-soft: var(--evo-info-soft, rgba(148, 104, 34, 0.1));
+  --study-surface: var(--evo-panel, #fffdf9);
+  --study-canvas: var(--evo-bg, #f8f5ef);
+  --study-border: var(--evo-line, rgba(148, 104, 34, 0.22));
 
   .VPContent {
     background: var(--study-canvas);
@@ -363,9 +363,9 @@
 }
 
 .dark .todo-study-page {
-  --study-accent: #73cfc2;
-  --study-accent-soft: #203330;
-  --study-surface: #202525;
-  --study-canvas: #181c1d;
-  --study-border: #343e3c;
+  --study-accent: var(--evo-info, #d9b675);
+  --study-accent-soft: var(--evo-info-soft, rgba(217, 182, 117, 0.11));
+  --study-surface: var(--evo-panel, #12100e);
+  --study-canvas: var(--evo-bg, #0a0908);
+  --study-border: var(--evo-line, rgba(217, 182, 117, 0.2));
 }

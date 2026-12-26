@@ -98,8 +98,15 @@
   color: inherit;
 }
 
-.algolia [command-input]:focus-within {
-  border-color: var(--vp-c-brand-1);
+.algolia [command-input]:focus-within,
+.search-bar:focus-within {
+  border-color: var(--vp-c-brand-1) !important;
+  box-shadow: 0 0 0 1px var(--vp-c-brand-1);
+}
+
+.algolia [command-input] input,
+.search-bar input {
+  caret-color: var(--vp-c-brand-1);
 }
 
 .algolia [command-dialog-header] {
@@ -130,11 +137,13 @@
   flex-direction: column;
   gap: 16px;
   background: var(--vp-local-search-bg);
+  border: 1px solid var(--vp-c-divider);
+  box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.42);
   max-width: min(100vw - 60px, 900px);
   width: min(100vw - 60px, 900px);
   height: min-content;
   max-height: min(100vh - 128px, 900px);
-  border-radius: 6px;
+  border-radius: 12px;
 }
 
 .algolia [command-dialog-mask] {

@@ -98,7 +98,7 @@ export function mountGlobalSurfaceMotion(
         el.setAttribute('data-reveal-state', 'done')
         el.style.removeProperty('--reveal-delay')
       }
-    }, delayMs + 640)
+    }, delayMs + 500)
     timers.add(timer)
   }
 
@@ -117,8 +117,13 @@ export function mountGlobalSurfaceMotion(
     if (!observer) {
       observer = new IntersectionObserver(
         (entries) => {
+          const viewportHeight = window.innerHeight || 900
           const entering = entries
-            .filter((entry) => entry.isIntersecting || entry.boundingClientRect.top < 0)
+            .filter(
+              (entry) =>
+                entry.isIntersecting ||
+                entry.boundingClientRect.top < viewportHeight + 120,
+            )
             .map((entry) => entry.target as HTMLElement)
             .sort((a, b) => {
               const ra = a.getBoundingClientRect()
@@ -127,24 +132,24 @@ export function mountGlobalSurfaceMotion(
             })
 
           const isNarrow = window.innerWidth < 768
-          const cap = isNarrow ? Math.min(maxStaggerIndex, 3) : maxStaggerIndex
-          const step = isNarrow ? Math.min(staggerMs, 35) : staggerMs
+          const cap = isNarrow ? Math.min(maxStaggerIndex, 3) : Math.min(maxStaggerIndex, 4)
+          const step = isNarrow ? Math.min(staggerMs, 30) : Math.min(staggerMs, 42)
 
           entering.forEach((el, idx) => {
             if (el.getAttribute('data-reveal-state') !== 'pending') return
-            const delay = Math.min(idx, cap) * step
+            const rect = el.getBoundingClientRect()
+            const delay = rect.top < 0 ? 0 : Math.min(idx, cap) * step
             markRevealed(el, delay)
           })
         },
         {
-          threshold: 0.02,
-          rootMargin: '0px 0px 48px 0px',
+          threshold: 0,
+          rootMargin: '0px 0px 140px 0px',
         },
       )
     }
 
     const viewportHeight = window.innerHeight || 900
-    const initialInView: HTMLElement[] = []
 
     for (const el of targets) {
       const state = el.getAttribute('data-reveal-state')
@@ -153,29 +158,14 @@ export function mountGlobalSurfaceMotion(
       const rect = el.getBoundingClientRect()
       if (rect.width === 0 && rect.height === 0) continue
 
-      if (rect.top < viewportHeight * 0.94 && rect.bottom > 0) {
-        el.setAttribute('data-reveal-state', 'pending')
-        initialInView.push(el)
+      // Never hide elements already in or above the initial viewport on load.
+      if (rect.top < viewportHeight * 1.02) {
+        el.setAttribute('data-reveal-state', 'done')
+        observer.unobserve(el)
       } else {
         el.setAttribute('data-reveal-state', 'pending')
         observer.observe(el)
       }
-    }
-
-    if (initialInView.length) {
-      const isNarrow = window.innerWidth < 768
-      const cap = isNarrow ? Math.min(maxStaggerIndex, 3) : maxStaggerIndex
-      const step = isNarrow ? Math.min(staggerMs, 35) : staggerMs
-
-      window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(() => {
-          initialInView.forEach((el, idx) => {
-            if (el.getAttribute('data-reveal-state') !== 'pending') return
-            const delay = Math.min(idx, cap) * step
-            markRevealed(el, delay)
-          })
-        })
-      })
     }
   }
 

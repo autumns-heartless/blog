@@ -15,7 +15,6 @@ import './study-plan.scss'
 <BackTop />
 
 <header class="study-hero">
-<p class="study-eyebrow">LEARNING ROADMAP · 学习路线</p>
 
 # 前端 → 全栈 → FDE · 26 周每日清单
 

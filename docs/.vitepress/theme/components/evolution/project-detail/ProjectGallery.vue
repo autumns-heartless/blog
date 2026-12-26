@@ -241,16 +241,16 @@ figure {
   z-index: 2;
   font-size: 12px;
   border-radius: 999px;
-  background: rgba(9, 25, 30, 0.84);
+  background: rgba(14, 12, 10, 0.86);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #f4fafa;
+  border: 1px solid rgba(217, 182, 117, 0.28);
+  color: #f2ece1;
   padding: 5px 12px;
   transition: transform 0.24s ease, background-color 0.24s ease;
 }
 .stage:hover .stage-badge {
   transform: translateY(-2px);
-  background: rgba(9, 25, 30, 0.94);
+  background: rgba(18, 16, 14, 0.95);
 }
 small {
   display: block;
@@ -264,7 +264,7 @@ small {
   width: min(94vw, 1360px);
   max-width: 94vw;
   background: transparent;
-  color: #eaf2f2;
+  color: #f2ece1;
   border: 0;
   overflow: visible;
   overscroll-behavior: contain;
@@ -273,7 +273,7 @@ small {
   animation: lightbox-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .lightbox-dialog::backdrop {
-  background: rgba(5, 11, 16, 0.84);
+  background: rgba(7, 6, 5, 0.86);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
@@ -282,9 +282,9 @@ small {
   flex-direction: column;
   max-height: 94dvh;
   border-radius: 18px;
-  background: rgba(14, 24, 29, 0.94);
-  border: 1px solid rgba(182, 224, 222, 0.2);
-  box-shadow: 0 28px 64px -18px rgba(0, 0, 0, 0.72);
+  background: rgba(16, 14, 12, 0.95);
+  border: 1px solid rgba(217, 182, 117, 0.24);
+  box-shadow: 0 28px 64px -18px rgba(0, 0, 0, 0.78);
   overflow: hidden;
 }
 .toolbar {
@@ -293,7 +293,7 @@ small {
   justify-content: space-between;
   gap: 12px;
   padding: 12px 16px;
-  border-bottom: 1px solid rgba(182, 224, 222, 0.14);
+  border-bottom: 1px solid rgba(217, 182, 117, 0.16);
 }
 .toolbar-meta,
 .toolbar-actions {
@@ -307,21 +307,21 @@ small {
   font: 600 12px/1 monospace;
   padding: 6px 10px;
   border-radius: 999px;
-  background: rgba(133, 220, 215, 0.14);
-  border: 1px solid rgba(133, 220, 215, 0.34);
-  color: #9be8e3;
+  background: rgba(217, 182, 117, 0.12);
+  border: 1px solid rgba(217, 182, 117, 0.36);
+  color: #e6c68a;
 }
 .toolbar-title {
   font-size: 14px;
   font-weight: 600;
-  color: #f4fafa;
+  color: #f2ece1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .keyboard-hint {
   font-size: 12px;
-  color: rgba(190, 212, 214, 0.72);
+  color: rgba(188, 178, 162, 0.75);
   white-space: nowrap;
 }
 .zoom-toggle,
@@ -332,9 +332,9 @@ small {
   min-width: 44px;
   min-height: 44px;
   border-radius: 10px;
-  border: 1px solid rgba(182, 224, 222, 0.2);
-  background: rgba(255, 255, 255, 0.05);
-  color: #eaf2f2;
+  border: 1px solid rgba(217, 182, 117, 0.24);
+  background: rgba(217, 182, 117, 0.06);
+  color: #f2ece1;
   font-size: 13px;
   padding: 0 12px;
   transition: background-color 0.2s ease, border-color 0.2s ease;
@@ -345,8 +345,8 @@ small {
 }
 .zoom-toggle:hover,
 .close:hover {
-  background: rgba(133, 220, 215, 0.16);
-  border-color: rgba(133, 220, 215, 0.52);
+  background: rgba(217, 182, 117, 0.16);
+  border-color: rgba(217, 182, 117, 0.56);
 }
 .lightbox-stage {
   position: relative;
@@ -355,7 +355,7 @@ small {
   justify-content: center;
   min-height: 0;
   flex: 1;
-  background: rgba(7, 14, 18, 0.72);
+  background: rgba(10, 9, 8, 0.78);
 }
 .nav-arrow {
   position: absolute;
@@ -369,9 +369,9 @@ small {
   place-items: center;
   font-size: 26px;
   line-height: 1;
-  color: #f4fafa;
-  background: rgba(12, 24, 29, 0.78);
-  border: 1px solid rgba(182, 224, 222, 0.26);
+  color: #f2ece1;
+  background: rgba(18, 16, 14, 0.82);
+  border: 1px solid rgba(217, 182, 117, 0.28);
   backdrop-filter: blur(8px);
   transition: transform 0.22s ease, background-color 0.22s ease, border-color 0.22s ease;
 }
@@ -382,8 +382,8 @@ small {
   right: 16px;
 }
 .nav-arrow:hover {
-  background: rgba(133, 220, 215, 0.22);
-  border-color: rgba(133, 220, 215, 0.65);
+  background: rgba(217, 182, 117, 0.2);
+  border-color: rgba(217, 182, 117, 0.65);
   transform: translateY(-50%) scale(1.06);
 }
 .canvas {
@@ -421,11 +421,11 @@ small {
   padding: 12px 18px;
   font-size: 13px;
   line-height: 1.65;
-  color: rgba(226, 238, 239, 0.88);
-  border-top: 1px solid rgba(182, 224, 222, 0.14);
+  color: rgba(235, 228, 216, 0.88);
+  border-top: 1px solid rgba(217, 182, 117, 0.16);
 }
 .note-kind {
-  color: #85dcd7;
+  color: #e6c68a;
   font-weight: 600;
   font-size: 12px;
 }

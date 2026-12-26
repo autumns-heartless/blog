@@ -105,6 +105,7 @@ h2 {
 ul {
   margin: 0;
   padding-left: 20px;
+  list-style: disc;
 }
 li {
   color: var(--evo-muted, var(--vp-c-text-2));

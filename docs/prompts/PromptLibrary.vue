@@ -332,10 +332,10 @@ onUnmounted(() => {
 
 <style scoped>
 .prompt-library {
-  --prompt-blue: #285dcc;
-  --prompt-soft: #eff4ff;
-  --prompt-ink: #243552;
-  --prompt-line: #d8e2f0;
+  --prompt-blue: var(--evo-info, #946822);
+  --prompt-soft: var(--evo-info-soft, rgba(148, 104, 34, 0.1));
+  --prompt-ink: var(--evo-text, #1f1a14);
+  --prompt-line: var(--evo-line, rgba(148, 104, 34, 0.22));
   max-width: 1160px;
   margin: 0 auto;
   padding: 66px 32px 40px;
@@ -369,10 +369,10 @@ onUnmounted(() => {
   color: var(--vp-c-text-2);
 }
 :global(.dark .prompt-library) {
-  --prompt-blue: #9abaff;
-  --prompt-soft: #202b40;
-  --prompt-ink: #e0e9fb;
-  --prompt-line: #354259;
+  --prompt-blue: var(--evo-info, #d9b675);
+  --prompt-soft: var(--evo-info-soft, rgba(217, 182, 117, 0.11));
+  --prompt-ink: var(--evo-text, #f2ece1);
+  --prompt-line: var(--evo-line, rgba(217, 182, 117, 0.2));
 }
 .prompt-hero {
   display: grid;

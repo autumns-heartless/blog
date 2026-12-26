@@ -310,6 +310,7 @@ h1 {
   gap: 16px;
 }
 .future-card {
+  background: var(--evo-panel, var(--vp-c-bg-soft));
   border: 1px solid var(--evo-line, var(--vp-c-divider));
   border-radius: 10px;
   padding: 22px;

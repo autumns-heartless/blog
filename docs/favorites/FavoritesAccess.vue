@@ -25,13 +25,17 @@ const { data, state, slow, refreshing, errorMessage, signIn, load, asset } =
     />
     <main v-else class="favorites-gate">
       <svg viewBox="0 0 48 48" width="52" height="52" fill="none" aria-hidden="true">
-        <path fill="#4169d5" d="M3 12a4 4 0 0 1 4-4h12l5 5h17a4 4 0 0 1 4 4v20H3Z" />
         <path
-          fill="#80aaff"
+          fill="var(--evo-info, var(--vp-c-brand-1))"
+          fill-opacity="0.34"
+          d="M3 12a4 4 0 0 1 4-4h12l5 5h17a4 4 0 0 1 4 4v20H3Z"
+        />
+        <path
+          fill="var(--evo-info, var(--vp-c-brand-1))"
           d="M2 21a3 3 0 0 1 3-3h38a3 3 0 0 1 3 3l-2 16a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Z"
         />
-        <path stroke="white" stroke-width="2.5" d="M20 29v-3a4 4 0 1 1 8 0v3" />
-        <rect x="17" y="28" width="14" height="9" rx="2" fill="white" />
+        <path stroke="var(--evo-bg, #fffdf9)" stroke-width="2.5" d="M20 29v-3a4 4 0 1 1 8 0v3" />
+        <rect x="17" y="28" width="14" height="9" rx="2" fill="var(--evo-bg, #fffdf9)" />
       </svg>
       <h1>我的收藏夹</h1>
       <div role="status">
@@ -73,16 +77,26 @@ p {
 }
 button,
 a {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
   margin: 4px;
-  padding: 10px 22px;
-  border-radius: 22px;
-  background: var(--vp-button-brand-bg, #395cca);
-  color: var(--vp-button-brand-text, white);
+  padding: 10px 24px;
+  border-radius: 10px;
+  border: 1px solid var(--evo-info, var(--vp-c-brand-1));
+  background: var(--evo-info, var(--vp-c-brand-1));
+  color: var(--evo-bg, #fffdf9);
   font-weight: 600;
+  transition: opacity 0.2s ease, transform 0.16s ease;
 }
 button:hover,
 a:hover {
-  background: var(--vp-button-brand-hover-bg, #2347b3);
+  opacity: 0.9;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--evo-info, var(--vp-c-brand-1));
+  outline-offset: 3px;
 }
 </style>

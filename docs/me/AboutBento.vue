@@ -104,11 +104,10 @@ onBeforeUnmount(() => {
     <div class="bento-grid">
       <!-- 1. Hero Identity & Motto -->
       <section class="bento-card bento-hero" data-spotlight data-reveal>
-        <div class="card-eyebrow">
-          <BrandEmblem :size="22" />
-          <span>ABOUT ME · 关于我</span>
+        <div class="hero-identity">
+          <BrandEmblem :size="30" />
+          <h1 id="about-title">秋天没有心</h1>
         </div>
-        <h1 id="about-title">秋天没有心</h1>
         <blockquote class="motto-box">
           <p class="motto-main">秋天没有心，既没有忧愁</p>
           <footer>—— 永远被技术所折服</footer>
@@ -139,10 +138,6 @@ onBeforeUnmount(() => {
 
       <!-- 2. Contact / WeChat Card -->
       <section class="bento-card bento-contact" data-spotlight data-reveal>
-        <div class="card-eyebrow">
-          <span class="dot-accent"></span>
-          <span>CONTACT · 联系我</span>
-        </div>
         <h2>交个朋友</h2>
         <p class="muted-copy">添加好友时请添加备注，谢谢！</p>
         <div class="wechat-box">
@@ -171,10 +166,6 @@ onBeforeUnmount(() => {
 
       <!-- 3. Resume Entry Card -->
       <section class="bento-card bento-resume" data-spotlight data-reveal>
-        <div class="card-eyebrow">
-          <span class="dot-info"></span>
-          <span>RESUME · 在线履历</span>
-        </div>
         <h2>在线简历</h2>
         <p class="muted-copy">支持站内居中预览、新窗口独立阅读与浏览器打印导出 PDF。</p>
         <a class="resume-cta" :href="withBase('/me/resume/')">
@@ -185,11 +176,7 @@ onBeforeUnmount(() => {
 
       <!-- 4. Stack Metrics Overview -->
       <section class="bento-card bento-metrics" data-spotlight data-reveal>
-        <div class="card-eyebrow">
-          <span class="dot-info"></span>
-          <span>TOOLING · 技术分布</span>
-        </div>
-        <h2>常用技术栈概览</h2>
+        <h2>常用技术栈</h2>
         <div class="metric-row">
           <div class="metric-item">
             <strong>{{ String(languages.length).padStart(2, '0') }}</strong>
@@ -218,12 +205,9 @@ onBeforeUnmount(() => {
         aria-labelledby="about-stack-title"
       >
         <header class="stack-header">
-          <div>
-            <div class="card-eyebrow">
-              <span class="dot-info"></span>
-              <span>TECH STACK · {{ totalStackCount }} 项日常技术与工具</span>
-            </div>
+          <div class="stack-title-row">
             <h2 id="about-stack-title">技术栈一览</h2>
+            <span class="stack-count">{{ totalStackCount }} 项日常工具</span>
           </div>
           <div
             class="stack-mode-toggle"
@@ -349,31 +333,10 @@ onBeforeUnmount(() => {
   grid-column: span 12;
 }
 
-.card-eyebrow {
+.hero-identity {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--evo-muted, var(--vp-c-text-2));
-  margin-bottom: 14px;
-}
-
-.dot-info,
-.dot-accent {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  flex: none;
-}
-
-.dot-info {
-  background: var(--evo-info, var(--vp-c-brand-1));
-}
-
-.dot-accent {
-  background: var(--evo-accent, var(--vp-c-brand-2));
+  gap: 12px;
 }
 
 .bento-hero h1 {
@@ -515,9 +478,40 @@ onBeforeUnmount(() => {
   color: var(--evo-bg, #fff);
 }
 
+.copy-wechat-btn:active {
+  transform: scale(0.96, 0.92);
+}
+
+.copy-wechat-btn:focus-visible,
+.resume-cta:focus-visible,
+.hero-shortcuts a:focus-visible,
+.stack-mode-toggle button:focus-visible {
+  outline: 2px solid var(--evo-info, var(--vp-c-brand-1));
+  outline-offset: 3px;
+}
+
 .copy-wechat-btn.is-copied {
   background: var(--evo-info, var(--vp-c-brand-1));
   color: var(--evo-bg, #fff);
+  animation: wechat-jelly-bounce 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes wechat-jelly-bounce {
+  0% {
+    transform: scale(0.95, 0.9);
+  }
+  35% {
+    transform: scale(1.05, 0.94);
+  }
+  65% {
+    transform: scale(0.98, 1.03);
+  }
+  85% {
+    transform: scale(1.01, 0.99);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
 }
 
 .wechat-badge-wrap {
@@ -581,6 +575,7 @@ onBeforeUnmount(() => {
 .metric-item strong {
   display: block;
   font: 600 30px / 1.15 var(--evo-serif, Georgia, serif);
+  font-variant-numeric: tabular-nums;
   color: var(--evo-info, var(--vp-c-brand-1));
 }
 
@@ -594,11 +589,23 @@ onBeforeUnmount(() => {
 /* Tech stack marquee card */
 .stack-header {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
   margin-bottom: 18px;
+}
+
+.stack-title-row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.stack-count {
+  font-size: 12.5px;
+  color: var(--evo-muted, var(--vp-c-text-2));
 }
 
 .stack-header h2 {
@@ -812,8 +819,13 @@ onBeforeUnmount(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .track-left,
-  .track-right {
+  .track-right,
+  .copy-wechat-btn.is-copied {
     animation: none;
+  }
+
+  .copy-wechat-btn:active {
+    transform: none;
   }
 
   .marquee-track-wrap {

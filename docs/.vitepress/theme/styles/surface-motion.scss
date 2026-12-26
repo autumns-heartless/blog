@@ -3,18 +3,18 @@
  */
 
 :root {
-  --surface-spot-fill: rgba(23, 109, 104, 0.11);
-  --surface-spot-halo: rgba(184, 75, 22, 0.045);
-  --surface-spot-border: rgba(23, 109, 104, 0.44);
-  --surface-spot-shadow: 0 14px 30px -14px rgba(24, 41, 45, 0.14),
-    0 4px 12px -4px rgba(23, 109, 104, 0.09);
+  --surface-spot-fill: rgba(148, 104, 34, 0.1);
+  --surface-spot-halo: rgba(184, 75, 46, 0.04);
+  --surface-spot-border: rgba(148, 104, 34, 0.44);
+  --surface-spot-shadow: 0 14px 30px -14px rgba(31, 26, 20, 0.12),
+    0 4px 12px -4px rgba(148, 104, 34, 0.09);
 }
 
 .dark {
-  --surface-spot-fill: rgba(133, 220, 215, 0.16);
-  --surface-spot-halo: rgba(255, 153, 79, 0.055);
-  --surface-spot-border: rgba(133, 220, 215, 0.56);
-  --surface-spot-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.56), 0 0 0 1px rgba(133, 220, 215, 0.14);
+  --surface-spot-fill: rgba(217, 182, 117, 0.13);
+  --surface-spot-halo: rgba(227, 157, 91, 0.055);
+  --surface-spot-border: rgba(217, 182, 117, 0.56);
+  --surface-spot-shadow: 0 20px 40px -16px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(217, 182, 117, 0.18);
 }
 
 /* Spotlight interactive card surface */
@@ -72,19 +72,19 @@
   }
 }
 
-/* Scroll-triggered reveal */
+/* Scroll-triggered reveal (below-the-fold only; above-the-fold paints immediately) */
 [data-reveal][data-reveal-state='pending'] {
   opacity: 0;
-  transform: translate3d(0, 20px, 0) scale(0.988);
+  transform: translate3d(0, 12px, 0) scale(0.994);
   will-change: opacity, transform;
 }
 
 [data-reveal][data-reveal-state='visible'] {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
-  transition: opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
-    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms), border-color 0.28s ease,
-    box-shadow 0.3s ease, background-color 0.28s ease;
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.46s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms), border-color 0.24s ease,
+    box-shadow 0.26s ease, background-color 0.24s ease;
 }
 
 [data-reveal][data-reveal-state='done'] {

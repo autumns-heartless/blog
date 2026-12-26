@@ -202,6 +202,7 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: MouseEvent) => {
             theme.website?.showSnow &&
             !useEvolutionTheme &&
             isDark &&
+            !/\/me\/?(?:index\.html)?$/.test(route.path) &&
             frontmatter.layoutClass !== 'inspiration-layout' &&
             frontmatter.layoutClass !== 'jiangnan-home-layout' &&
             frontmatter.layoutClass !== 'home-portal-layout'

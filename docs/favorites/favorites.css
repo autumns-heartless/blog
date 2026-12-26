@@ -2,9 +2,9 @@
   --ink: var(--vp-c-text-1);
   --muted: var(--vp-c-text-2);
   --border: var(--vp-c-divider);
-  --accent: #365cc2;
-  --tint: #edf2ff;
-  --paper: var(--vp-c-bg);
+  --accent: var(--evo-info, #946822);
+  --tint: var(--evo-info-soft, rgba(148, 104, 34, 0.1));
+  --paper: var(--evo-panel, var(--vp-c-bg));
   width: min(1440px, 92%);
   margin: 0 auto;
   padding: clamp(32px, 5vw, 64px) 0 120px;
@@ -25,9 +25,9 @@
   text-decoration: underline;
 }
 .dark .collection {
-  --accent: #adc4ff;
-  --tint: #2b3550;
-  --paper: #202127;
+  --accent: var(--evo-info, #d9b675);
+  --tint: var(--evo-info-soft, rgba(217, 182, 117, 0.14));
+  --paper: var(--evo-panel, #12100e);
 }
 .intro,
 .tools,
