@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { LAB_AURA_PRESETS, LAB_CATALOG } from './lab-catalog'
+import UiLabRulesVault from './UiLabRulesVault.vue'
 
 // Ambient aura switcher (夏夏 16 种浮光 UI)
 const auraId = ref<(typeof LAB_AURA_PRESETS)[number]['id']>('gold')
@@ -9,7 +10,7 @@ const activeAura = computed(
 )
 
 // Sticky sub-nav + scroll-shrinking header state (BeiYu 北煜)
-const activeAct = ref<'act-1' | 'act-2' | 'act-3' | 'act-4' | 'act-5'>('act-1')
+const activeAct = ref<'act-1' | 'act-2' | 'act-3' | 'act-4' | 'act-5' | 'act-6'>('act-1')
 const isRibbonCompact = ref(false)
 
 function jumpToAct(id: typeof activeAct.value) {
@@ -20,7 +21,7 @@ function jumpToAct(id: typeof activeAct.value) {
 
 function handleScroll() {
   isRibbonCompact.value = window.scrollY > 220
-  const ids: Array<typeof activeAct.value> = ['act-1', 'act-2', 'act-3', 'act-4', 'act-5']
+  const ids: Array<typeof activeAct.value> = ['act-1', 'act-2', 'act-3', 'act-4', 'act-5', 'act-6']
   let current: typeof activeAct.value = 'act-1'
   for (const id of ids) {
     const el = document.getElementById(id)
@@ -282,9 +283,141 @@ async function copyTerm(item: (typeof LAB_CATALOG)[number]) {
   }, 1500)
 }
 
+// 24. Nested Radius & Translucent Border comparator (Leo 9 details)
+const nestOuter = ref(24)
+const nestPad = ref(10)
+const nestTranslucent = ref(true)
+const nestInner = computed(() => Math.max(4, nestOuter.value - nestPad.value))
+
+// 25. Before/After Split Comparison Slider (Leo 10 effects)
+const splitPct = ref(52)
+
+// 26. Image Accordion Gallery (Leo 10 effects)
+const accordionItems = [
+  {
+    id: 'a1',
+    num: '01',
+    title: '宣纸鎏金',
+    sub: '暖纸低饱和基底',
+    tone: 'linear-gradient(145deg,#f8f5ef,#e7dcc7)',
+    darkText: true,
+  },
+  {
+    id: 'a2',
+    num: '02',
+    title: '黑漆鎏金',
+    sub: '温润炭漆微光层',
+    tone: 'linear-gradient(145deg,#1a1714,#0a0908)',
+    darkText: false,
+  },
+  {
+    id: 'a3',
+    num: '03',
+    title: '江南烟雨',
+    sub: '黛瓦青绿茶室境',
+    tone: 'linear-gradient(145deg,#183a3e,#0b191c)',
+    darkText: false,
+  },
+  {
+    id: 'a4',
+    num: '04',
+    title: '深海漂流',
+    sub: '月光蓝绿玻璃瓶',
+    tone: 'linear-gradient(145deg,#123c54,#050d1a)',
+    darkText: false,
+  },
+  {
+    id: 'a5',
+    num: '05',
+    title: '胡桃展柜',
+    sub: '暖光实木标本架',
+    tone: 'linear-gradient(145deg,#47301e,#1a1009)',
+    darkText: false,
+  },
+]
+const activeAccordion = ref(1)
+
+// 27. Spiral Depth Gallery (Leo 10 effects)
+const spiralSlides = [
+  { tag: 'S1', title: '聚光灯卡片', sub: '1px 细边框精准亮起' },
+  { tag: 'S2', title: '黑胶动态岛', sub: '先宽后高 80ms 错峰' },
+  { tag: 'S3', title: '遮罩帷幕展开', sub: '画卷般从左向右揭开' },
+  { tag: 'S4', title: '深海呼吸水光', sub: '顶栏取色与微泡上浮' },
+  { tag: 'S5', title: '宣纸黑漆双韵', sub: '60-30-10 黄金比例' },
+]
+const spiralIndex = ref(0)
+function stepSpiral(dir: number) {
+  spiralIndex.value = (spiralIndex.value + dir + spiralSlides.length) % spiralSlides.length
+}
+function spiralDepth(idx: number) {
+  return (idx - spiralIndex.value + spiralSlides.length) % spiralSlides.length
+}
+
+// 28. Magnetic Venom Button (Leo 10 effects)
+const magX = ref(0)
+const magY = ref(0)
+const magBurst = ref(false)
+let magTimer = 0
+function onMagMove(e: PointerEvent) {
+  const el = e.currentTarget as HTMLElement
+  const r = el.getBoundingClientRect()
+  const dx = e.clientX - (r.left + r.width / 2)
+  const dy = e.clientY - (r.top + r.height / 2)
+  magX.value = Math.max(-22, Math.min(22, dx * 0.32))
+  magY.value = Math.max(-14, Math.min(14, dy * 0.32))
+}
+function onMagLeave() {
+  magX.value = 0
+  magY.value = 0
+}
+function triggerMagPulse() {
+  magBurst.value = false
+  requestAnimationFrame(() => {
+    magBurst.value = true
+  })
+  window.clearTimeout(magTimer)
+  magTimer = window.setTimeout(() => {
+    magBurst.value = false
+  }, 420)
+}
+
+// 29. ASCII Kinetic Wave Art (Leo 10 effects)
+const asciiPlaying = ref(true)
+const asciiPhase = ref(0)
+let asciiTimer = 0
+const ASCII_RAMP = ' ·:-=+*#%✦'
+const asciiLines = computed(() => {
+  const rows = 7
+  const cols = 34
+  const p = asciiPhase.value
+  const lines: string[] = []
+  for (let y = 0; y < rows; y++) {
+    let row = ''
+    for (let x = 0; x < cols; x++) {
+      const v =
+        (Math.sin(x * 0.32 + p) +
+          Math.cos(y * 0.65 - p * 0.8) +
+          Math.sin((x + y) * 0.22 + p * 0.6)) /
+        3
+      const idx = Math.min(
+        ASCII_RAMP.length - 1,
+        Math.max(0, Math.floor(((v + 1) / 2) * ASCII_RAMP.length)),
+      )
+      row += ASCII_RAMP[idx]
+    }
+    lines.push(row)
+  }
+  return lines
+})
+
 onMounted(() => {
   window.addEventListener('scroll', handleScroll, { passive: true })
   handleScroll()
+  if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    asciiTimer = window.setInterval(() => {
+      if (asciiPlaying.value) asciiPhase.value += 0.22
+    }, 110)
+  }
 })
 
 onBeforeUnmount(() => {
@@ -294,6 +427,8 @@ onBeforeUnmount(() => {
   window.clearTimeout(morphTimer)
   window.clearTimeout(routeTimer)
   window.clearTimeout(copiedTimer)
+  window.clearTimeout(magTimer)
+  window.clearInterval(asciiTimer)
   window.cancelAnimationFrame(rollRaf)
 })
 </script>
@@ -333,7 +468,7 @@ onBeforeUnmount(() => {
     >
       <div class="ribbon-title-slot">
         <span class="ribbon-dot"></span>
-        <strong>{{ isRibbonCompact ? '交互灵感馆 · 23 项实装' : '五幕沉浸展厅' }}</strong>
+        <strong>{{ isRibbonCompact ? '交互灵感馆 · 29 项实装' : '六幕沉浸展厅' }}</strong>
       </div>
 
       <div class="ribbon-tabs-mask">
@@ -377,6 +512,14 @@ onBeforeUnmount(() => {
             @click="jumpToAct('act-5')"
           >
             05 点菜词典
+          </button>
+          <button
+            type="button"
+            role="tab"
+            :aria-selected="activeAct === 'act-6'"
+            @click="jumpToAct('act-6')"
+          >
+            06 法则与色卡
           </button>
         </div>
       </div>
@@ -589,6 +732,53 @@ onBeforeUnmount(() => {
             </div>
           </div>
         </article>
+
+        <!-- 24 Nested Radius & Translucent Border Lab -->
+        <article class="exhibit-card exhibit-wide" data-reveal>
+          <div class="exhibit-meta">
+            <span>24 · 嵌套圆角与透明描边实验室 (Nested Radius)</span>
+            <div class="meta-controls">
+              <label class="nest-range-label">
+                内边距 {{ nestPad }}px
+                <input v-model.number="nestPad" type="range" min="4" max="20" step="2" />
+              </label>
+              <button
+                type="button"
+                class="lab-mini-btn"
+                :class="{ 'is-on': nestTranslucent }"
+                @click="nestTranslucent = !nestTranslucent"
+              >
+                {{ nestTranslucent ? '透明细描边：开' : '生硬实线边' }}
+              </button>
+            </div>
+          </div>
+          <div class="stage">
+            <div class="nest-compare">
+              <div
+                class="nest-outer"
+                :class="{ 'is-solid': !nestTranslucent }"
+                :style="{ borderRadius: `${nestOuter}px`, padding: `${nestPad}px` }"
+              >
+                <div class="nest-inner" :style="{ borderRadius: `${nestOuter}px` }">
+                  <strong>错误：内外同圆角 ({{ nestOuter }}px)</strong>
+                  <span>四角拐弯厚度不一致，肉眼隐隐发别扭</span>
+                </div>
+              </div>
+              <div
+                class="nest-outer is-good"
+                :class="{ 'is-solid': !nestTranslucent }"
+                :style="{ borderRadius: `${nestOuter}px`, padding: `${nestPad}px` }"
+              >
+                <div class="nest-inner" :style="{ borderRadius: `${nestInner}px` }">
+                  <strong>
+                    正确：内圆角 = {{ nestOuter }} − {{ nestPad }} = {{ nestInner }}px
+                  </strong>
+                  <span>同心弧线自然贴合，细节质感立刻拉开</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -785,6 +975,106 @@ onBeforeUnmount(() => {
             </div>
           </div>
         </article>
+
+        <!-- 25 Before/After Split Comparison Slider -->
+        <article class="exhibit-card" data-reveal>
+          <div class="exhibit-meta">
+            <span>25 · 前后对比拖动分割线 (Split Slider)</span>
+            <em>拖动中线对比双主题</em>
+          </div>
+          <div class="stage">
+            <div class="split-box">
+              <div class="split-layer split-after">
+                <span class="split-tag">夜晚 · 黑漆鎏金</span>
+                <strong>#0A0908 · 温润炭漆</strong>
+                <p>暗色靠逐级提亮拉开层次</p>
+              </div>
+              <div
+                class="split-layer split-before"
+                :style="{ clipPath: `inset(0 ${100 - splitPct}% 0 0)` }"
+              >
+                <span class="split-tag">白天 · 宣纸鎏金</span>
+                <strong>#F8F5EF · 温润宣纸</strong>
+                <p>双色铺稳，一笔鎏金收尾</p>
+              </div>
+              <div class="split-handle" :style="{ left: `${splitPct}%` }" aria-hidden="true">
+                <span>⇄</span>
+              </div>
+              <input
+                v-model.number="splitPct"
+                type="range"
+                min="8"
+                max="92"
+                aria-label="左右拖动对比宣纸与黑漆主题"
+                class="split-range"
+              />
+            </div>
+          </div>
+        </article>
+
+        <!-- 26 Image Accordion Gallery -->
+        <article class="exhibit-card" data-reveal>
+          <div class="exhibit-meta">
+            <span>26 · 图片手风琴画廊 (Image Accordion)</span>
+            <em>悬停或点击展开</em>
+          </div>
+          <div class="stage">
+            <div class="acc-row">
+              <button
+                v-for="(item, idx) in accordionItems"
+                :key="item.id"
+                type="button"
+                class="acc-pane"
+                :class="{ 'is-open': activeAccordion === idx, 'is-light-text': !item.darkText }"
+                :style="{ background: item.tone }"
+                @mouseenter="activeAccordion = idx"
+                @click="activeAccordion = idx"
+              >
+                <span class="acc-num">{{ item.num }}</span>
+                <div class="acc-copy">
+                  <strong>{{ item.title }}</strong>
+                  <span>{{ item.sub }}</span>
+                </div>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 27 Spiral Depth Gallery -->
+        <article class="exhibit-card exhibit-wide" data-reveal>
+          <div class="exhibit-meta">
+            <span>27 · 螺旋焦点画廊 (Spiral Gallery)</span>
+            <div class="meta-controls">
+              <button type="button" class="lab-mini-btn" @click="stepSpiral(-1)">↺ 逆旋</button>
+              <button type="button" class="lab-mini-btn" @click="stepSpiral(1)">↻ 顺旋</button>
+            </div>
+          </div>
+          <div class="stage stage-arc">
+            <div class="spiral-stage">
+              <button
+                v-for="(slide, idx) in spiralSlides"
+                :key="slide.tag"
+                type="button"
+                class="spiral-card"
+                :class="{ 'is-front': spiralDepth(idx) === 0 }"
+                :style="{
+                  transform: `translate3d(${(spiralDepth(idx) - 1.4) * 92}px, ${
+                    Math.sin(spiralDepth(idx) * 1.15) * 28
+                  }px, 0) rotate(${(spiralDepth(idx) - 1) * 6}deg) scale(${
+                    1.04 - spiralDepth(idx) * 0.09
+                  })`,
+                  opacity: 1 - spiralDepth(idx) * 0.17,
+                  zIndex: 10 - spiralDepth(idx),
+                }"
+                @click="spiralIndex = idx"
+              >
+                <small>{{ slide.tag }}</small>
+                <h4>{{ slide.title }}</h4>
+                <span>{{ slide.sub }}</span>
+              </button>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -943,10 +1233,10 @@ onBeforeUnmount(() => {
         </article>
 
         <!-- 20 Expanding Search Pill -->
-        <article class="exhibit-card exhibit-wide" data-reveal>
+        <article class="exhibit-card" data-reveal>
           <div class="exhibit-meta">
             <span>20 · 搜索展开胶囊 (Search Expand)</span>
-            <em>BeiYu 北煜 · 点击图标感受弹簧拉宽</em>
+            <em>BeiYu 北煜</em>
           </div>
           <div class="stage">
             <div class="expand-search" :class="{ 'is-open': searchOpen }">
@@ -968,6 +1258,26 @@ onBeforeUnmount(() => {
                 收起
               </button>
             </div>
+          </div>
+        </article>
+
+        <!-- 28 Magnetic Venom Button -->
+        <article class="exhibit-card" data-reveal>
+          <div class="exhibit-meta">
+            <span>28 · 磁力毒液吸附按钮 (Magnetic Venom)</span>
+            <em>光标靠近触发吸附</em>
+          </div>
+          <div class="stage" @pointermove="onMagMove" @pointerleave="onMagLeave">
+            <button
+              type="button"
+              class="venom-btn"
+              :class="{ 'is-burst': magBurst }"
+              :style="{ transform: `translate3d(${magX.toFixed(1)}px, ${magY.toFixed(1)}px, 0)` }"
+              @click="triggerMagPulse"
+            >
+              <span class="venom-glow" aria-hidden="true"></span>
+              <span>靠近吸附 · 点击释放脉冲</span>
+            </button>
           </div>
         </article>
       </div>
@@ -1051,6 +1361,21 @@ onBeforeUnmount(() => {
             </div>
           </div>
         </article>
+
+        <!-- 29 ASCII Kinetic Art -->
+        <article class="exhibit-card exhibit-wide" data-reveal>
+          <div class="exhibit-meta">
+            <span>29 · ASCII 动态字符矩阵 (ASCII Kinetic Art)</span>
+            <button type="button" class="lab-mini-btn" @click="asciiPlaying = !asciiPlaying">
+              {{ asciiPlaying ? '暂停律动' : '继续律动' }}
+            </button>
+          </div>
+          <div class="stage">
+            <pre class="ascii-field" aria-label="动态 ASCII 字符波浪">{{
+              asciiLines.join('\n')
+            }}</pre>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -1059,7 +1384,7 @@ onBeforeUnmount(() => {
       <header class="act-head act-head-row">
         <div>
           <span class="act-num">ACT 05</span>
-          <h2>23 项 UI 与动效点菜词典</h2>
+          <h2>29 项 UI 与动效点菜词典</h2>
           <p>以后想把某个效果加到别的页面，点一下「复制术语」直接发我就行。</p>
         </div>
         <label class="dict-search">
@@ -1094,6 +1419,9 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </section>
+
+    <!-- ==================== ACT 6: DESIGN RULES, 12 PALETTES & 32 SITES ==================== -->
+    <UiLabRulesVault />
   </div>
 </template>
 
@@ -2504,10 +2832,285 @@ onBeforeUnmount(() => {
   animation: labJelly 0.4s ease;
 }
 
+/* 24 Nested Radius Lab */
+.nest-range-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--evo-muted);
+}
+.nest-range-label input {
+  width: 84px;
+  accent-color: var(--evo-info);
+}
+.nest-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+.nest-outer {
+  background: var(--evo-panel);
+  border: 1px solid var(--evo-line);
+  transition: padding 0.18s ease, border-color 0.2s ease;
+}
+.nest-outer.is-solid {
+  border-color: #777;
+}
+.nest-outer.is-good {
+  border-color: color-mix(in srgb, var(--evo-info) 45%, transparent);
+}
+.nest-inner {
+  padding: 18px;
+  background: var(--evo-info-soft);
+  border: 1px solid var(--evo-line);
+  transition: border-radius 0.18s ease;
+}
+.nest-inner strong {
+  display: block;
+  font-size: 13.5px;
+  margin-bottom: 4px;
+}
+.nest-inner span {
+  font-size: 12px;
+  color: var(--evo-muted);
+}
+
+/* 25 Before/After Split Slider */
+.split-box {
+  position: relative;
+  width: 100%;
+  height: 148px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--evo-line);
+  user-select: none;
+}
+.split-layer {
+  position: absolute;
+  inset: 0;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+.split-after {
+  background: linear-gradient(135deg, #171411, #0a0908);
+  color: #f2ece1;
+  align-items: flex-end;
+  text-align: right;
+}
+.split-before {
+  background: linear-gradient(135deg, #fffdf9, #f1eadc);
+  color: #1f1a14;
+  align-items: flex-start;
+  text-align: left;
+}
+.split-tag {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--evo-info);
+}
+.split-layer strong {
+  font: 600 17px/1.3 var(--evo-serif);
+}
+.split-layer p {
+  margin: 0;
+  font-size: 12px;
+  opacity: 0.78;
+}
+.split-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--evo-info);
+  pointer-events: none;
+  z-index: 3;
+}
+.split-handle span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--evo-info);
+  color: var(--evo-bg);
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+.split-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  z-index: 4;
+}
+
+/* 26 Image Accordion */
+.acc-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  height: 148px;
+}
+.acc-pane {
+  flex: 1;
+  min-width: 0;
+  border-radius: 10px;
+  border: 1px solid var(--evo-line);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  color: #1f1a14;
+  transition: flex 0.42s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+}
+.acc-pane.is-light-text {
+  color: #f4efe6;
+}
+.acc-pane.is-open {
+  flex: 3.4;
+  border-color: var(--evo-info);
+}
+.acc-num {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  opacity: 0.72;
+}
+.acc-copy {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.24s ease, transform 0.28s ease;
+  white-space: nowrap;
+}
+.acc-pane.is-open .acc-copy {
+  opacity: 1;
+  transform: translateY(0);
+}
+.acc-copy strong {
+  display: block;
+  font-size: 15px;
+}
+.acc-copy span {
+  font-size: 11.5px;
+  opacity: 0.78;
+}
+
+/* 27 Spiral Gallery */
+.spiral-stage {
+  position: relative;
+  width: 100%;
+  height: 164px;
+  display: grid;
+  place-items: center;
+}
+.spiral-card {
+  position: absolute;
+  width: 184px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--evo-line);
+  background: var(--evo-panel);
+  color: var(--evo-text);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 14px 28px -16px rgba(0, 0, 0, 0.48);
+  transition: transform 0.48s cubic-bezier(0.34, 1.24, 0.64, 1), opacity 0.32s ease,
+    border-color 0.22s ease;
+}
+.spiral-card.is-front {
+  border-color: var(--evo-info);
+}
+.spiral-card small {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--evo-info);
+}
+.spiral-card h4 {
+  margin: 6px 0 4px;
+  font-size: 15px;
+}
+.spiral-card span {
+  font-size: 12px;
+  color: var(--evo-muted);
+}
+
+/* 28 Magnetic Venom Button */
+.venom-btn {
+  position: relative;
+  padding: 13px 26px;
+  border-radius: 999px;
+  border: 1px solid var(--evo-info);
+  background: var(--evo-panel);
+  color: var(--evo-text);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+}
+.venom-btn:hover {
+  box-shadow: 0 12px 28px -10px color-mix(in srgb, var(--evo-info) 55%, transparent);
+}
+.venom-glow {
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--evo-info) 32%, transparent),
+    transparent 62%
+  );
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.32s ease, transform 0.38s ease;
+  pointer-events: none;
+}
+.venom-btn:hover .venom-glow,
+.venom-btn.is-burst .venom-glow {
+  opacity: 1;
+  transform: scale(1.1);
+}
+.venom-btn.is-burst {
+  animation: labJelly 0.4s ease;
+}
+
+/* 29 ASCII Kinetic Art */
+.ascii-field {
+  margin: 0;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--evo-line);
+  background: var(--evo-panel);
+  color: var(--evo-info);
+  font-family: ui-monospace, 'JetBrains Mono', SFMono-Regular, monospace;
+  font-size: 13px;
+  line-height: 1.45;
+  letter-spacing: 0.16em;
+  text-align: center;
+  overflow: hidden;
+  user-select: none;
+}
+
 @media (max-width: 900px) {
   .lab-grid,
   .mini-bento,
   .narrative-split,
+  .nest-compare,
   .dict-row {
     grid-template-columns: 1fr;
   }

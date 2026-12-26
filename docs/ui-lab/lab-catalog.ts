@@ -11,6 +11,32 @@ export interface LabEffectItem {
   tip: string
 }
 
+export interface LabRuleItem {
+  num: string
+  title: string
+  en: string
+  desc: string
+}
+
+export interface LabPaletteItem {
+  id: string
+  group: string
+  name: string
+  rule: string
+  swatches: [
+    { name: string; hex: string; role: string },
+    { name: string; hex: string; role: string },
+    { name: string; hex: string; role: string },
+  ]
+}
+
+export interface LabBenchmarkSite {
+  num: string
+  name: string
+  category: 'brand' | 'awwwards'
+  note: string
+}
+
 export const LAB_AURA_PRESETS = [
   { id: 'gold', label: '鎏金', color: '#d9b675', lightColor: '#946822', glow: 'rgba(217, 182, 117, 0.22)' },
   { id: 'jade', label: '青玉', color: '#7ad4cb', lightColor: '#1b7a74', glow: 'rgba(122, 212, 203, 0.2)' },
@@ -104,6 +130,18 @@ export const LAB_CATALOG: LabEffectItem[] = [
     tip: '大小不一的便当盒网格，悬停一格时关联指标联动高亮。',
   },
   {
+    id: 'nested-radius',
+    num: '24',
+    act: 'act-1',
+    actLabel: '卡片工艺',
+    name: '嵌套圆角与透明描边',
+    en: 'Nested Radius & Translucent Border',
+    source: 'Leo边减边设计（9 个网站细节）',
+    status: '展厅实装',
+    where: '全站所有嵌套卡片与面板通用规范',
+    tip: '内圆角 = 外圆角 - 内边距，配半透明细描边瞬间告别廉价感。',
+  },
+  {
     id: 'arc-carousel',
     num: '08',
     act: 'act-2',
@@ -174,6 +212,42 @@ export const LAB_CATALOG: LabEffectItem[] = [
     status: '展厅实装',
     where: '适合深度项目复盘案例',
     tip: '左侧步骤切换，右侧固定舞台平滑同步演变架构态。',
+  },
+  {
+    id: 'split-compare',
+    num: '25',
+    act: 'act-2',
+    actLabel: '空间画廊',
+    name: '前后对比拖动分割线',
+    en: 'Before / After Split Slider',
+    source: 'Leo边减边设计（10 种网站特效）',
+    status: '展厅实装',
+    where: '改版前后对比 / 昼夜双主题展示',
+    tip: '按住中线左右拖动，直观对比两个视觉状态，零解释成本。',
+  },
+  {
+    id: 'image-accordion',
+    num: '26',
+    act: 'act-2',
+    actLabel: '空间画廊',
+    name: '图片手风琴画廊',
+    en: 'Image Accordion',
+    source: 'Leo边减边设计（10 种网站特效）',
+    status: '展厅实装',
+    where: '作品多场景展示 / 专题图集',
+    tip: '一排卡片并列，悬停或点击某张即丝滑撑宽展开、其余优雅收窄。',
+  },
+  {
+    id: 'spiral-gallery',
+    num: '27',
+    act: 'act-2',
+    actLabel: '空间画廊',
+    name: '螺旋焦点画廊',
+    en: 'Spiral Depth Gallery',
+    source: 'Leo边减边设计（10 种网站特效）',
+    status: '展厅实装',
+    where: '适合独立视觉作品/摄影专题',
+    tip: '卡片沿立体螺旋曲线错落旋进前景，层次分明且节奏灵动。',
   },
   {
     id: 'dynamic-island',
@@ -260,6 +334,18 @@ export const LAB_CATALOG: LabEffectItem[] = [
     tip: '平时收成一个图标，点击弹簧拉开成完整输入框。',
   },
   {
+    id: 'magnetic-venom',
+    num: '28',
+    act: 'act-3',
+    actLabel: '苹果微交互',
+    name: '磁力毒液吸附按钮',
+    en: 'Magnetic Venom Button',
+    source: 'Leo边减边设计（10 种网站特效）',
+    status: '展厅实装',
+    where: '主 CTA 按钮 / 品牌互动彩蛋',
+    tip: '光标靠近时按钮带着液态光晕轻柔吸附跟随，离开弹性归位。',
+  },
+  {
     id: 'elastic-nav',
     num: '21',
     act: 'act-4',
@@ -281,7 +367,7 @@ export const LAB_CATALOG: LabEffectItem[] = [
     source: 'Emil Kowalski 节奏规范',
     status: '已全站落地',
     where: '全站所有路由切换',
-    tip: '220ms 轻柔淡入上浮 + 顶部 2.5px 鎏金进度线，顺滑不拖沓。',
+    tip: '240ms 轻柔淡入上浮 + 顶部 2.5px 鎏金进度线，顺滑不拖沓。',
   },
   {
     id: 'ocean-aura',
@@ -295,4 +381,221 @@ export const LAB_CATALOG: LabEffectItem[] = [
     where: '灵感海洋 `/inspiration/` 与本页氛围切换',
     tip: '顶栏透明取色融入背景，叠加低透明摇曳光束与微光气泡。',
   },
+  {
+    id: 'ascii-kinetic',
+    num: '29',
+    act: 'act-4',
+    actLabel: '导航与氛围',
+    name: 'ASCII 动态字符矩阵',
+    en: 'ASCII Kinetic Art',
+    source: 'Leo边减边设计（10 种网站特效）',
+    status: '展厅实装',
+    where: '程序员极客风页头 / 彩蛋视觉区',
+    tip: '纯字符构成的波浪场随正弦律动流淌，极客气质且零图片开销。',
+  },
+]
+
+export const LAB_UX_LAWS: LabRuleItem[] = [
+  { num: '01', title: '费茨定律', en: "Fitts's Law", desc: '目标越大、离光标/拇指越近，点击耗时越短；主按钮绝不缩成小字。' },
+  { num: '02', title: '点击热区', en: 'Hit Target', desc: '图标视觉可以克制小巧，但实际点击热区必须撑到 >= 44×44px。' },
+  { num: '03', title: '希克定律', en: "Hick's Law", desc: '同时摆出的选项越多，用户越犹豫；合并次要入口，渐进式展示。' },
+  { num: '04', title: '米勒定律', en: "Miller's Law", desc: '人脑短时记忆一次装 5–7 组信息；菜单与卡片组超过 7 项就要分组。' },
+  { num: '05', title: '雅各布定律', en: "Jakob's Law", desc: '用户大部分时间在逛别的网站；搜索 Ctrl K、Esc 关闭等遵循通行直觉。' },
+  { num: '06', title: '波斯特尔定律', en: "Postel's Law", desc: '对用户输入尽量宽容（空格、大小写、模糊匹配），对页面输出保持严谨。' },
+]
+
+export const LAB_MOTION_PRINCIPLES: LabRuleItem[] = [
+  { num: '01', title: '挤压拉伸', en: 'Squash & Stretch', desc: '轻按与回弹给 4–6% 柔和形变，瞬间带来真实触感。' },
+  { num: '02', title: '预备动作', en: 'Anticipation', desc: '展开前先蓄势或错峰形变（如动态岛先变宽 80ms 后再变高）。' },
+  { num: '03', title: '焦点引导', en: 'Staging', desc: '用滑行指示条与轻压暗牵引视线，避免画面多处同时乱动。' },
+  { num: '04', title: '跟随动作', en: 'Follow Through', desc: '次级文字/图标比外框晚 30–50ms 到位，消除机械感。' },
+  { num: '05', title: '缓入缓出', en: 'Ease In & Out', desc: '物理世界没有突然停住的物体；优先使用前快后缓曲线而非 linear。' },
+  { num: '06', title: '弧线运动', en: 'Arcs', desc: '洗牌卡和弧形轮播带 2°–7° 微旋转，轨迹比直线更自然。' },
+  { num: '07', title: '附属动作', en: 'Secondary Action', desc: '主动作完成时伴随边框微亮或图标微移，但不喧宾夺主。' },
+  { num: '08', title: '动画时长', en: 'Timing', desc: '微反馈 120–220ms、切页 200–280ms、揭幕 500–680ms，切忌拖沓。' },
+  { num: '09', title: '夸张反馈', en: 'Exaggeration', desc: '仅用于复制成功/收藏等轻快操作，正文阅读区保持安静。' },
+]
+
+export const LAB_PIXEL_DETAILS: LabRuleItem[] = [
+  { num: '01', title: '嵌套圆角', en: 'Nested Radius', desc: '内圆角 = 外圆角 - 内边距（例如外 18px 减 6px 边距得内 12px）。' },
+  { num: '02', title: '透明描边', en: 'Translucent Border', desc: '用 rgba/color-mix 半透明细边自动融入底色，告别死灰线。' },
+  { num: '03', title: '柔和渐变', en: 'Subtle Gradient', desc: '同色系低透明邻近微渐变，拒绝廉价紫蓝彩虹渐变。' },
+  { num: '04', title: '图标线宽', en: 'Icon Stroke', desc: '同区域所有 SVG 统一 stroke-width（1.5–1.75）与圆角端点。' },
+  { num: '05', title: '边缘渐隐', en: 'Edge Fade Mask', desc: '横向滚动区域左右加 mask-image 渐隐，无声提示还能滑。' },
+  { num: '06', title: '模糊切换', en: 'Blur Transition', desc: '切换状态时叠极轻 blur(2px) 过渡，消除文字硬切闪烁。' },
+  { num: '07', title: '深色层次', en: 'Dark Elevation', desc: '暗色模式越近越亮（#0a0908 → #12100e → #1a1714），不靠黑影。' },
+  { num: '08', title: '正片叠底', en: 'Multiply Blend', desc: '浅纸背景上的白底装饰用 mix-blend-mode: multiply 无缝融纸。' },
+  { num: '09', title: '动态视口', en: 'Dynamic Viewport', desc: '移动端满屏用 100dvh / 100svh，避开浏览器地址栏伸缩跳动。' },
+]
+
+export const LAB_COLOR_PALETTES: LabPaletteItem[] = [
+  {
+    id: 'p1',
+    group: '显贵双色 + 跳色',
+    name: '宣纸墨焦橙（本博客同源）',
+    rule: '两色和平相处，第三个跳色只给按钮',
+    swatches: [
+      { name: '奶油白', hex: '#F3EEE3', role: '60% 主底' },
+      { name: '墨黑', hex: '#111111', role: '30% 字与框架' },
+      { name: '焦橙', hex: '#D9541E', role: '10% 主按钮' },
+    ],
+  },
+  {
+    id: 'p2',
+    group: '显贵双色 + 跳色',
+    name: '炭灰暖沙电光蓝',
+    rule: '中性炭沙打底，高饱和冷蓝一笔点亮',
+    swatches: [
+      { name: '炭灰', hex: '#1E1E1C', role: '60% 主底' },
+      { name: '沙色', hex: '#D8CBB3', role: '30% 文字承载' },
+      { name: '电光蓝', hex: '#2F6BFF', role: '10% 主按钮' },
+    ],
+  },
+  {
+    id: 'p3',
+    group: '显贵双色 + 跳色',
+    name: '藏青纯白亮粉',
+    rule: '沉稳深蓝配干净纯白，亮粉做极小焦点',
+    swatches: [
+      { name: '藏青', hex: '#0F1B3D', role: '60% 主底' },
+      { name: '纯白', hex: '#FFFFFF', role: '30% 内容区' },
+      { name: '亮粉', hex: '#FF3D8B', role: '10% 主按钮' },
+    ],
+  },
+  {
+    id: 'p4',
+    group: '深色收住强调',
+    name: '黄油奶白 + 深空紫收尾',
+    rule: '强调色不必更亮，深色反而能稳稳收住画面',
+    swatches: [
+      { name: '黄油奶白', hex: '#F5E8CC', role: '60% 主底' },
+      { name: '珊瑚橙', hex: '#F34E3D', role: '30% 氛围块' },
+      { name: '深空紫', hex: '#55263D', role: '10% 深色收尾' },
+    ],
+  },
+  {
+    id: 'p5',
+    group: '深色收住强调',
+    name: '石墨雾蓝珊瑚粉',
+    rule: '冷灰深底叠柔和雾蓝，微暖粉提气',
+    swatches: [
+      { name: '石墨灰', hex: '#222526', role: '60% 主底' },
+      { name: '雾蓝', hex: '#CCDCEF', role: '30% 文字承载' },
+      { name: '珊瑚粉', hex: '#FF6574', role: '10% 跳色' },
+    ],
+  },
+  {
+    id: 'p6',
+    group: '深色收住强调',
+    name: '燕麦咖啡蓝活力橘',
+    rule: '温润暖白底配冷蓝与一点暖橘',
+    swatches: [
+      { name: '燕麦白', hex: '#E9E5D6', role: '60% 主底' },
+      { name: '咖啡蓝', hex: '#2589D8', role: '30% 辅色' },
+      { name: '橘色', hex: '#FF783D', role: '10% 跳色' },
+    ],
+  },
+  {
+    id: 'p7',
+    group: '双色铺稳 + 单对比',
+    name: '午夜深蓝珊瑚玫瑰',
+    rule: '深色打底，只给核心操作上亮色',
+    swatches: [
+      { name: '午夜黑', hex: '#010511', role: '60% 主底' },
+      { name: '深蔚蓝', hex: '#2D45DE', role: '30% 辅色' },
+      { name: '珊瑚玫瑰', hex: '#FC7397', role: '10% 按钮' },
+    ],
+  },
+  {
+    id: 'p8',
+    group: '双色铺稳 + 单对比',
+    name: '摩卡咖啡橘子橙',
+    rule: '大地暖色系配高明度橘橙焦点',
+    swatches: [
+      { name: '咖啡棕', hex: '#693822', role: '60% 主底' },
+      { name: '摩卡沙', hex: '#C48B67', role: '30% 辅色' },
+      { name: '橘子橙', hex: '#FE4D03', role: '10% 按钮' },
+    ],
+  },
+  {
+    id: 'p9',
+    group: '双色铺稳 + 单对比',
+    name: '极地白蔚蓝热粉',
+    rule: '冷冽清透底面用一抹热粉破局',
+    swatches: [
+      { name: '极地白', hex: '#FCFFFF', role: '60% 主底' },
+      { name: '天蓝', hex: '#2891C7', role: '30% 辅色' },
+      { name: '热粉', hex: '#D83995', role: '10% 按钮' },
+    ],
+  },
+  {
+    id: 'p10',
+    group: '最小面积最强记忆',
+    name: '午夜藏青浅蓝珊瑚',
+    rule: '强调色占面积最小，留下的印象最深',
+    swatches: [
+      { name: '午夜藏青', hex: '#002941', role: '60% 主底' },
+      { name: '浅蓝', hex: '#B6DFED', role: '30% 文字区' },
+      { name: '珊瑚橙', hex: '#FD6E6E', role: '10% 点睛' },
+    ],
+  },
+  {
+    id: 'p11',
+    group: '最小面积最强记忆',
+    name: '松木深酒红黄油黄',
+    rule: '秋冬复古高级感，温润耐看不腻',
+    swatches: [
+      { name: '深酒红', hex: '#731328', role: '60% 主底' },
+      { name: '松木白', hex: '#FDEFD6', role: '30% 文字区' },
+      { name: '黄油黄', hex: '#FFC40B', role: '10% 点睛' },
+    ],
+  },
+  {
+    id: 'p12',
+    group: '最小面积最强记忆',
+    name: '鸦黑粉蓝罂粟红',
+    rule: '极黑基底 + 冷粉蓝字 + 极小罂粟红印章',
+    swatches: [
+      { name: '鸦黑', hex: '#090303', role: '60% 主底' },
+      { name: '粉蓝', hex: '#B7E0F6', role: '30% 文字区' },
+      { name: '罂粟红', hex: '#E31E23', role: '10% 点睛' },
+    ],
+  },
+]
+
+export const LAB_BENCHMARK_SITES: LabBenchmarkSite[] = [
+  // 16 Luxury & Editorial Brand Websites
+  { num: '01', name: 'Byredo', category: 'brand', note: '斯德哥尔摩香水 · 极简大图与留白' },
+  { num: '02', name: 'Bottega Veneta', category: 'brand', note: '意大利时装 · 克制字号与材质感' },
+  { num: '03', name: 'LOEWE', category: 'brand', note: '西班牙时装 · 艺术感版式与品牌字标' },
+  { num: '04', name: 'KINTO', category: 'brand', note: '日本餐具 · 东方安静留白与温润光影' },
+  { num: '05', name: 'The Row', category: 'brand', note: '纽约时装 · 极致少字与安静呼吸感' },
+  { num: '06', name: 'Diptyque', category: 'brand', note: '巴黎香氛 · 衬线字体与纸感编辑排版' },
+  { num: '07', name: 'Frama', category: 'brand', note: '哥本哈根家居 · 建筑感网格与暖灰' },
+  { num: '08', name: 'Bitossi Home', category: 'brand', note: '意大利陶瓷 · 高饱和跳色点睛' },
+  { num: '09', name: 'La Cabra', category: 'brand', note: '丹麦精品咖啡 · 北欧清爽栅格' },
+  { num: '10', name: 'Louis Poulsen', category: 'brand', note: '丹麦灯具 · 光影层次与产品陈列' },
+  { num: '11', name: 'Audo Copenhagen', category: 'brand', note: '丹麦家居 · 暖色中性基底' },
+  { num: '12', name: 'Totême', category: 'brand', note: '斯德哥尔摩时装 · 极小 Logo 克制构图' },
+  { num: '13', name: 'Memo Paris', category: 'brand', note: '巴黎香水 · 叙事插画与奢华色调' },
+  { num: '14', name: 'Our Legacy', category: 'brand', note: '斯德哥尔摩时装 · 工业冷峻目录感' },
+  { num: '15', name: 'Mansur Gavriel', category: 'brand', note: '美国包袋 · 纯净色彩比例' },
+  { num: '16', name: 'Lemaire', category: 'brand', note: '巴黎时装 · 柔和大地色与静谧节奏' },
+  // 16 Awwwards SOTD Websites
+  { num: '01', name: 'Monet 100', category: 'awwwards', note: '莫奈百年纪念站 · 沉浸叙事' },
+  { num: '02', name: 'Sobha Privy Collection', category: 'awwwards', note: '地产项目 · 黑色流体与鎏金质感' },
+  { num: '03', name: 'Opal Tadpole', category: 'awwwards', note: '摄像头产品页 · 滚动拆解与产品聚焦' },
+  { num: '04', name: 'PDA Architecture', category: 'awwwards', note: '建筑事务所 · 航拍开场与大留白' },
+  { num: '05', name: 'Odyssée Clinic', category: 'awwwards', note: '医美诊所 · 干净高级的白调层级' },
+  { num: '06', name: 'A24 Concept', category: 'awwwards', note: '电影工作室概念站 · 强烈排版张力' },
+  { num: '07', name: 'Huxley Saga', category: 'awwwards', note: '世界观叙事站 · 电影感分幕转场' },
+  { num: '08', name: 'Tengile MalaMala', category: 'awwwards', note: '非洲野奢营地 · 暖调自然大片' },
+  { num: '09', name: 'Garcy Studio', category: 'awwwards', note: '设计工作室 · 丝滑作品网格' },
+  { num: '10', name: 'Delta Cafés', category: 'awwwards', note: '葡萄牙咖啡品牌 · 复古与现代融合' },
+  { num: '11', name: 'Prägen Hätlen', category: 'awwwards', note: '腕表官网 · 精密微距与暗色光影' },
+  { num: '12', name: 'Casa Momo', category: 'awwwards', note: '奥地利精品公寓 · 温暖杂志感' },
+  { num: '13', name: "Arc's Portfolio", category: 'awwwards', note: '个人作品集 · 极简交互记忆点' },
+  { num: '14', name: 'SANTAL', category: 'awwwards', note: '建筑工作室 · 克制空间留白' },
+  { num: '15', name: 'Carter Ogunsola', category: 'awwwards', note: '个人作品集 · 利落字体与动效节奏' },
+  { num: '16', name: 'White Desert', category: 'awwwards', note: '南极旅行 · 一屏只讲一件事的极致' },
 ]
