@@ -23,7 +23,9 @@ function jumpToAct(id: typeof activeAct.value) {
 }
 
 function handleScroll() {
-  isRibbonCompact.value = window.scrollY > 220
+  const y = window.scrollY
+  if (!isRibbonCompact.value && y >= 240) isRibbonCompact.value = true
+  else if (isRibbonCompact.value && y <= 180) isRibbonCompact.value = false
   const ids: Array<typeof activeAct.value> = [
     'act-1',
     'act-2',

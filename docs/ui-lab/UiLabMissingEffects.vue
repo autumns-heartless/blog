@@ -250,11 +250,15 @@ function closeHoverMenu() {
     hoverMenuOpen.value = false
   }, 160)
 }
-const shrinkScrollTop = ref(0)
+const isMiniHeaderShrunk = ref(false)
 function onShrinkScroll(e: Event) {
-  shrinkScrollTop.value = (e.target as HTMLElement).scrollTop
+  const y = (e.target as HTMLElement).scrollTop
+  if (!isMiniHeaderShrunk.value && y >= 36) {
+    isMiniHeaderShrunk.value = true
+  } else if (isMiniHeaderShrunk.value && y <= 12) {
+    isMiniHeaderShrunk.value = false
+  }
 }
-const isMiniHeaderShrunk = computed(() => shrinkScrollTop.value > 28)
 
 onMounted(() => {
   initParticleDots()
@@ -752,13 +756,21 @@ onBeforeUnmount(() => {
 
             <div class="shrink-doc-box" @scroll.passive="onShrinkScroll">
               <div class="sd-bar" :class="{ 'is-shrunk': isMiniHeaderShrunk }">
-                <strong>{{ isMiniHeaderShrunk ? '标题已平滑收进顶栏' : '滚动前的大标题' }}</strong>
+                <div class="sd-bar-inner">
+                  <strong>
+                    {{ isMiniHeaderShrunk ? '标题已平滑收进顶栏' : '滚动前的大标题' }}
+                  </strong>
+                </div>
               </div>
               <div class="sd-body">
                 <p>
                   向下滑动这段模拟文章正文，观察上方大标题如何平滑缩小并吸附在顶栏中，释放阅读空间。
                 </p>
                 <p>继续向下滑，毛玻璃顶栏始终稳稳贴顶，向上滑回顶部后标题自然舒展恢复原状。</p>
+                <p>
+                  工程防抖细节：外层占位高度固定不变、内层视觉条独立收缩，并配合回滞阈值（下滚 36px
+                  收缩 / 回滚 12px 展开），杜绝临界点反复弹跳。
+                </p>
                 <p>这就是 BeiYu 顶栏交互里的「大标题收缩 + 毛玻璃吸顶」。</p>
               </div>
             </div>
@@ -1711,8 +1723,9 @@ onBeforeUnmount(() => {
 }
 
 .shrink-doc-box {
-  height: 146px;
+  height: 152px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   border-radius: 10px;
   border: 1px solid var(--evo-line);
   background: var(--evo-panel);
@@ -1720,25 +1733,42 @@ onBeforeUnmount(() => {
 .sd-bar {
   position: sticky;
   top: 0;
-  padding: 16px 14px 10px;
-  background: color-mix(in srgb, var(--evo-panel) 84%, transparent);
+  z-index: 2;
+  height: 54px;
+  pointer-events: none;
+}
+.sd-bar-inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 54px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  background: color-mix(in srgb, var(--evo-panel) 88%, transparent);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--evo-line);
-  transition: padding 0.24s ease;
+  pointer-events: auto;
+  transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease,
+    border-color 0.24s ease;
 }
-.sd-bar strong {
-  font: 600 22px/1.2 var(--evo-serif);
-  transition: font-size 0.24s ease;
+.sd-bar-inner strong {
+  display: inline-block;
+  font: 600 20px/1.2 var(--evo-serif);
+  transform-origin: left center;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), color 0.24s ease;
 }
-.sd-bar.is-shrunk {
-  padding: 7px 14px;
+.sd-bar.is-shrunk .sd-bar-inner {
+  height: 34px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
 }
-.sd-bar.is-shrunk strong {
-  font-size: 13.5px;
+.sd-bar.is-shrunk .sd-bar-inner strong {
+  transform: scale(0.68);
   color: var(--evo-info);
 }
 .sd-body {
-  padding: 12px 14px 28px;
+  padding: 12px 14px 48px;
   font-size: 12px;
   color: var(--evo-muted);
   line-height: 1.75;
