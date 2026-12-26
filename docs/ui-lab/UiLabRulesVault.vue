@@ -1,12 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
-import {
-  LAB_BENCHMARK_SITES,
-  LAB_COLOR_PALETTES,
-  LAB_MOTION_PRINCIPLES,
-  LAB_PIXEL_DETAILS,
-  LAB_UX_LAWS,
-} from './lab-catalog'
+import { LAB_BENCHMARK_SITES, LAB_COLOR_PALETTES } from './lab-catalog'
+import UiLabBeforeAfterLab from './UiLabBeforeAfterLab.vue'
 
 const activePaletteId = ref(LAB_COLOR_PALETTES[0].id)
 const activePalette = computed(
@@ -36,13 +31,6 @@ function isLightHex(hex: string) {
   const b = parseInt(clean.slice(4, 6), 16)
   return (r * 299 + g * 587 + b * 114) / 1000 > 155
 }
-
-const ruleTab = ref<'ux' | 'motion' | 'pixel'>('ux')
-const currentRules = computed(() => {
-  if (ruleTab.value === 'motion') return LAB_MOTION_PRINCIPLES
-  if (ruleTab.value === 'pixel') return LAB_PIXEL_DETAILS
-  return LAB_UX_LAWS
-})
 
 const siteTab = ref<'brand' | 'awwwards'>('brand')
 const currentSites = computed(() =>
@@ -151,52 +139,8 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <!-- B. 24 Laws, Motion Principles & Pixel Details -->
-    <div class="vault-block" data-reveal>
-      <div class="block-head">
-        <div>
-          <h3>二、24 条上线自检法则（已同步写入 AI 强制规范）</h3>
-          <p>每次新做页面或评审组件时，AI 会自动按这 3 组法则核对交互、动效与像素细节。</p>
-        </div>
-        <div class="vault-tabs" data-elastic-tabs="pill" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            :aria-selected="ruleTab === 'ux'"
-            @click="ruleTab = 'ux'"
-          >
-            6 大交互定律
-          </button>
-          <button
-            type="button"
-            role="tab"
-            :aria-selected="ruleTab === 'motion'"
-            @click="ruleTab = 'motion'"
-          >
-            9 种动效原则
-          </button>
-          <button
-            type="button"
-            role="tab"
-            :aria-selected="ruleTab === 'pixel'"
-            @click="ruleTab = 'pixel'"
-          >
-            9 个像素细节
-          </button>
-        </div>
-      </div>
-
-      <div class="rules-grid">
-        <article v-for="rule in currentRules" :key="rule.num + rule.title" class="rule-card">
-          <div class="rule-top">
-            <span class="rule-num">{{ rule.num }}</span>
-            <strong>{{ rule.title }}</strong>
-            <small>{{ rule.en }}</small>
-          </div>
-          <p>{{ rule.desc }}</p>
-        </article>
-      </div>
-    </div>
+    <!-- B. Interactive Before vs After Lab (9 Motion + 9 Pixel + 6 UX + 9 Wordmarks + Poster) -->
+    <UiLabBeforeAfterLab />
 
     <!-- C. 32 Benchmark Sites -->
     <div class="vault-block" data-reveal>

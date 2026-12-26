@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { LAB_AURA_PRESETS, LAB_CATALOG } from './lab-catalog'
+import UiLabMissingEffects from './UiLabMissingEffects.vue'
 import UiLabRulesVault from './UiLabRulesVault.vue'
 
 // Ambient aura switcher (夏夏 16 种浮光 UI)
@@ -10,7 +11,9 @@ const activeAura = computed(
 )
 
 // Sticky sub-nav + scroll-shrinking header state (BeiYu 北煜)
-const activeAct = ref<'act-1' | 'act-2' | 'act-3' | 'act-4' | 'act-5' | 'act-6'>('act-1')
+const activeAct = ref<'act-1' | 'act-2' | 'act-3' | 'act-4' | 'act-extra' | 'act-5' | 'act-6'>(
+  'act-1',
+)
 const isRibbonCompact = ref(false)
 
 function jumpToAct(id: typeof activeAct.value) {
@@ -21,7 +24,15 @@ function jumpToAct(id: typeof activeAct.value) {
 
 function handleScroll() {
   isRibbonCompact.value = window.scrollY > 220
-  const ids: Array<typeof activeAct.value> = ['act-1', 'act-2', 'act-3', 'act-4', 'act-5', 'act-6']
+  const ids: Array<typeof activeAct.value> = [
+    'act-1',
+    'act-2',
+    'act-3',
+    'act-4',
+    'act-extra',
+    'act-5',
+    'act-6',
+  ]
   let current: typeof activeAct.value = 'act-1'
   for (const id of ids) {
     const el = document.getElementById(id)
@@ -468,7 +479,7 @@ onBeforeUnmount(() => {
     >
       <div class="ribbon-title-slot">
         <span class="ribbon-dot"></span>
-        <strong>{{ isRibbonCompact ? '交互灵感馆 · 29 项实装' : '六幕沉浸展厅' }}</strong>
+        <strong>{{ isRibbonCompact ? '交互灵感馆 · 46 项全收录' : '全源实景展厅' }}</strong>
       </div>
 
       <div class="ribbon-tabs-mask">
@@ -508,10 +519,18 @@ onBeforeUnmount(() => {
           <button
             type="button"
             role="tab"
+            :aria-selected="activeAct === 'act-extra'"
+            @click="jumpToAct('act-extra')"
+          >
+            05 全源补全
+          </button>
+          <button
+            type="button"
+            role="tab"
             :aria-selected="activeAct === 'act-5'"
             @click="jumpToAct('act-5')"
           >
-            05 点菜词典
+            06 点菜词典
           </button>
           <button
             type="button"
@@ -519,7 +538,7 @@ onBeforeUnmount(() => {
             :aria-selected="activeAct === 'act-6'"
             @click="jumpToAct('act-6')"
           >
-            06 法则与色卡
+            07 改前改后与色卡
           </button>
         </div>
       </div>
@@ -1379,12 +1398,15 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
+    <!-- ==================== BONUS ACT: FULL 40-SOURCE COVERAGE (17 DEMOS) ==================== -->
+    <UiLabMissingEffects />
+
     <!-- ==================== ACT 5: SEARCHABLE TERM DICTIONARY ==================== -->
     <section id="act-5" class="lab-act">
       <header class="act-head act-head-row">
         <div>
           <span class="act-num">ACT 05</span>
-          <h2>29 项 UI 与动效点菜词典</h2>
+          <h2>46 项 UI 与动效全量点菜词典</h2>
           <p>以后想把某个效果加到别的页面，点一下「复制术语」直接发我就行。</p>
         </div>
         <label class="dict-search">
