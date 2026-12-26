@@ -262,9 +262,7 @@ onBeforeUnmount(() => {
             :ready="backdropReady"
           />
 
-          <p class="jn-tagline">
-            所谓秋天没有心，希望所有的前端工程师没有忧愁。在细雨微澜之间，沉淀代码、效率工具与值得反复回看的文章。
-          </p>
+          <p class="jn-tagline">所谓秋天没有心，即没有忧愁。</p>
 
           <div class="jn-hero-actions">
             <a

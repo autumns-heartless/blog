@@ -423,6 +423,52 @@ onBeforeUnmount(() => {
           alt="月光深海与玻璃漂流瓶实景"
           class="stage-bg"
         />
+        <div v-if="mode === 'ocean'" class="ocean-atmosphere" aria-hidden="true">
+          <div class="ocean-surface-shimmer"></div>
+          <span class="ocean-ray ocean-ray--1"></span>
+          <span class="ocean-ray ocean-ray--2"></span>
+          <span class="ocean-ray ocean-ray--3"></span>
+          <span
+            class="ocean-mote"
+            style="left: 11%; animation-delay: -1.2s; animation-duration: 9.2s"
+          ></span>
+          <span
+            class="ocean-mote"
+            style="left: 18%; animation-delay: -4.8s; animation-duration: 11.4s"
+          ></span>
+          <span
+            class="ocean-mote"
+            style="left: 26%; animation-delay: -2.6s; animation-duration: 8.6s"
+          ></span>
+          <span
+            class="ocean-mote"
+            style="left: 34%; animation-delay: -6.1s; animation-duration: 10.5s"
+          ></span>
+          <span
+            class="ocean-mote ocean-mote--warm"
+            style="left: 41%; animation-delay: -3.4s; animation-duration: 12.2s"
+          ></span>
+          <span
+            class="ocean-mote"
+            style="left: 49%; animation-delay: -7.2s; animation-duration: 9.8s"
+          ></span>
+          <span
+            class="ocean-mote"
+            style="left: 56%; animation-delay: -0.9s; animation-duration: 11.6s"
+          ></span>
+          <span
+            class="ocean-mote ocean-mote--warm"
+            style="left: 22%; animation-delay: -8.3s; animation-duration: 13.1s"
+          ></span>
+          <span
+            class="ocean-mote"
+            style="left: 38%; animation-delay: -5.4s; animation-duration: 10.1s"
+          ></span>
+          <span
+            class="ocean-mote"
+            style="left: 14%; animation-delay: -6.8s; animation-duration: 12.4s"
+          ></span>
+        </div>
         <div class="stage-scrim-right" aria-hidden="true"></div>
 
         <div v-if="!filtered.length" class="ocean-empty">
@@ -1066,6 +1112,7 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0 0 0 auto;
   width: 44%;
+  z-index: 3;
   background: linear-gradient(
     270deg,
     rgba(4, 12, 24, 0.75) 0%,
@@ -1073,6 +1120,168 @@ onBeforeUnmount(() => {
     transparent 100%
   );
   pointer-events: none;
+}
+
+/* Living deep-sea light rays, surface shimmer, and gentle bioluminescent motes */
+.ocean-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ocean-surface-shimmer {
+  position: absolute;
+  top: 0;
+  left: -10%;
+  width: 120%;
+  height: 22%;
+  background: radial-gradient(
+    60% 90% at 50% 0%,
+    rgba(155, 228, 245, 0.16),
+    rgba(72, 162, 196, 0.05) 55%,
+    transparent 100%
+  );
+  animation: surfaceWave 9s ease-in-out infinite;
+}
+
+.ocean-ray {
+  position: absolute;
+  top: -8%;
+  height: 116%;
+  background: linear-gradient(
+    180deg,
+    rgba(166, 232, 248, 0.2) 0%,
+    rgba(122, 206, 232, 0.08) 48%,
+    transparent 88%
+  );
+  filter: blur(18px);
+  transform-origin: top center;
+  mix-blend-mode: screen;
+}
+
+.ocean-ray--1 {
+  left: 16%;
+  width: 18%;
+  animation: raySway 9.5s ease-in-out infinite;
+}
+
+.ocean-ray--2 {
+  left: 34%;
+  width: 14%;
+  animation: raySwayAlt 11.5s ease-in-out infinite -3.2s;
+}
+
+.ocean-ray--3 {
+  left: 50%;
+  width: 12%;
+  opacity: 0.7;
+  animation: raySway 13s ease-in-out infinite -5.8s;
+}
+
+.ocean-mote {
+  position: absolute;
+  bottom: -12px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(196, 244, 255, 0.85);
+  box-shadow: 0 0 10px rgba(139, 226, 240, 0.75);
+  animation: moteRise 10s linear infinite;
+}
+
+.ocean-mote--warm {
+  width: 3.5px;
+  height: 3.5px;
+  background: rgba(252, 224, 152, 0.85);
+  box-shadow: 0 0 10px rgba(248, 212, 124, 0.7);
+}
+
+@keyframes surfaceWave {
+  0%,
+  100% {
+    transform: translate3d(-2%, 0, 0) scaleY(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(2%, 3px, 0) scaleY(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes raySway {
+  0%,
+  100% {
+    transform: skewX(-14deg) translateX(-18px);
+    opacity: 0.42;
+  }
+  50% {
+    transform: skewX(-7deg) translateX(22px);
+    opacity: 0.85;
+  }
+}
+
+@keyframes raySwayAlt {
+  0%,
+  100% {
+    transform: skewX(-9deg) translateX(16px);
+    opacity: 0.38;
+  }
+  50% {
+    transform: skewX(-16deg) translateX(-20px);
+    opacity: 0.78;
+  }
+}
+
+@keyframes moteRise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.7);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.72;
+  }
+  55% {
+    transform: translate3d(10px, -360px, 0) scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(-8px, -720px, 0) scale(0.8);
+    opacity: 0;
+  }
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0) rotate(-0.9deg);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0) rotate(1deg);
+  }
+}
+
+.float-drift {
+  animation: floatSlow 5.2s ease-in-out infinite;
+}
+
+.float-drift-alt {
+  animation: floatSlow 6.6s ease-in-out infinite 1.4s;
+}
+
+.twine-tag:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ocean-surface-shimmer,
+  .ocean-ray,
+  .ocean-mote,
+  .float-drift,
+  .float-drift-alt {
+    animation: none !important;
+  }
 }
 
 .ocean-hotspots,
@@ -1134,24 +1343,6 @@ onBeforeUnmount(() => {
 .shell-star {
   color: #78350f;
   margin-right: 2px;
-}
-
-@keyframes floatSlow {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-}
-
-.float-drift {
-  animation: floatSlow 5.5s ease-in-out infinite;
-}
-
-.float-drift-alt {
-  animation: floatSlow 6.8s ease-in-out infinite 1.2s;
 }
 
 .ocean-aside {

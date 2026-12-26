@@ -31,6 +31,29 @@ function reset() {
   query.value = ''
   category.value = '全部'
 }
+
+function onCardTiltMove(event: PointerEvent) {
+  if (event.pointerType !== 'mouse') return
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  const card = event.currentTarget as HTMLElement | null
+  if (!card) return
+  const rect = card.getBoundingClientRect()
+  const x = (event.clientX - rect.left) / rect.width
+  const y = (event.clientY - rect.top) / rect.height
+  const rx = (0.5 - y) * 5.2
+  const ry = (x - 0.5) * 5.2
+  card.style.setProperty('--tilt-rx', `${rx.toFixed(2)}deg`)
+  card.style.setProperty('--tilt-ry', `${ry.toFixed(2)}deg`)
+  card.classList.add('is-tilting')
+}
+
+function onCardTiltLeave(event: PointerEvent) {
+  const card = event.currentTarget as HTMLElement | null
+  if (!card) return
+  card.classList.remove('is-tilting')
+  card.style.setProperty('--tilt-rx', '0deg')
+  card.style.setProperty('--tilt-ry', '0deg')
+}
 </script>
 
 <template>
@@ -69,14 +92,18 @@ function reset() {
         />
       </label>
     </div>
-    <div v-if="visible.length" class="gallery">
+    <div v-if="visible.length" class="gallery" :class="{ 'has-multiple': visible.length > 1 }">
       <article
-        v-for="project in visible"
+        v-for="(project, index) in visible"
         :key="project.id"
         class="project"
+        :class="{ 'is-featured-beam': index === 0 }"
         data-spotlight
         data-reveal
+        @pointermove="onCardTiltMove"
+        @pointerleave="onCardTiltLeave"
       >
+        <span v-if="index === 0" class="featured-beam" aria-hidden="true"></span>
         <div class="cover">
           <img
             :src="withBase(asset(project.id, project.cover.src))"
@@ -218,6 +245,68 @@ svg {
   border-radius: 18px;
   background: var(--evo-panel);
   border: 1px solid var(--evo-line);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease,
+    border-color 0.24s ease, box-shadow 0.26s ease;
+}
+
+/* 02. Restrained Border Beam on the top featured project card only */
+.featured-beam {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  z-index: 3;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0.78;
+}
+
+.featured-beam::before {
+  content: '';
+  position: absolute;
+  inset: -120%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 292deg,
+    var(--evo-info) 334deg,
+    var(--evo-accent) 352deg,
+    transparent 360deg
+  );
+  animation: works-beam-orbit 5.2s linear infinite;
+}
+
+@keyframes works-beam-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .featured-beam::before {
+    animation: none !important;
+  }
+}
+
+/* 04. Subtle 3.5deg 3D perspective tilt + 05. Hover Focus Dimming on sibling cards */
+@media (hover: hover) and (pointer: fine) {
+  .gallery.has-multiple:hover .project:not(:hover) {
+    opacity: 0.72;
+  }
+
+  .project.is-tilting {
+    transform: perspective(900px) rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg))
+      translate3d(0, -3px, 0) !important;
+    transition: transform 0.12s ease-out, opacity 0.24s ease, border-color 0.24s ease,
+      box-shadow 0.26s ease;
+  }
 }
 .cover {
   position: relative;

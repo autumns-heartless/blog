@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { withBase } from 'vitepress'
 import BrandEmblem from '../.vitepress/theme/components/BrandEmblem.vue'
 
@@ -70,6 +70,79 @@ const copied = ref(false)
 const stackView = ref<'marquee' | 'grid'>('marquee')
 let copyTimer = 0
 
+// 12. Animated number count-up on mount (tabular-nums)
+const displayLangCount = ref(languages.length)
+const displayFwCount = ref(frameworks.length)
+const displayToolCount = ref(tools.length)
+let countRaf = 0
+
+// 10. Tactile Card Stack shuffle (authentic personal fragments)
+const noteCards = ref([
+  {
+    id: 'n1',
+    tag: '座右铭',
+    title: '秋天没有心，即没有忧愁',
+    body: '写代码和做工具一样，尽量把复杂留给自己，把顺手留给使用的人。',
+  },
+  {
+    id: 'n2',
+    tag: '效率原则',
+    title: '重复 3 遍的事尽量 AI 化',
+    body: '从收藏整理、构建检查到页面巡检，把重复动作沉淀成可复用的脚本和工作流。',
+  },
+  {
+    id: 'n3',
+    tag: '成长方向',
+    title: '从前端走向全栈与 AI 工程',
+    body: '把真实项目里的架构取舍、踩坑记录和可视化交互都留在公开笔记里。',
+  },
+])
+const activeCardIndex = ref(0)
+const cardFlying = ref(false)
+let shuffleTimer = 0
+
+function shuffleNoteCard() {
+  if (cardFlying.value) return
+  cardFlying.value = true
+  window.clearTimeout(shuffleTimer)
+  shuffleTimer = window.setTimeout(() => {
+    activeCardIndex.value = (activeCardIndex.value + 1) % noteCards.value.length
+    cardFlying.value = false
+  }, 220)
+}
+
+function cardDepth(idx: number) {
+  return (idx - activeCardIndex.value + noteCards.value.length) % noteCards.value.length
+}
+
+onMounted(() => {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  const targets = [languages.length, frameworks.length, tools.length]
+  const start = performance.now()
+  const duration = 560
+  const tick = (now: number) => {
+    const p = Math.min(1, (now - start) / duration)
+    const ease = 1 - Math.pow(1 - p, 3)
+    displayLangCount.value = Math.max(1, Math.round(targets[0] * ease))
+    displayFwCount.value = Math.max(1, Math.round(targets[1] * ease))
+    displayToolCount.value = Math.max(1, Math.round(targets[2] * ease))
+    if (p < 1) {
+      countRaf = window.requestAnimationFrame(tick)
+    } else {
+      displayLangCount.value = targets[0]
+      displayFwCount.value = targets[1]
+      displayToolCount.value = targets[2]
+    }
+  }
+  countRaf = window.requestAnimationFrame(tick)
+})
+
+onBeforeUnmount(() => {
+  window.clearTimeout(copyTimer)
+  window.clearTimeout(shuffleTimer)
+  window.cancelAnimationFrame(countRaf)
+})
+
 async function copyWechat() {
   try {
     if (navigator.clipboard?.writeText) {
@@ -93,10 +166,6 @@ async function copyWechat() {
     copied.value = false
   }
 }
-
-onBeforeUnmount(() => {
-  window.clearTimeout(copyTimer)
-})
 </script>
 
 <template>
@@ -179,15 +248,15 @@ onBeforeUnmount(() => {
         <h2>常用技术栈</h2>
         <div class="metric-row">
           <div class="metric-item">
-            <strong>{{ String(languages.length).padStart(2, '0') }}</strong>
+            <strong>{{ String(displayLangCount).padStart(2, '0') }}</strong>
             <span>核心语言</span>
           </div>
           <div class="metric-item">
-            <strong>{{ frameworks.length }}</strong>
+            <strong>{{ displayFwCount }}</strong>
             <span>框架与生态</span>
           </div>
           <div class="metric-item">
-            <strong>{{ tools.length }}</strong>
+            <strong>{{ displayToolCount }}</strong>
             <span>工程与工具</span>
           </div>
         </div>
@@ -195,6 +264,35 @@ onBeforeUnmount(() => {
           覆盖 Vue / React / TypeScript / Vite / Node.js
           与日常自动化工具链，在真实交付与个人项目里持续打磨。
         </p>
+      </section>
+
+      <!-- 4b. Tactile Personal Story Card Stack -->
+      <section class="bento-card bento-stories" data-spotlight data-reveal>
+        <div class="stories-head">
+          <h2>几句自白</h2>
+          <button type="button" class="stories-next-btn" @click="shuffleNoteCard">换一张 ↻</button>
+        </div>
+        <div
+          class="story-stack"
+          role="button"
+          tabindex="0"
+          aria-label="点击切换下一张个人自白卡片"
+          @click="shuffleNoteCard"
+          @keydown.enter.prevent="shuffleNoteCard"
+          @keydown.space.prevent="shuffleNoteCard"
+        >
+          <article
+            v-for="(item, idx) in noteCards"
+            :key="item.id"
+            class="story-card"
+            :class="{ 'is-flying': cardFlying && cardDepth(idx) === 0 }"
+            :data-depth="cardDepth(idx)"
+          >
+            <span class="story-tag">{{ item.tag }}</span>
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.body }}</p>
+          </article>
+        </div>
       </section>
 
       <!-- 5. Tech Stack Dual-Row Marquee / Expandable Grid -->
@@ -326,7 +424,118 @@ onBeforeUnmount(() => {
 }
 
 .bento-metrics {
-  grid-column: span 8;
+  grid-column: span 4;
+}
+
+.bento-stories {
+  grid-column: span 4;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bento-grid:hover .bento-card:not(:hover) {
+    opacity: 0.86;
+  }
+}
+
+.bento-card {
+  transition: opacity 0.24s ease, border-color 0.24s ease, transform 0.26s ease;
+}
+
+.stories-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.stories-head h2 {
+  margin: 0;
+}
+
+.stories-next-btn {
+  border: 1px solid var(--evo-line, var(--vp-c-divider));
+  background: var(--evo-surface, var(--vp-c-bg-alt));
+  color: var(--evo-info, var(--vp-c-brand-1));
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.16s ease;
+}
+
+.stories-next-btn:hover {
+  border-color: var(--evo-info, var(--vp-c-brand-1));
+}
+
+.stories-next-btn:active {
+  transform: scale(0.95);
+}
+
+.story-stack {
+  position: relative;
+  min-height: 158px;
+  margin-top: 4px;
+  cursor: pointer;
+}
+
+.story-card {
+  position: absolute;
+  inset: 0 0 18px 0;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--evo-line, var(--vp-c-divider));
+  background: var(--evo-surface, var(--vp-c-bg-alt));
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.36);
+  transition: transform 0.4s cubic-bezier(0.34, 1.25, 0.64, 1), opacity 0.3s ease,
+    border-color 0.25s ease;
+}
+
+.story-card[data-depth='0'] {
+  z-index: 3;
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+  border-color: color-mix(in srgb, var(--evo-info, var(--vp-c-brand-1)) 45%, transparent);
+}
+
+.story-card[data-depth='1'] {
+  z-index: 2;
+  transform: translate3d(0, 12px, 0) scale(0.95);
+  opacity: 0.72;
+}
+
+.story-card[data-depth='2'] {
+  z-index: 1;
+  transform: translate3d(0, 22px, 0) scale(0.9);
+  opacity: 0.42;
+}
+
+.story-card.is-flying {
+  transform: translate3d(96px, -8px, 0) rotate(6deg) scale(0.94) !important;
+  opacity: 0 !important;
+}
+
+.story-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--evo-info, var(--vp-c-brand-1));
+  margin-bottom: 6px;
+}
+
+.story-card h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--evo-text, var(--vp-c-text-1));
+}
+
+.story-card p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--evo-muted, var(--vp-c-text-2));
 }
 
 .bento-stack {
@@ -780,6 +989,7 @@ onBeforeUnmount(() => {
   .bento-contact,
   .bento-resume,
   .bento-metrics,
+  .bento-stories,
   .bento-stack {
     grid-column: span 12;
   }

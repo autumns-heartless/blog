@@ -209,6 +209,33 @@ onBeforeUnmount(() => {
   border: 1px solid #8cc7cc45;
   box-shadow: inset 0 0 60px #a0e1e112;
   background: radial-gradient(circle at 25% 20%, #f3ffff33, transparent 45%);
+  animation: gate-orb-float 11s ease-in-out infinite;
+}
+.gate-orbits i:nth-child(2) {
+  animation-duration: 13s;
+  animation-delay: -3s;
+}
+.gate-orbits i:nth-child(3) {
+  animation-duration: 15s;
+  animation-delay: -6s;
+}
+.gate-orbits i:nth-child(4) {
+  animation-duration: 9.5s;
+  animation-delay: -1.8s;
+}
+@keyframes gate-orb-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(10px, -16px, 0) scale(1.03);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gate-orbits i {
+    animation: none !important;
+  }
 }
 .gate-orbits i:nth-child(1) {
   width: 28vw;

@@ -1,26 +1,28 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-const loading = ref(false)
+const barState = ref<'idle' | 'loading' | 'finishing'>('idle')
 const errorMessage = ref('')
-let showTimer: ReturnType<typeof setTimeout> | undefined
+let finishTimer: ReturnType<typeof setTimeout> | undefined
 
 function onStart() {
   errorMessage.value = ''
-  clearTimeout(showTimer)
-  showTimer = setTimeout(() => {
-    loading.value = true
-  }, 100)
+  clearTimeout(finishTimer)
+  barState.value = 'loading'
 }
 
 function onEnd() {
-  clearTimeout(showTimer)
-  loading.value = false
+  if (barState.value === 'idle') return
+  barState.value = 'finishing'
+  clearTimeout(finishTimer)
+  finishTimer = setTimeout(() => {
+    barState.value = 'idle'
+  }, 260)
 }
 
 function onError(event: Event) {
-  clearTimeout(showTimer)
-  loading.value = false
+  clearTimeout(finishTimer)
+  barState.value = 'idle'
   const detail = (event as CustomEvent<{ message?: string }>).detail
   errorMessage.value = detail?.message || '页面资源加载中断，请检查网络后重试。'
 }
@@ -45,7 +47,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  clearTimeout(showTimer)
+  clearTimeout(finishTimer)
   window.removeEventListener('blog:route-loading', onStart)
   window.removeEventListener('blog:route-loaded', onEnd)
   window.removeEventListener('blog:route-error', onError)
@@ -54,11 +56,12 @@ onBeforeUnmount(() => {
 
 <template>
   <div
-    v-if="loading"
+    v-if="barState !== 'idle'"
     class="route-loading-bar"
+    :class="`is-${barState}`"
     role="progressbar"
     aria-label="正在加载页面"
-    aria-busy="true"
+    :aria-busy="barState === 'loading'"
   >
     <span class="route-loading-bar__fill"></span>
   </div>
@@ -80,28 +83,50 @@ onBeforeUnmount(() => {
   top: 0;
   left: 0;
   right: 0;
-  height: 3px;
-  z-index: 120;
+  height: 2.5px;
+  z-index: 140;
   background: transparent;
   pointer-events: none;
   overflow: hidden;
+  transition: opacity 0.24s ease;
+}
+
+.route-loading-bar.is-finishing {
+  opacity: 0;
 }
 
 .route-loading-bar__fill {
   display: block;
-  width: 45%;
   height: 100%;
-  background: var(--vp-c-brand-1, #ff8a3d);
-  box-shadow: 0 0 8px var(--vp-c-brand-1, #ff8a3d);
-  animation: route-slide 1.1s ease-in-out infinite;
+  width: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--evo-info, var(--vp-c-brand-1, #d9b675)) 45%,
+    var(--evo-accent, var(--vp-c-brand-2, #e39d5b))
+  );
+  box-shadow: 0 0 10px var(--evo-info, var(--vp-c-brand-1, #d9b675));
+  border-radius: 0 999px 999px 0;
 }
 
-@keyframes route-slide {
+.route-loading-bar.is-loading .route-loading-bar__fill {
+  animation: route-glide 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.route-loading-bar.is-finishing .route-loading-bar__fill {
+  width: 100%;
+  transition: width 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes route-glide {
   0% {
-    transform: translateX(-100%);
+    width: 6%;
+  }
+  45% {
+    width: 64%;
   }
   100% {
-    transform: translateX(300%);
+    width: 84%;
   }
 }
 
@@ -110,7 +135,7 @@ onBeforeUnmount(() => {
   left: 50%;
   bottom: 24px;
   transform: translateX(-50%);
-  z-index: 120;
+  z-index: 140;
   width: min(560px, calc(100vw - 24px));
   display: flex;
   flex-wrap: wrap;

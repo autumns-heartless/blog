@@ -402,8 +402,10 @@ onUnmounted(() => {
         <button v-if="hasFilters" type="button" @click="clearFilters">清除筛选</button>
       </div>
       <p v-if="!loading && !listError" class="square-result-line" role="status" aria-live="polite">
-        找到 {{ total }} 条
-        <span v-if="total > entries.length">，已显示 {{ entries.length }} 条</span>
+        <span>
+          找到 {{ total }} 条
+          <template v-if="total > entries.length">，已显示 {{ entries.length }} 条</template>
+        </span>
       </p>
       <div v-if="loading" class="square-state" role="status">正在查找提示词…</div>
       <div v-else-if="listError" class="square-state" role="alert">
@@ -738,7 +740,7 @@ onUnmounted(() => {
 .square-search input {
   width: 100%;
   min-width: 0;
-  height: 48px;
+  height: 44px;
   font-size: 14px;
   background: transparent;
   color: var(--vp-c-text-1);
@@ -747,23 +749,25 @@ onUnmounted(() => {
   color: var(--vp-c-text-3);
 }
 .square-select select {
-  height: 50px;
-  max-width: 160px;
-  padding: 0 26px 0 12px;
+  height: 44px;
+  line-height: 1.25;
+  max-width: 168px;
+  padding: 0 28px 0 12px;
   font-size: 13px;
   color: var(--vp-c-text-1);
   background: var(--vp-c-bg);
   border: 1px solid var(--vp-c-divider);
   border-radius: 7px;
   appearance: auto;
+  vertical-align: middle;
 }
 .square-result-line {
-  min-height: 40px;
+  min-height: 36px;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
   gap: 10px;
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--vp-c-text-3);
   margin-bottom: 10px;
 }

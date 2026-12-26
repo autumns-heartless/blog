@@ -34,10 +34,30 @@ body.jn-home-active .home-portal-layout,
     background-color: rgba(232, 245, 244, 0.92) !important;
   }
 
-  .VPNavBar .blog-search .nav-search-btn-wait,
+  .VPNavBar .blog-search .nav-search-btn-wait {
+    background-color: rgba(14, 36, 40, 0.62) !important;
+    border: 1px solid rgba(182, 224, 222, 0.26) !important;
+    color: rgba(232, 245, 244, 0.92) !important;
+  }
+
+  .VPNavBar .blog-search .nav-search-btn-wait:hover {
+    background-color: rgba(18, 46, 51, 0.78) !important;
+    border-color: rgba(155, 224, 220, 0.56) !important;
+  }
+
   .VPNavBar .blog-search .nav-search-btn-wait svg,
   .VPNavBar .blog-search .nav-search-btn-wait .search-tip {
     color: rgba(232, 245, 244, 0.9) !important;
+  }
+
+  .VPNavBar .blog-search .nav-search-btn-wait .metaKey {
+    color: rgba(218, 236, 236, 0.88) !important;
+    border-color: rgba(182, 224, 222, 0.3) !important;
+    background-color: rgba(10, 26, 30, 0.58) !important;
+  }
+
+  .VPNavBarMenu::after {
+    background: #9be0dc !important;
   }
 
   .VPNavBar .site-account .account-trigger {

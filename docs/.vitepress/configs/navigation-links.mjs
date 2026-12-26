@@ -21,11 +21,12 @@ export const headerNavigation = [
   },
   {
     text: 'AI 实验室',
-    activeMatch: '^/(ai|ai-resources|prompts)(/|$)',
+    activeMatch: '^/(ai|ai-resources|prompts|ui-lab)(/|$)',
     items: [
       { text: '实践与工作流', link: '/ai/' },
       { text: 'AI 工具榜', link: '/ai-resources/' },
       { text: '提示词', link: '/prompts/' },
+      { text: '交互灵感馆', link: '/ui-lab/' },
     ],
   },
   { text: '前沿雷达', link: '/radar/', activeMatch: '^/radar/' },

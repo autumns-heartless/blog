@@ -37,67 +37,103 @@ export default {
 
     app.provide('DEV', process.env.NODE_ENV === 'development')
 
+    const CHUNK_RELOAD_KEY = 'blog:stale-chunk-reload'
+    const recoverStaleChunk = (targetHref?: string) => {
+      if (typeof window === 'undefined') return false
+      const key = targetHref || `${window.location.pathname}${window.location.search}`
+      try {
+        const raw = sessionStorage.getItem(CHUNK_RELOAD_KEY)
+        if (raw) {
+          const prev = JSON.parse(raw) as { key?: string; at?: number }
+          if (prev.key === key && typeof prev.at === 'number' && Date.now() - prev.at < 30000) {
+            return false
+          }
+        }
+        sessionStorage.setItem(CHUNK_RELOAD_KEY, JSON.stringify({ key, at: Date.now() }))
+      } catch {
+        // ignore storage errors and still reload once
+      }
+      if (targetHref && targetHref !== window.location.pathname + window.location.search) {
+        window.location.assign(targetHref)
+      } else {
+        window.location.reload()
+      }
+      return true
+    }
+
+    const safeAsync = <T extends () => Promise<any>>(loader: T) =>
+      defineAsyncComponent({
+        loader: () =>
+          loader().catch((err) => {
+            const msg = String(err?.message || err || '')
+            if (/Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk/i.test(msg)) {
+              if (recoverStaleChunk()) return new Promise(() => {})
+            }
+            throw err
+          }),
+      })
+
     // Category headings must exist when VitePress first collects the page outline.
     app.component('MNavLinks', MNavLinks)
     app.component('AuthGuard', AuthGuard)
     app.component(
       'Confetti',
-      defineAsyncComponent(() => import('./components/Confetti.vue')),
+      safeAsync(() => import('./components/Confetti.vue')),
     )
     app.component(
       'Video',
-      defineAsyncComponent(() => import('./components/Video.vue')),
+      safeAsync(() => import('./components/Video.vue')),
     )
     app.component(
       'Firework',
-      defineAsyncComponent(() => import('./components/Firework.vue')),
+      safeAsync(() => import('./components/Firework.vue')),
     )
     app.component(
       'AutoMusic',
-      defineAsyncComponent(() => import('./components/AutoPlaymusic.vue')),
+      safeAsync(() => import('./components/AutoPlaymusic.vue')),
     )
     app.component('BackTop', BackTop)
     app.component('ArticleMetadata', ArticleMetadata)
     app.component('HomePortal', HomePortal)
     app.component(
       'JiangnanHome',
-      defineAsyncComponent(() => import('./components/jiangnan-home/JiangnanHome.vue')),
+      safeAsync(() => import('./components/jiangnan-home/JiangnanHome.vue')),
     )
     app.component(
       'WorkReport',
-      defineAsyncComponent(() => import('./components/work-report/WorkReport.vue')),
+      safeAsync(() => import('./components/work-report/WorkReport.vue')),
     )
     app.component(
       'WorkReportImage',
-      defineAsyncComponent(() => import('./components/work-report/WorkReportImage.vue')),
+      safeAsync(() => import('./components/work-report/WorkReportImage.vue')),
     )
     app.component(
       'WorkReportGallery',
-      defineAsyncComponent(() => import('./components/work-report/WorkReportGallery.vue')),
+      safeAsync(() => import('./components/work-report/WorkReportGallery.vue')),
     )
     app.component(
       'WorkReportPdf',
-      defineAsyncComponent(() => import('./components/work-report/WorkReportPdf.vue')),
+      safeAsync(() => import('./components/work-report/WorkReportPdf.vue')),
     )
     app.component(
       'Friends',
-      defineAsyncComponent(() => import('../../other/friends/index.vue')),
+      safeAsync(() => import('../../other/friends/index.vue')),
     )
     app.component(
       'Tag',
-      defineAsyncComponent(() => import('./components/Tag.vue')),
+      safeAsync(() => import('./components/Tag.vue')),
     )
     app.component(
       'BorderHover',
-      defineAsyncComponent(() => import('./components/BorderHover.vue')),
+      safeAsync(() => import('./components/BorderHover.vue')),
     )
     app.component(
       'WaterFallFlow',
-      defineAsyncComponent(() => import('./components/WaterFallFlow/index.vue')),
+      safeAsync(() => import('./components/WaterFallFlow/index.vue')),
     )
     app.component(
       'Archive',
-      defineAsyncComponent(() => import('./components/Archive.vue')),
+      safeAsync(() => import('./components/Archive.vue')),
     )
 
     if (typeof window !== 'undefined') {
@@ -118,8 +154,10 @@ export default {
         pendingPopRestore = true
       })
 
+      let lastIntendedHref = ''
       window.addEventListener('vite:preloadError', (event) => {
         event.preventDefault()
+        if (recoverStaleChunk(lastIntendedHref || undefined)) return
         window.dispatchEvent(
           new CustomEvent('blog:route-error', {
             detail: { message: '页面分包加载失败，请检查网络后重新加载。' },
@@ -129,6 +167,7 @@ export default {
 
       const prevBefore = router.onBeforeRouteChange
       router.onBeforeRouteChange = async (to) => {
+        lastIntendedHref = to
         saveCurrentScroll()
         window.dispatchEvent(new Event('blog:route-loading'))
         return prevBefore ? await prevBefore(to) : true
@@ -179,7 +218,9 @@ export default {
         if (
           window.innerWidth < 960 ||
           router.route.data.frontmatter.focusReading ||
-          ['evolution-layout', 'evo-layout'].includes(router.route.data.frontmatter.layoutClass) ||
+          ['evolution-layout', 'evo-layout', 'inspiration-layout'].includes(
+            router.route.data.frontmatter.layoutClass,
+          ) ||
           router.route.data.frontmatter.layoutClass === 'jiangnan-home-layout' ||
           router.route.data.frontmatter.layoutClass === 'home-portal-layout'
         )

@@ -1,0 +1,97 @@
+/* Deep-sea navbar fusion & mascot suppression exclusively for /inspiration/ */
+body:has(.inspiration-layout) {
+  background-color: #050d1a;
+
+  #oml2d-stage,
+  #oml2d-statusBar,
+  .oml2d-stage,
+  .oml2d-statusBar,
+  .oml2d-menus {
+    display: none !important;
+  }
+}
+
+.inspiration-layout {
+  background-color: #050d1a;
+
+  .VPNavBar {
+    background-color: rgba(5, 19, 34, 0.58) !important;
+    border-bottom: 1px solid rgba(139, 226, 240, 0.16) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+  }
+
+  .VPNavBar .content-body {
+    background-color: transparent !important;
+  }
+
+  .VPNavBar .divider,
+  .VPNavBar .divider-line {
+    background-color: transparent !important;
+  }
+
+  .VPNavBarTitle .title,
+  .VPNavBarMenuLink,
+  .VPNavBarMenuGroup .button,
+  .VPNavBarMenuGroup .text,
+  .VPNavBarExtra .button,
+  .VPNavBarHamburger .container {
+    color: rgba(230, 246, 252, 0.92) !important;
+  }
+
+  .VPNavBarHamburger .top,
+  .VPNavBarHamburger .middle,
+  .VPNavBarHamburger .bottom {
+    background-color: rgba(230, 246, 252, 0.92) !important;
+  }
+
+  .VPNavBarMenuLink:hover,
+  .VPNavBarMenuLink.active,
+  .VPNavBarMenuGroup.active > .button,
+  .VPNavBarMenuGroup.active > .button .text,
+  .VPNavBarMenuGroup .button:hover {
+    color: #8be2f0 !important;
+  }
+
+  .VPNavBarMenu::after {
+    background: #8be2f0 !important;
+    box-shadow: 0 0 12px rgba(139, 226, 240, 0.52) !important;
+  }
+
+  .VPNavBar .blog-search .nav-search-btn-wait {
+    background-color: rgba(8, 30, 52, 0.62) !important;
+    border: 1px solid rgba(139, 226, 240, 0.24) !important;
+    color: rgba(230, 246, 252, 0.92) !important;
+  }
+
+  .VPNavBar .blog-search .nav-search-btn-wait:hover {
+    background-color: rgba(12, 42, 70, 0.78) !important;
+    border-color: rgba(139, 226, 240, 0.55) !important;
+  }
+
+  .VPNavBar .blog-search .nav-search-btn-wait svg,
+  .VPNavBar .blog-search .nav-search-btn-wait .search-tip {
+    color: rgba(230, 246, 252, 0.9) !important;
+  }
+
+  .VPNavBar .blog-search .nav-search-btn-wait .metaKey {
+    color: rgba(210, 238, 248, 0.88) !important;
+    border-color: rgba(139, 226, 240, 0.28) !important;
+    background-color: rgba(6, 22, 38, 0.58) !important;
+  }
+
+  .VPNavBar .site-account .account-trigger {
+    color: rgba(230, 246, 252, 0.92) !important;
+    background-color: rgba(8, 30, 52, 0.64) !important;
+    border-color: rgba(139, 226, 240, 0.28) !important;
+  }
+
+  .VPNavBar .VPSwitch {
+    background-color: rgba(10, 36, 62, 0.72) !important;
+    border-color: rgba(139, 226, 240, 0.26) !important;
+  }
+
+  .VPNavBarSocialLinks .VPSocialLink {
+    color: rgba(206, 234, 246, 0.82) !important;
+  }
+}

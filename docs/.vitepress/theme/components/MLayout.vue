@@ -104,6 +104,27 @@ function goHistoryBack() {
 let outlineObserver: MutationObserver | undefined
 let surfaceMotion: ReturnType<typeof mountGlobalSurfaceMotion> | undefined
 let elasticTabs: ReturnType<typeof mountGlobalElasticTabs> | undefined
+let pageEnterTimer = 0
+let hasMountedRoute = false
+
+function triggerPageEnterTransition() {
+  if (typeof window === 'undefined') return
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  if (
+    frontmatter.value?.layoutClass === 'home-portal-layout' ||
+    frontmatter.value?.layoutClass === 'jiangnan-home-layout'
+  )
+    return
+  const content = document.querySelector<HTMLElement>('.VPContent')
+  if (!content) return
+  window.clearTimeout(pageEnterTimer)
+  content.classList.remove('blog-page-entering')
+  void content.offsetWidth
+  content.classList.add('blog-page-entering')
+  pageEnterTimer = window.setTimeout(() => {
+    content.classList.remove('blog-page-entering')
+  }, 280)
+}
 
 onMounted(() => {
   void ensureSession()
@@ -118,9 +139,11 @@ onMounted(() => {
   })
   surfaceMotion = mountGlobalSurfaceMotion()
   elasticTabs = mountGlobalElasticTabs()
+  hasMountedRoute = true
 })
 
 onBeforeUnmount(() => {
+  window.clearTimeout(pageEnterTimer)
   window.removeEventListener('scroll', syncLocalOutlineA11y)
   outlineObserver?.disconnect()
   surfaceMotion?.destroy()
@@ -134,6 +157,7 @@ watch(
       syncLocalOutlineA11y()
       surfaceMotion?.refresh()
       elasticTabs?.refresh()
+      if (hasMountedRoute) triggerPageEnterTransition()
     })
   },
 )
@@ -168,20 +192,27 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: MouseEvent) => {
     )}px at ${x}px ${y}px)`,
   ]
 
-  // @ts-ignore
-  await document.startViewTransition(async () => {
-    isDark.value = !isDark.value
-    await nextTick()
-  }).ready
+  document.documentElement.classList.add('theme-transitioning')
+  try {
+    // @ts-ignore
+    const transition = document.startViewTransition(async () => {
+      isDark.value = !isDark.value
+      await nextTick()
+    })
+    await transition.ready
 
-  document.documentElement.animate(
-    { clipPath: isDark.value ? clipPath.reverse() : clipPath },
-    {
-      duration: 300,
-      easing: 'ease-in',
-      pseudoElement: `::view-transition-${isDark.value ? 'old' : 'new'}(root)`,
-    },
-  )
+    document.documentElement.animate(
+      { clipPath: isDark.value ? clipPath.reverse() : clipPath },
+      {
+        duration: 280,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        pseudoElement: `::view-transition-${isDark.value ? 'old' : 'new'}(root)`,
+      },
+    )
+    await transition.finished
+  } finally {
+    document.documentElement.classList.remove('theme-transitioning')
+  }
 })
 </script>
 
@@ -278,12 +309,22 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: MouseEvent) => {
     </template>
 
     <template #doc-after>
-      <AutoMusic v-if="!frontmatter.focusReading" />
       <MDocFooter />
     </template>
 
     <template #layout-bottom>
       <ClientOnly>
+        <AutoMusic
+          v-show="
+            !frontmatter.focusReading &&
+            frontmatter.layoutClass !== 'jiangnan-home-layout' &&
+            frontmatter.layoutClass !== 'inspiration-layout' &&
+            !(
+              frontmatter.layoutClass === 'home-portal-layout' &&
+              siteSession.status === 'authenticated'
+            )
+          "
+        />
         <BackTop />
       </ClientOnly>
     </template>

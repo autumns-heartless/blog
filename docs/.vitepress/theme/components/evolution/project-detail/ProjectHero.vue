@@ -152,6 +152,24 @@ img {
   width: 100%;
   height: auto;
   display: block;
+  animation: hero-curtain-reveal 0.64s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@keyframes hero-curtain-reveal {
+  from {
+    clip-path: inset(0 18% 0 0 round 16px);
+    opacity: 0.25;
+    transform: scale(1.025);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 16px);
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  img {
+    animation: none !important;
+  }
 }
 figcaption {
   text-align: right;
