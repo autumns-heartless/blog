@@ -19,6 +19,7 @@ import { usePageId } from '../composables'
 
 import { ensureSession, siteSession } from '../composables/useSiteSession'
 import SiteLoginButton from './SiteLoginButton.vue'
+import SkinSwitcher from './SkinSwitcher.vue'
 import SiteLoginDialog from './SiteLoginDialog.vue'
 import BackTop from './BackTop.vue'
 import BrandEmblem from './BrandEmblem.vue'
@@ -26,6 +27,7 @@ import RouteStatusBar from './RouteStatusBar.vue'
 import ReadingProgressBar from './ReadingProgressBar.vue'
 import { mountGlobalSurfaceMotion } from '../composables/useSurfaceMotion'
 import { mountGlobalElasticTabs } from '../composables/useElasticTabs'
+import { initSiteSkin } from '../composables/useSiteSkin'
 import { preservesExistingTheme } from './evolution/theme-scope.mjs'
 
 import MNavVisitor from './MNavVisitor.vue'
@@ -127,6 +129,7 @@ function triggerPageEnterTransition() {
 }
 
 onMounted(() => {
+  initSiteSkin(isDark)
   void ensureSession()
   nextTick(syncLocalOutlineA11y)
   window.addEventListener('scroll', syncLocalOutlineA11y, { passive: true })
@@ -269,8 +272,14 @@ provide('toggle-appearance', async ({ clientX: x, clientY: y }: MouseEvent) => {
       <MNavVisitor />
     </template>
 
-    <template #nav-bar-content-after><SiteLoginButton /></template>
-    <template #nav-screen-content-after><SiteLoginButton mobile /></template>
+    <template #nav-bar-content-after>
+      <SkinSwitcher />
+      <SiteLoginButton />
+    </template>
+    <template #nav-screen-content-after>
+      <SkinSwitcher mobile />
+      <SiteLoginButton mobile />
+    </template>
 
     <template #home-hero-info>
       <!-- 渐变色标题 -->

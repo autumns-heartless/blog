@@ -19,6 +19,7 @@ tags:
 
 <script setup>
 import { defineAsyncComponent } from 'vue'
+import { withBase } from 'vitepress'
 import OwnerArea from '../.vitepress/theme/components/evolution/OwnerArea.vue'
 import BrandEmblem from '../.vitepress/theme/components/BrandEmblem.vue'
 
@@ -43,6 +44,20 @@ const UiLabShowcase = defineAsyncComponent(() => import('./UiLabShowcase.vue'))
       <span>05 全源补全（17 项）</span>
       <span>06 46 词点菜词典</span>
       <span>07 33 组改前改后对照 + 12 色卡 + 32 标杆站</span>
+    </div>
+    <div class="ui-lab-manuals" role="region" aria-label="馆藏方法论手册">
+      <a class="ui-lab-manual-card" :href="withBase('/ui-lab/design-rules')">
+        <span class="manual-card-eyebrow">馆藏手册 01 · 可视化自检规范</span>
+        <strong>AI 高级感网页执行规范</strong>
+        <p>6 大交互定律、44px 热区实测、9 种动效曲线对照仪、9 个上线像素微图示与 60-30-10 配色铁律。</p>
+        <span class="manual-card-cta">翻阅交互规范 →</span>
+      </a>
+      <a class="ui-lab-manual-card" :href="withBase('/ui-lab/playbook')">
+        <span class="manual-card-eyebrow">馆藏手册 02 · 40 源总档案</span>
+        <strong>40 源 UI / 交互 / 动效全档案与点菜词典</strong>
+        <p>内置 46 词可搜索一键复制点菜词典、12 组一键试穿全站色卡、40 源拆解档案与 32 标杆站库。</p>
+        <span class="manual-card-cta">翻阅学习全档案 →</span>
+      </a>
     </div>
   </header>
 
@@ -101,5 +116,61 @@ const UiLabShowcase = defineAsyncComponent(() => import('./UiLabShowcase.vue'))
   background: var(--evo-panel);
   color: var(--evo-muted);
   font-size: 12px;
+}
+
+.ui-lab-manuals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.ui-lab-manual-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--evo-line);
+  background: var(--evo-panel);
+  text-decoration: none;
+  color: var(--evo-text);
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.ui-lab-manual-card:hover {
+  border-color: var(--evo-info);
+  transform: translateY(-2px);
+}
+
+.manual-card-eyebrow {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--evo-info);
+}
+
+.ui-lab-manual-card strong {
+  font: 500 18px / 1.35 var(--evo-serif);
+  color: var(--evo-text);
+}
+
+.ui-lab-manual-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--evo-muted);
+}
+
+.manual-card-cta {
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--evo-accent);
+}
+
+@media (max-width: 720px) {
+  .ui-lab-manuals {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

@@ -2,6 +2,11 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { LAB_BENCHMARK_SITES, LAB_COLOR_PALETTES } from './lab-catalog'
 import UiLabBeforeAfterLab from './UiLabBeforeAfterLab.vue'
+import {
+  applyCustomPalette,
+  clearCustomPalette,
+  skinState,
+} from '../.vitepress/theme/composables/useSiteSkin'
 
 const activePaletteId = ref(LAB_COLOR_PALETTES[0].id)
 const activePalette = computed(
@@ -36,6 +41,25 @@ const siteTab = ref<'brand' | 'awwwards'>('brand')
 const currentSites = computed(() =>
   LAB_BENCHMARK_SITES.filter((site) => site.category === siteTab.value),
 )
+
+const isTryingActivePalette = computed(() => skinState.customPalette?.id === activePalette.value.id)
+
+async function toggleTryActivePalette(event: MouseEvent) {
+  const pal = activePalette.value
+  if (isTryingActivePalette.value) {
+    await clearCustomPalette(event)
+    return
+  }
+  await applyCustomPalette(
+    {
+      id: pal.id,
+      name: pal.name,
+      group: pal.group,
+      swatches: [pal.swatches[0].hex, pal.swatches[1].hex, pal.swatches[2].hex],
+    },
+    event,
+  )
+}
 
 onBeforeUnmount(() => {
   window.clearTimeout(hexTimer)
@@ -119,6 +143,19 @@ onBeforeUnmount(() => {
               </span>
             </div>
           </div>
+
+          <button
+            type="button"
+            class="try-fullsite-btn"
+            :class="{ 'is-active': isTryingActivePalette }"
+            @click="toggleTryActivePalette"
+          >
+            {{
+              isTryingActivePalette
+                ? '✓ 正在全站试穿此色卡 · 点击恢复内置皮肤'
+                : '✨ 将这组色卡一键试穿到整个博客'
+            }}
+          </button>
 
           <div class="swatch-copy-row">
             <button
@@ -513,6 +550,31 @@ onBeforeUnmount(() => {
   font-size: 11.5px;
   color: var(--evo-muted);
   line-height: 1.5;
+}
+
+.try-fullsite-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 11px;
+  border: 1px solid var(--evo-line);
+  background: var(--evo-surface);
+  color: var(--evo-text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.try-fullsite-btn:hover {
+  border-color: var(--evo-accent);
+  color: var(--evo-accent);
+}
+
+.try-fullsite-btn.is-active {
+  border-color: var(--evo-accent);
+  background: var(--evo-accent);
+  color: var(--evo-accent-ink, #ffffff);
 }
 
 @media (max-width: 960px) {

@@ -1,0 +1,169 @@
+/* Multi-skin semantic token registry (6 curated skins + custom palette try-on).
+ * Preserved experiences do not wear .evo-theme and keep their own scoped styles. */
+
+/* 1. 宣纸鎏金 (Default Light) */
+:root,
+html[data-skin='xuan-gold'] {
+  --evo-bg: #f8f5ef;
+  --evo-panel: #fffdf9;
+  --evo-surface: #f2ede3;
+  --evo-text: #1f1a14;
+  --evo-ink: #1f1a14;
+  --evo-muted: #6c6256;
+  --evo-accent: #b84b2e;
+  --evo-accent-soft: rgba(184, 75, 46, 0.1);
+  --evo-accent-ink: #ffffff;
+  --evo-info: #946822;
+  --evo-info-soft: rgba(148, 104, 34, 0.1);
+  --evo-line: rgba(148, 104, 34, 0.22);
+  --evo-nav-bg: rgba(248, 245, 239, 0.86);
+  --evo-glow: rgba(168, 122, 45, 0.065);
+  --evo-code-bg: rgba(148, 104, 34, 0.085);
+  --evo-code-color: #7c5419;
+  --evo-badge-bg: rgba(148, 104, 34, 0.09);
+  --evo-badge-text: #7c5419;
+  --evo-badge-border: rgba(148, 104, 34, 0.28);
+  --evo-highlight-text: #fffdf9;
+}
+
+/* 2. 书房朱砂 (Leo Editorial Light: #F3EEE3 / #111111 / #D9541E) */
+html[data-skin='studio-cinnabar'] {
+  --evo-bg: #f3eee3;
+  --evo-panel: #fbf8f1;
+  --evo-surface: #eae2d2;
+  --evo-text: #111111;
+  --evo-ink: #111111;
+  --evo-muted: #5a554c;
+  --evo-accent: #d9541e;
+  --evo-accent-soft: rgba(217, 84, 30, 0.11);
+  --evo-accent-ink: #ffffff;
+  --evo-info: #b44215;
+  --evo-info-soft: rgba(180, 66, 21, 0.09);
+  --evo-line: rgba(17, 17, 17, 0.15);
+  --evo-nav-bg: rgba(243, 238, 227, 0.88);
+  --evo-glow: rgba(217, 84, 30, 0.06);
+  --evo-code-bg: rgba(17, 17, 17, 0.06);
+  --evo-code-color: #9e3810;
+  --evo-badge-bg: rgba(217, 84, 30, 0.09);
+  --evo-badge-text: #9e3810;
+  --evo-badge-border: rgba(217, 84, 30, 0.26);
+  --evo-highlight-text: #ffffff;
+}
+
+/* 3. 江南青瓷 (Celadon Light) */
+html[data-skin='jiangnan-celadon'] {
+  --evo-bg: #f3f7f6;
+  --evo-panel: #fbfefd;
+  --evo-surface: #e7f0ee;
+  --evo-text: #162426;
+  --evo-ink: #162426;
+  --evo-muted: #54696b;
+  --evo-accent: #1d5c63;
+  --evo-accent-soft: rgba(29, 92, 99, 0.11);
+  --evo-accent-ink: #ffffff;
+  --evo-info: #1f6b70;
+  --evo-info-soft: rgba(31, 107, 112, 0.1);
+  --evo-line: rgba(29, 92, 99, 0.19);
+  --evo-nav-bg: rgba(243, 247, 246, 0.88);
+  --evo-glow: rgba(29, 92, 99, 0.07);
+  --evo-code-bg: rgba(29, 92, 99, 0.08);
+  --evo-code-color: #164f54;
+  --evo-badge-bg: rgba(29, 92, 99, 0.09);
+  --evo-badge-text: #164f54;
+  --evo-badge-border: rgba(29, 92, 99, 0.26);
+  --evo-highlight-text: #ffffff;
+}
+
+/* 4. 黑漆鎏金 (Default Dark) */
+.dark,
+html[data-skin='lacquer-gold'] {
+  --evo-bg: #0a0908;
+  --evo-panel: #12100e;
+  --evo-surface: #1a1714;
+  --evo-text: #f2ece1;
+  --evo-ink: #f2ece1;
+  --evo-muted: #aca395;
+  --evo-accent: #e39d5b;
+  --evo-accent-soft: rgba(227, 157, 91, 0.14);
+  --evo-accent-ink: #16100c;
+  --evo-info: #d9b675;
+  --evo-info-soft: rgba(217, 182, 117, 0.11);
+  --evo-line: rgba(217, 182, 117, 0.2);
+  --evo-nav-bg: rgba(10, 9, 8, 0.85);
+  --evo-glow: rgba(217, 182, 117, 0.075);
+  --evo-code-bg: rgba(217, 182, 117, 0.1);
+  --evo-code-color: #e6d3ad;
+  --evo-badge-bg: rgba(217, 182, 117, 0.1);
+  --evo-badge-text: #e6c68a;
+  --evo-badge-border: rgba(217, 182, 117, 0.3);
+  --evo-highlight-text: #0a0908;
+}
+
+/* 5. 深空曜石 (Obsidian Cobalt Dark) */
+html[data-skin='obsidian-cobalt'] {
+  --evo-bg: #090b10;
+  --evo-panel: #11151e;
+  --evo-surface: #181e2c;
+  --evo-text: #edf2ff;
+  --evo-ink: #edf2ff;
+  --evo-muted: #9aa7bf;
+  --evo-accent: #5b8cff;
+  --evo-accent-soft: rgba(91, 140, 255, 0.15);
+  --evo-accent-ink: #070b14;
+  --evo-info: #7ca8ff;
+  --evo-info-soft: rgba(124, 168, 255, 0.12);
+  --evo-line: rgba(124, 168, 255, 0.22);
+  --evo-nav-bg: rgba(9, 11, 16, 0.86);
+  --evo-glow: rgba(91, 140, 255, 0.085);
+  --evo-code-bg: rgba(124, 168, 255, 0.11);
+  --evo-code-color: #b7d0ff;
+  --evo-badge-bg: rgba(124, 168, 255, 0.12);
+  --evo-badge-text: #a5c4ff;
+  --evo-badge-border: rgba(124, 168, 255, 0.3);
+  --evo-highlight-text: #090b10;
+}
+
+/* 6. 暮夜松林 (Night Pine Dark) */
+html[data-skin='night-pine'] {
+  --evo-bg: #0b1413;
+  --evo-panel: #121f1d;
+  --evo-surface: #1a2c29;
+  --evo-text: #edf4f1;
+  --evo-ink: #edf4f1;
+  --evo-muted: #98b1aa;
+  --evo-accent: #e0a458;
+  --evo-accent-soft: rgba(224, 164, 88, 0.15);
+  --evo-accent-ink: #111917;
+  --evo-info: #72c4b4;
+  --evo-info-soft: rgba(114, 196, 180, 0.12);
+  --evo-line: rgba(114, 196, 180, 0.22);
+  --evo-nav-bg: rgba(11, 20, 19, 0.86);
+  --evo-glow: rgba(114, 196, 180, 0.085);
+  --evo-code-bg: rgba(114, 196, 180, 0.11);
+  --evo-code-color: #b5e6dc;
+  --evo-badge-bg: rgba(114, 196, 180, 0.12);
+  --evo-badge-text: #9cdcd0;
+  --evo-badge-border: rgba(114, 196, 180, 0.3);
+  --evo-highlight-text: #0b1413;
+}
+
+/* Hide VitePress's bare binary light/dark switch; replaced by SkinSwitcher */
+.VPNavBarAppearance,
+.VPNavScreenAppearance {
+  display: none !important;
+}
+
+/* Universal radial View Transition for any skin-to-skin switch */
+html.skin-transitioning::view-transition-old(root),
+html.skin-transitioning::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.skin-transitioning::view-transition-old(root) {
+  z-index: 1;
+}
+
+html.skin-transitioning::view-transition-new(root) {
+  z-index: 9999;
+}

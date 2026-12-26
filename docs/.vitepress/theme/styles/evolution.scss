@@ -53,19 +53,8 @@ body:has(.about-bento-page) {
   --vp-local-search-result-selected-border: var(--evo-info);
   --vp-local-search-result-selected-bg: var(--evo-info-soft);
   --vp-local-search-highlight-bg: var(--evo-info);
-  --vp-local-search-highlight-text: #fffdf9;
+  --vp-local-search-highlight-text: var(--evo-highlight-text, #fffdf9);
   --vcp-c-brand: var(--evo-info);
-}
-.dark body:has(.evo-theme),
-.dark body:has(.about-bento-page) {
-  background-color: var(--evo-bg);
-  --vp-local-search-bg: #12100e;
-  --vp-local-search-result-bg: #1a1714;
-  --vp-local-search-result-border: rgba(217, 182, 117, 0.18);
-  --vp-local-search-result-selected-border: #d9b675;
-  --vp-local-search-result-selected-bg: rgba(217, 182, 117, 0.12);
-  --vp-local-search-highlight-bg: #d9b675;
-  --vp-local-search-highlight-text: #0a0908;
 }
 .evo-theme,
 .Layout:has(.about-bento-page) {
@@ -79,18 +68,18 @@ body:has(.about-bento-page) {
   --vp-c-brand-2: var(--evo-accent);
   --vp-c-brand-3: var(--evo-accent);
   --vp-c-brand-soft: var(--evo-info-soft);
-  --vp-c-default-soft: rgba(148, 104, 34, 0.08);
+  --vp-c-default-soft: var(--evo-info-soft);
   --vp-c-divider: var(--evo-line);
   --vp-c-gutter: var(--evo-line);
   --vp-sidebar-bg-color: var(--evo-surface);
   --vp-code-block-bg: var(--evo-panel);
-  --vp-code-bg: rgba(148, 104, 34, 0.085);
-  --vp-code-color: #7c5419;
-  --vp-c-text-code: #7c5419;
-  --vp-nav-bg-color: rgba(248, 245, 239, 0.88);
-  --vp-badge-info-border: rgba(148, 104, 34, 0.28);
-  --vp-badge-info-text: #7c5419;
-  --vp-badge-info-bg: rgba(148, 104, 34, 0.09);
+  --vp-code-bg: var(--evo-code-bg, rgba(148, 104, 34, 0.085));
+  --vp-code-color: var(--evo-code-color, #7c5419);
+  --vp-c-text-code: var(--evo-code-color, #7c5419);
+  --vp-nav-bg-color: var(--evo-nav-bg, rgba(248, 245, 239, 0.88));
+  --vp-badge-info-border: var(--evo-badge-border, var(--evo-line));
+  --vp-badge-info-text: var(--evo-badge-text, var(--evo-info));
+  --vp-badge-info-bg: var(--evo-badge-bg, var(--evo-info-soft));
   --vp-custom-block-info-bg: var(--evo-surface);
   --vp-custom-block-info-border: var(--evo-line);
   --vp-custom-block-tip-bg: var(--evo-info-soft);
@@ -98,59 +87,23 @@ body:has(.about-bento-page) {
   background-color: var(--evo-bg);
   background-image: radial-gradient(
     75% 420px at 50% 0%,
-    rgba(168, 122, 45, 0.065),
+    var(--evo-glow, rgba(168, 122, 45, 0.065)),
     transparent 72%
   );
   color: var(--evo-text);
   .VPNavBar {
-    background: rgba(248, 245, 239, 0.86);
-    border-bottom: 1px solid rgba(148, 104, 34, 0.14);
+    background: var(--evo-nav-bg, rgba(248, 245, 239, 0.86));
+    border-bottom: 1px solid var(--evo-line);
   }
 }
 .dark .evo-theme,
 .dark .Layout:has(.about-bento-page) {
-  --vp-c-bg: var(--evo-bg);
-  --vp-c-bg-alt: var(--evo-surface);
-  --vp-c-bg-soft: var(--evo-panel);
-  --vp-c-bg-elv: var(--evo-panel);
-  --vp-c-text-1: var(--evo-text);
-  --vp-c-text-2: var(--evo-muted);
-  --vp-c-brand-1: var(--evo-info);
-  --vp-c-brand-2: var(--evo-accent);
-  --vp-c-brand-3: var(--evo-accent);
-  --vp-c-brand-soft: var(--evo-info-soft);
-  --vp-c-default-soft: rgba(217, 182, 117, 0.08);
-  --vp-c-divider: var(--evo-line);
-  --vp-c-gutter: var(--evo-line);
   --vp-sidebar-bg-color: var(--evo-panel);
-  --vp-code-block-bg: var(--evo-panel);
-  --vp-code-bg: rgba(217, 182, 117, 0.1);
-  --vp-code-color: #e6d3ad;
-  --vp-c-text-code: #e6d3ad;
-  --vp-nav-bg-color: rgba(10, 9, 8, 0.86);
-  --vp-badge-info-border: rgba(217, 182, 117, 0.3);
-  --vp-badge-info-text: #e6c68a;
-  --vp-badge-info-bg: rgba(217, 182, 117, 0.1);
-  --vp-custom-block-info-bg: var(--evo-surface);
-  --vp-custom-block-info-border: var(--evo-line);
-  --vp-custom-block-tip-bg: var(--evo-info-soft);
-  --vp-custom-block-tip-border: var(--evo-info);
-  background-color: var(--evo-bg);
-  background-image: radial-gradient(
-    75% 420px at 50% 0%,
-    rgba(217, 182, 117, 0.075),
-    transparent 72%
-  );
-  color: var(--evo-text);
-  .VPNavBar {
-    background: rgba(10, 9, 8, 0.84);
-    border-bottom: 1px solid rgba(217, 182, 117, 0.14);
-  }
   .evo-panel,
   .evo-card,
   .bento-card,
   .m-nav-link {
-    box-shadow: inset 0 1px 0 rgba(217, 182, 117, 0.11);
+    box-shadow: inset 0 1px 0 var(--evo-info-soft);
   }
 }
 .evo-theme {
@@ -243,11 +196,11 @@ body:has(.about-bento-page) {
 }
 .evo-button-primary {
   background: var(--evo-accent);
-  color: #16100c;
+  color: var(--evo-accent-ink, #16100c);
   border-color: var(--evo-accent);
 }
 html:not(.dark) .evo-button-primary {
-  color: white;
+  color: var(--evo-accent-ink, #ffffff);
 }
 .evo-badge {
   display: inline-flex;
